@@ -1,5 +1,7 @@
 # Help
 
+Voor gebruik, licentie en back-ups: zie de [Toelichting bij het gebruik](/agb). Deze vertaling is met AI gemaakt; alleen de Duitse versie is bindend.
+
 ## Een formulier maken
 
 Zoek een criterium en selecteer het in de zoekresultaten, of blader door de categorieën. Voeg eigen criteria toe of kies een productvorm. Stel per categorie de schaal in en pas titel, kopvelden en voettekst aan. Gebruik de pijlen om de selectie te ordenen. Bekijk het resultaat in de voorvertoning of kies de checklist zonder schaal.

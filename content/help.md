@@ -1,5 +1,7 @@
 # Hilfe
 
+Hinweise zu Nutzung, Lizenz und Sicherung findest du unter [Hinweise zur Nutzung](/agb).
+
 Mit dem Feedbackbogen-Generator erstellst du strukturierte Feedback- und Bewertungsbögen. Kriterien, Skalen und Kopfdaten lassen sich passend zur Aufgabe zusammenstellen. Die Vorschau aktualisiert sich automatisch.
 
 ## Schnellstart

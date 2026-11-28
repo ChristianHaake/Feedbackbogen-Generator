@@ -1,5 +1,7 @@
 # Ayuda
 
+Para el uso, la licencia y las copias de seguridad, consulta las [Indicaciones de uso](/agb). Esta traducción se generó con IA; solo la versión alemana es vinculante.
+
 ## Crear una ficha
 
 Busca un criterio y selecciónalo en los resultados, o explora las categorías. Añade criterios propios o elige un formato de producto. Ajusta la escala de cada categoría, el título, la cabecera y el pie. Reordena los criterios con las flechas. Comprueba la vista previa o elige el modo «Lista de verificación».

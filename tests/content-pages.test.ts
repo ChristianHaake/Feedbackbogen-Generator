@@ -39,23 +39,23 @@ describe('help content page', () => {
     expect(routeFromPath('/support/')).toBe('support');
   });
 
-  it('renders the help link before project information in the footer', () => {
+  it('renders content links in the header menu and support in the footer', () => {
     const layout = renderLayout();
-    const footerLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.app-footer-nav a'));
+    const menuLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]'));
 
-    expect(footerLinks.map((link) => link.textContent)).toEqual([
-      'Hilfe',
+    expect(menuLinks.map((link) => link.textContent)).toEqual([
+      'Hilfe & Hinweise zur Nutzung',
       'Beispiele',
-      'Unterstützen',
       'Über das Projekt',
-      'Hinweise zur Nutzung',
-      'Impressum',
-      'Datenschutz'
+      'Unterstützen',
+      'Datenschutz',
+      'Impressum'
     ]);
-    expect(footerLinks[0].href).toMatch(/\/help$/);
-    expect(footerLinks[0].dataset.appRoute).toBe('help');
+    expect(layout.querySelector('.footer-identity .bmc-link')?.textContent).toBe('Unterstützen');
+    expect(menuLinks[0].href).toMatch(/\/help$/);
+    expect(menuLinks[0].dataset.appRoute).toBe('help');
 
-    const repoLink = layout.querySelector<HTMLAnchorElement>('.app-footer .github-link');
+    const repoLink = layout.querySelector<HTMLAnchorElement>('.app-footer a[href*="github.com"]');
     expect(repoLink).not.toBeNull();
     expect(repoLink!.href).toMatch(/github\.com\/ChristianHaake\/Feedbackbogen-Generator$/);
     expect(repoLink!.target).toBe('_blank');
@@ -68,7 +68,8 @@ describe('help content page', () => {
     const layout = renderLayout();
     const actionBar = layout.querySelector('.action-bar');
     expect(actionBar).not.toBeNull();
-    expect(actionBar!.querySelector('#config-save')).not.toBeNull();
+    expect(layout.querySelector('#project-menu #config-save')).not.toBeNull();
+    expect(actionBar!.querySelector('#sheet-preview-toggle')).not.toBeNull();
     expect(actionBar!.querySelector('#export-menu')).not.toBeNull();
   });
 
@@ -103,25 +104,13 @@ describe('Markdown rendering', () => {
 });
 
 describe('collapsible editor sections', () => {
-  it('renders a collapse toggle wired to its panel for each collapsible editor block in task order', () => {
+  it('keeps legacy controls hidden and exposes document controls in the sheet inspector', () => {
     const layout = renderLayout();
-    const sections = Array.from(layout.querySelectorAll<HTMLElement>('.editor-pane [data-section-id]'));
-
-    expect(sections.map((s) => s.dataset.sectionId)).toEqual([
-      'criteria', 'selected', 'kopfdaten', 'footer'
-    ]);
-
-    for (const section of sections) {
-      const id = section.dataset.sectionId!;
-      const toggle = section.querySelector<HTMLButtonElement>('.section-toggle');
-      const panel = section.querySelector<HTMLElement>('.editor-section-panel');
-      expect(toggle, id).not.toBeNull();
-      expect(panel, id).not.toBeNull();
-      expect(toggle!.getAttribute('aria-expanded')).toBe('true');
-      expect(toggle!.getAttribute('aria-controls')).toBe(`sec-${id}-panel`);
-      expect(panel!.id).toBe(`sec-${id}-panel`);
-      expect(panel!.getAttribute('aria-labelledby')).toBe(toggle!.id);
-    }
+    expect(layout.querySelector('.legacy-editor-controls')?.hasAttribute('hidden')).toBe(true);
+    expect(layout.querySelector('#sheet-inspector')).not.toBeNull();
+    expect(layout.querySelector('.sheet-document-settings #document-title-form')).not.toBeNull();
+    expect(layout.querySelector('.sheet-document-settings #kopfdaten-form')).not.toBeNull();
+    expect(layout.querySelector('.sheet-document-settings #footer-fields')).not.toBeNull();
   });
 
   it('leaves the mobile export block non-collapsible', () => {

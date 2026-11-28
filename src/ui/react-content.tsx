@@ -10,7 +10,7 @@ function inlineContent(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   // Only the site's feedback address and explicit web links are linkified.
   const links =
-    /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:apps@haak3\.de\?subject=Feedbackbogen-Generator%20Feedback)\)|(https?:\/\/[^\s]+)/g;
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:apps@haak3\.de\?subject=Feedbackbogen-Generator%20Feedback|\/agb)\)|(https?:\/\/[^\s]+)/g;
   let last = 0;
   for (const match of text.matchAll(links)) {
     const start = match.index!;
@@ -21,6 +21,7 @@ function inlineContent(text: string): ReactNode[] {
       <a
         key={start}
         href={href}
+        data-app-route={href === '/agb' ? 'terms' : undefined}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
       >

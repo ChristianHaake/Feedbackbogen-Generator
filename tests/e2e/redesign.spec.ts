@@ -11,28 +11,36 @@ for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768],
     await page.locator('#language-switch').selectOption(lang);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expectCreatorFooter(page, creatorCopy[lang].moreApps);
-    const editTab = page.locator('.mobile-tab[data-mobile-view="edit"]');
-    const editLabel = (await editTab.textContent())!.trim();
-    const startLabel = (await page.locator('#start-criteria').textContent())!.trim();
-    if (width <= 900) await page.locator('.mobile-tab[data-mobile-view="preview"]').click();
     const emptyPreview = page.locator('.a4-empty');
     await expect(emptyPreview).toBeVisible();
-    await expect(emptyPreview).toContainText(editLabel);
-    await expect(emptyPreview).toContainText(startLabel);
-    if (width <= 900) await editTab.click();
-    await page.locator('#start-criteria').click();
-    await expect(page.locator('#criteria-search')).toBeFocused();
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('#acc-allgemeine-panel .category-scale-select').selectOption('notenpunkte_15');
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
-    await page.locator('label[for="cb-allgemeine-dateinamen"]').click();
+    await expect(page.locator('.a4-add-block')).toBeVisible();
+    await page.locator('.a4-add-block').click();
+    const areaPicker = page.getByRole('dialog');
+    await expect(areaPicker).toBeVisible();
+    await areaPicker.locator('.a4-block-type-choices button').first().click();
+    const firstCategoryTitle = await page.evaluate(async () => {
+      const response = await fetch(`/content/${document.documentElement.lang}/categories.json`);
+      const categories = await response.json();
+      return categories[0].title as string;
+    });
+    await areaPicker.getByRole('button', { name: firstCategoryTitle, exact: true }).click();
+    const itemChecks = areaPicker.getByRole('checkbox');
+    await itemChecks.nth(0).check();
+    await itemChecks.nth(1).check();
+    await areaPicker.locator('.a4-block-done').click();
+    await page.locator('.a4-edit-block').first().click();
+    await page.locator('#sheet-inspector select[id^="inspector-scale-"]').selectOption('notenpunkte_15');
+    await page.locator('#sheet-inspector-close').click();
     for (const path of ['/help', '/examples', '/about', '/support', '/agb', '/privacy', '/imprint']) {
-      await page.locator(`footer a[href="${path}"]`).click();
+      await page.locator('#header-info-menu summary').click();
+      await page.locator(`#header-info-menu a[href="${path === '/agb' ? '/help' : path}"]`).click();
+      if (path === '/agb') await page.locator('#content-page a[href="/agb"]').click();
       await expect(page.locator('#content-page h1')).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await page.goBack();
+      if (path === '/agb') await page.goBack();
     }
-    if (width <= 900) await page.locator('.mobile-tab[data-mobile-view="preview"]').click();
+    if (width <= 900) await page.locator('#sheet-preview-toggle').click();
     const matrix = page.locator('.a4-grade-points');
     const columns = matrix.locator('thead .a4-scale-option-head');
     await expect(columns).toHaveText(Array.from({ length: 16 }, (_, i) => String(i)));
@@ -45,8 +53,7 @@ for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768],
       expect(Math.abs(lastHeading!.x - lastCell!.x)).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    if (width <= 900) await page.locator('.mobile-tab[data-mobile-view="export"]').click();
-    else await page.locator('#export-menu-trigger').click();
+    await page.locator('#export-menu-trigger').click();
     const download = page.waitForEvent('download');
     await page.locator('[data-export-format="pdf-print"]:visible').click();
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
@@ -65,7 +72,8 @@ test('Browserdruck enthält auf Desktop und im mobilen Editor mehrere Seiten', a
     customItems, defaultScaleId: 'notenpunkte_15' };
   await page.goto('/');
   const chooser = page.waitForEvent('filechooser');
-  await page.locator('#config-load-start').click();
+  await page.locator('#project-menu summary').click();
+  await page.locator('#config-load').click();
   await (await chooser).setFiles({ name: 'Druck.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
   await expect(page.locator('.a4-item')).toHaveCount(80);
   for (const width of [390, 1440]) {
@@ -80,24 +88,35 @@ test('Browserdruck enthält auf Desktop und im mobilen Editor mehrere Seiten', a
 
 test('Suchtreffer sind ohne Aufklappen per Tastatur auswählbar', async ({ page }) => {
   await page.goto('/');
-  const search = page.locator('#criteria-search');
+  await page.locator('.a4-add-block').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: '+ Bewertungsbereich' }).click();
+  const search = dialog.locator('input[type="search"]');
   await search.fill('Körpersprache');
-  const hit = page.locator('#cb-praesentation-koerpersprache');
+  const areaChoice = dialog.getByRole('button').filter({ hasText: /Präsentation|Presentation|Présentation|Presentación|Presentatie/ }).first();
+  await expect(areaChoice).toBeVisible();
+  await areaChoice.focus();
+  await page.keyboard.press('Enter');
+  const hit = dialog.locator('.a4-block-item').filter({ hasText: 'Körpersprache' }).getByRole('checkbox');
   await expect(hit).toBeVisible();
   await hit.focus();
   await page.keyboard.press('Space');
   await expect(hit).toBeChecked();
+  await dialog.locator('.a4-block-done').click();
   await expect(page.locator('.a4-item')).toContainText('Körpersprache');
-  await search.fill('');
-  await expect(page.locator('#acc-praesentation')).toHaveAttribute('aria-expanded', 'false');
 });
 
 
 test('Zurücksetzen lässt sich per Tastatur abbrechen und gibt den Fokus zurück', async ({page}) => {
   await page.goto('/');
   await page.locator('#language-switch').selectOption('de');
-  await page.locator('#acc-allgemeine').click();
-  await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+  await page.locator('.a4-add-block').click();
+  const areaPicker = page.getByRole('dialog');
+  await areaPicker.getByRole('button', { name: '+ Bewertungsbereich' }).click();
+  await areaPicker.getByRole('button', { name: 'Allgemein', exact: true }).click();
+  await areaPicker.getByRole('checkbox').first().check();
+  await areaPicker.getByRole('button', { name: 'Fertig' }).click();
+  await page.locator('#project-menu summary').click();
   const trigger = page.locator('#config-reset');
   await expectCreatorDialogCancellation(page, trigger, 'Konfiguration zurücksetzen?', 'Abbrechen');
 });
@@ -116,7 +135,7 @@ test('Mischbogen hält die Skalentexte auf schmalen Bildschirmen in ihrer Spalte
     }));
   }, scaleByCategory);
   await page.goto('/');
-  await page.locator('[data-mobile-view="preview"]').click();
+  await page.locator('#sheet-preview-toggle').click();
   const tables = page.locator('.a4-scale-table');
   await expect(tables).toHaveCount(3);
   for (const table of await tables.all()) {

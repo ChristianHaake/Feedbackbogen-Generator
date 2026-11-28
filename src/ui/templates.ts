@@ -93,8 +93,9 @@ export function renderModeSwitch(
     const isActive = btn.dataset.mode === mode;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', String(isActive));
-    btn.onclick = () =>
+    btn.onclick = () => {
       handlers.onPreviewModeChange(btn.dataset.mode as PrintMode);
+    };
   });
 }
 
@@ -131,7 +132,10 @@ export function renderMobileTabs(
     .forEach((panel) => {
       panel.classList.toggle(
         'mobile-active',
-        panel.dataset.mobilePanel === activeView
+        panel.dataset.mobilePanel === 'preview'
+          ? activeView === 'preview' || activeView === 'edit'
+          : panel.dataset.mobilePanel === 'export' && activeView === 'export'
       );
     });
+  document.querySelector('.workspace')?.classList.toggle('sheet-readonly', activeView === 'preview');
 }

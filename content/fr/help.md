@@ -1,5 +1,7 @@
 # Aide
 
+Pour l’utilisation, la licence et la sauvegarde, consultez les [Conseils d’utilisation](/agb). Cette traduction a été générée par une IA ; seule la version allemande fait foi.
+
 ## Créer une grille
 
 Recherchez un critère et sélectionnez-le dans les résultats, ou parcourez les catégories. Ajoutez vos propres critères ou choisissez un format de production. Réglez l’échelle d’évaluation de chaque catégorie, le titre et les champs d’en-tête et de pied de page. Réorganisez la sélection avec les flèches. Vérifiez l’aperçu ou choisissez le mode « Liste de contrôle ».

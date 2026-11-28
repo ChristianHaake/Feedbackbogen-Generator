@@ -1,5 +1,7 @@
 # Help
 
+For use, licensing and backups, see [Usage notes](/agb). This AI-generated translation is provided for information; only the German version is binding.
+
 ## Create a sheet
 
 Search for a criterion and select it in the results, or browse by category. Add your own criteria or select a product format. Choose a scale per category and adjust the title, header fields and footer. Use the arrows in the selection to change the order. Preview shows the result immediately. Switch to checklist mode for a sheet without ratings.

@@ -55,13 +55,6 @@ function ProjectActions({ mobile = false }: { mobile?: boolean }) {
   const actions = [
     ['config-save', 'download', strings.toolbar.saveConfig, 'Alt+S'],
     ['config-load', 'upload', strings.toolbar.loadConfig],
-    ['history-undo', 'undo', strings.toolbar.undo, 'Control+Z Meta+Z'],
-    [
-      'history-redo',
-      'redo',
-      strings.toolbar.redo,
-      'Control+Shift+Z Meta+Shift+Z',
-    ],
     ['config-reset', 'trash', strings.toolbar.reset],
   ];
   return actions.map(([id, icon, label, shortcut]) => (
@@ -105,10 +98,19 @@ function Toolbar() {
     >
       <div className="action-bar-inner">
         <div className="action-group">
-          <ProjectActions />
+          <ToolbarButton id="history-undo" icon="undo" label={strings.toolbar.undo} shortcut="Control+Z Meta+Z" />
+          <ToolbarButton id="history-redo" icon="redo" label={strings.toolbar.redo} shortcut="Control+Shift+Z Meta+Shift+Z" />
+          <button type="button" id="sheet-preview-toggle" className="btn sheet-preview-toggle" aria-pressed="false">{strings.labels.mobilePreview}</button>
         </div>
-        <span className="divider" aria-hidden="true" />
         <div className="action-group">
+          <div className="mode-switch mode-switch--toolbar" role="group" aria-label={strings.labels.formType}>
+            <button type="button" className="mode-tab active" aria-pressed="true" data-mode="full">{strings.modes.full}</button>
+            <button type="button" className="mode-tab" aria-pressed="false" data-mode="checklist">{strings.modes.checklist}</button>
+          </div>
+          <details className="action-menu project-menu" id="project-menu">
+            <summary className="btn menu-trigger">{strings.labels.projectMenu}</summary>
+            <div className="menu-panel"><ProjectActions /></div>
+          </details>
           <details className="action-menu" id="export-menu">
             <summary
               className="btn menu-trigger"
@@ -176,8 +178,30 @@ function EditorPane() {
       id="workspace-edit"
       className="editor-pane"
       aria-label={strings.a11y.editorPane}
-      data-mobile-panel="edit"
     >
+      <dialog id="sheet-editor-dialog" className="sheet-editor-dialog" aria-label={strings.labels.blockInspectorTitle}>
+        <div className="sheet-inspector-header">
+          <h2>{strings.labels.blockInspectorTitle}</h2>
+          <button type="button" id="sheet-inspector-close" aria-label={strings.labels.close}>×</button>
+        </div>
+        <div id="sheet-inspector" />
+        <div className="sheet-document-settings">
+        <h3>{strings.kopfdaten.documentTitle}</h3>
+        <div id="document-title-form" className="editor-title document-title-fields" />
+        <h3>{strings.kopfdaten.title}</h3>
+        <div id="kopfdaten-form" className="kopfdaten-fields" />
+        <span id="header-field-count" className="editor-section-count" hidden />
+        <h3>{strings.kopfdaten.footerTitle}</h3>
+        <div id="footer-fields" className="footer-fields" />
+        <span id="footer-field-count" className="editor-section-count" hidden />
+        <details className="scale-default-wrap">
+          <summary>{strings.labels.defaultScale}</summary>
+          <select id="default-scale" className="default-scale-select" aria-label={strings.labels.defaultScale} />
+          <p className="scale-hint">{strings.labels.defaultScaleHint}</p>
+        </details>
+        </div>
+      </dialog>
+      <div className="legacy-editor-controls" hidden>
       <div className="editor-start" id="editor-start">
         <button id="start-criteria" type="button" className="btn btn-primary">
           {strings.start.criteria}
@@ -225,15 +249,6 @@ function EditorPane() {
         </div>
       </EditorSection>
       <EditorSection id="selected" title={strings.columns.selected}>
-        <details className="scale-default-wrap">
-          <summary>{strings.labels.defaultScale}</summary>
-          <select
-            id="default-scale"
-            className="default-scale-select"
-            aria-label={strings.labels.defaultScale}
-          />
-          <p className="scale-hint">{strings.labels.defaultScaleHint}</p>
-        </details>
         <div className="selected-head">
           <div id="selected-counter" className="selected-counter" />
           <ToolbarButton
@@ -245,24 +260,7 @@ function EditorPane() {
         </div>
         <div id="selected-list" className="selected-list" />
       </EditorSection>
-      <div
-        id="document-title-form"
-        className="editor-title document-title-fields"
-      />
-      <EditorSection
-        id="kopfdaten"
-        title={strings.kopfdaten.title}
-        countId="header-field-count"
-      >
-        <div id="kopfdaten-form" className="kopfdaten-fields" />
-      </EditorSection>
-      <EditorSection
-        id="footer"
-        title={strings.kopfdaten.footerTitle}
-        countId="footer-field-count"
-      >
-        <div id="footer-fields" className="footer-fields" />
-      </EditorSection>
+      </div>
     </aside>
   );
 }
@@ -294,7 +292,6 @@ function Workspace() {
           </button>
         ))}
       </nav>
-      <EditorPane />
       <section
         id="workspace-preview"
         className="preview-pane"
@@ -306,6 +303,7 @@ function Workspace() {
         </div>
         <Toolbar />
       </section>
+      <EditorPane />
       <section
         id="workspace-export"
         className="mobile-export-pane"
@@ -330,6 +328,15 @@ function Workspace() {
   );
 }
 
+function WorkspaceGuide() {
+  return <aside id="workspace-guide" className="workspace-guide" aria-label={strings.orientation.title}>
+    <div className="workspace-guide-inner">
+      <strong>{strings.orientation.title}</strong>
+      <ol>{strings.orientation.steps.map((step, index) => <li key={step}><span>{index + 1}</span>{step}</li>)}</ol>
+    </div>
+  </aside>;
+}
+
 function Header({
   onLanguageChange,
 }: {
@@ -339,18 +346,21 @@ function Header({
     <CreatorHeader
       className="app-header"
       identity={
-        <a
-          className="brand"
-          href="/"
-          data-app-route="generator"
-          aria-label={strings.appTitle}
-        >
-          <img
-            src="/logo-wide.png"
-            alt={strings.appTitle}
-            className="brand__logo-wide"
-          />
-        </a>
+        <div className="header-identity">
+          <a
+            className="brand"
+            href="/"
+            data-app-route="generator"
+            aria-label={strings.appTitle}
+          >
+            <picture>
+              <source media="(max-width: 700px)" srcSet="/logo.png" />
+              <img src="/logo-wide.png" alt="" className="brand__logo-wide" />
+            </picture>
+            <span className="brand__mobile-name">{strings.kopfdaten.titleFeedbackbogen}</span>
+          </a>
+          <span className="header-local" aria-label={strings.localProcessing}>{strings.localProcessing}</span>
+        </div>
       }
       controls={
         <>
@@ -359,30 +369,22 @@ function Header({
             languages={LANGUAGE_CODES}
             id="language-switch"
             className="language-switcher"
+            flagsOnly
             onChange={onLanguageChange}
           />
-          <div
-            className="mode-switch"
-            role="group"
-            aria-label={strings.labels.previewMode}
-          >
-            <button
-              type="button"
-              className="mode-tab active"
-              aria-pressed="true"
-              data-mode="full"
-            >
-              {strings.modes.full}
-            </button>
-            <button
-              type="button"
-              className="mode-tab"
-              aria-pressed="false"
-              data-mode="checklist"
-            >
-              {strings.modes.checklist}
-            </button>
-          </div>
+          <details className="header-info action-menu" id="header-info-menu">
+            <summary className="btn" aria-label={strings.footer.information}>
+              <span className="hamburger-icon" aria-hidden="true"><i /><i /><i /></span>
+            </summary>
+            <div className="menu-panel">
+              {(['help', 'examples', 'about', 'support', 'privacy', 'imprint'] as ContentPageId[]).map(id => (
+                <a key={id} href={contentPages[id].path} data-app-route={id}>
+                  {id === 'support' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" /></svg>}
+                  {id === 'help' ? `${strings.contentLinks.help} & ${strings.contentLinks.terms}` : strings.contentLinks[id]}
+                </a>
+              ))}
+            </div>
+          </details>
         </>
       }
     />
@@ -390,15 +392,16 @@ function Header({
 }
 
 function Footer() {
-  const pages: ContentPageId[] = [
-    'help',
-    'examples',
-    'support',
-    'about',
-    'terms',
-    'imprint',
-    'privacy',
-  ];
+  const linkFor = (id: ContentPageId) => id === 'support' ? (
+    <a key={id} href={contentPages[id].path} className="bmc-link" data-app-route={id} aria-label={strings.contentLinks.support}>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" />
+      </svg>
+      <span className="bmc-link-label">{strings.contentLinks.support}</span>
+    </a>
+  ) : (
+    <a key={id} href={contentPages[id].path} data-app-route={id}>{strings.contentLinks[id]}</a>
+  );
   return (
     <CreatorFooter
       locale={currentLanguage}
@@ -408,63 +411,25 @@ function Footer() {
       navigationLabel={strings.a11y.footerNav}
       identity={
         <div className="footer-identity">
-          <a href="https://haak3.de/" className="footer-brand">
-            haak3
-          </a>
-          <span className="app-footer-note">{strings.footerNote}</span>
+          <div className="footer-identity-copy">
+            <a href="https://haak3.de/" className="footer-brand">haak3</a>
+            <span className="app-footer-note">{strings.footerNote}</span>
+          </div>
+          {linkFor('support')}
         </div>
       }
-      links={pages.map((id) =>
-        id === 'support' ? (
-          <a
-            key={id}
-            href={contentPages[id].path}
-            className="bmc-link"
-            data-app-route={id}
-            aria-label={strings.contentLinks.support}
-          >
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" />
-            </svg>
-            <span className="bmc-link-label">
-              {strings.contentLinks.support}
-            </span>
-          </a>
-        ) : (
-          <a key={id} href={contentPages[id].path} data-app-route={id}>
-            {strings.contentLinks[id]}
-          </a>
-        )
-      )}
-      actions={
-        <a
-          className="github-link"
-          href="https://github.com/ChristianHaake/Feedbackbogen-Generator"
-          aria-label={strings.appTitle + ' – ' + strings.footer.githubAria}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16">
-            <path
-              fill="currentColor"
-              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.5 7.5 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-            />
-          </svg>
-          <span className="github-link-label" aria-hidden="true">
-            {strings.footer.githubAria}
-          </span>
-        </a>
-      }
+      links={null}
+      actions={<a
+        className="github-link"
+        href="https://github.com/ChristianHaake/Feedbackbogen-Generator"
+        aria-label={strings.appTitle + ' – ' + strings.footer.githubAria}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16">
+          <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.5 7.5 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+        </svg>
+      </a>}
     />
   );
 }
@@ -479,8 +444,10 @@ export function GeneratorShell({
   content,
 }: GeneratorShellProps) {
   return (
+    <>
     <div id="app-root" className="app">
       <Header onLanguageChange={onLanguageChange} />
+      <WorkspaceGuide />
       <input id="config-file" type="file" accept="application/json" hidden />
       <div id="config-message" className="config-message" role="alert" hidden />
       <Workspace />
@@ -501,5 +468,6 @@ export function GeneratorShell({
         hidden
       />
     </div>
+    </>
   );
 }

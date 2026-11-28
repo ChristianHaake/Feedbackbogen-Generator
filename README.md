@@ -6,7 +6,7 @@ Die Anwendung läuft vollständig im Browser. Es gibt kein Backend, keine Anmeld
 
 - Clientseitig: Keine Server-Persistenz. Konfiguration wird lokal im Browser gespeichert (`localStorage`) und als JSON importiert/exportiert.
 - Konfiguration via JSON: `content/<sprache>/categories.json` liefert allgemeine Bewertungskriterien, `content/<sprache>/scales.json` die Bewertungsskalen und `content/<sprache>/product-formats.json` die Kriterien der Produktebene. Beim Laden wird validiert; bei Fehlern erfolgt ein Fallback.
-- UI: Zweigeteilter Generator – links Kriterienauswahl, Produktauswahl, ausgewählte Kriterien sowie Dokument- und Feldoptionen; rechts die papiernahe Druckvorschau mit Skalen- und Checklistenmodus.
+- UI: Das Blatt ist die zentrale Arbeitsfläche. Ein Knopf am Ende der Blöcke öffnet die Wahl zwischen Bewertungsbereich und Produkt. Die Bereichsauswahl zeigt Bereiche, Kriterien und Einstellungen nebeneinander; die Produktauswahl zeigt Gruppen, Formate und Kriterien mit Einstellungen nebeneinander. Mobil stehen die Spalten untereinander. „Hinzufügen“ speichert eine Auswahl und lässt den Dialog für weitere Bereiche oder Formate offen; „Fertig“ speichert und schließt ihn. Dialoge bearbeiten vorhandene Blöcke und Dokumentfelder. Eine untere Leiste bündelt Vorschau, Undo/Redo und Export. Die A4-Vorschau bleibt für Druck und Export maßgeblich.
 - Skalenmodell: Skalen werden pro Kategorie vergeben; alle Kriterien einer Kategorie verwenden diese Skala.
 - Exporte lokal im Browser: PDF/Druck, ausfüllbares PDF, DOCX (`docx`), XLSX (`write-excel-file`), ODT (via ZIP+XML).
 - Barrierefreiheit: Tastaturbedienung, sichtbarer Fokus-Ring, `aria-live`-Status, Alt+S (Config herunterladen), Alt+E (Export-Menü öffnen), Strg/Cmd+Z (Undo), Strg/Cmd+Shift+Z (Redo), respektiert `prefers-reduced-motion`.
@@ -16,7 +16,7 @@ Website: [https://fbg.haak3.de](https://fbg.haak3.de)
 
 ## Aktueller Entwicklungsstand
 
-Der Editor startet mit der Kriterienauswahl. Unter „Beispiel öffnen“ lässt sich ein Präsentationsbogen laden. Bereits begonnene Arbeit wird erst nach Bestätigung ersetzt. Die feste Skala „Notenpunkte (0–15)“ ist pro Kategorie und als Standard verfügbar. Die Navigation bietet sieben Inhaltsseiten in Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
+Der Editor startet mit dem Blatt. „+ Block hinzufügen“ führt zur Wahl eines Bewertungsbereichs oder Produkts und anschließend zu Kriterien und Einstellungen. Vorhandene Blöcke und Kriterien lassen sich direkt am Blatt bearbeiten und umordnen; eine dauerhafte Seitenleiste gibt es nicht. Unter „Beispiel öffnen“ lässt sich ein Präsentationsbogen laden. Bereits begonnene Arbeit wird erst nach Bestätigung ersetzt. Die feste Skala „Notenpunkte (0–15)“ ist pro Kategorie und als Standard verfügbar. Die Navigation bietet sieben Inhaltsseiten in Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
 ## Release 2.1
 
@@ -61,7 +61,9 @@ Im Mittelpunkt steht nicht nur die abschließende Bewertung, sondern Feedback al
 - Import und Export der Konfiguration als JSON
 - Export als PDF/Druckansicht, ausfüllbares PDF, DOCX, XLSX und ODT
 
-Die Seite unter `/agb` heißt in dieser App auf Betreiberwunsch „Hinweise zur Nutzung“. Sie enthält praktische Hinweise zur Arbeit mit dem Generator. Footer und Überschrift verwenden in jeder Sprache dieselbe Bezeichnung.
+Die Seite unter `/agb` heißt in dieser App auf Betreiberwunsch „Hinweise zur Nutzung“. Sie enthält praktische Hinweise zur Arbeit mit dem Generator. Der Menüeintrag „Hilfe & Hinweise zur Nutzung“ führt zur Hilfe; von dort ist `/agb` in jeder Sprache verlinkt.
+
+Abweichung vom haak3-Webapp-Standard für diesen lokalen UI-Entwurf: Hilfe, Beispiele, Projektinfo und Rechtstexte liegen im Header-Menü statt als Einzellinks im Footer. Der Footer zeigt Attribution, Unterstützung, Weitere Apps und GitHub. Die Sprachwahl zeigt auf Betreiberwunsch nur Länderflaggen; die Sprachnamen bleiben als zugängliche Beschriftung der Optionen erhalten. Für Englisch dient die britische Flagge als visuelles Kürzel.
 
 ## Datenschutz
 

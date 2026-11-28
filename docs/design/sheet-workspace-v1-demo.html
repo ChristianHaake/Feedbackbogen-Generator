@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Feedbackbogen – UI-Klickdummy</title>
+    <link rel="stylesheet" href="./sheet-workspace-v1-demo.css?v=16" />
+    <script src="./sheet-workspace-v1-demo.js?v=16" defer></script>
+  </head>
+  <body>
+    <div class="demo-banner">UI-Klickdummy · Keine echten Projektdateien oder Exporte</div>
+    <header class="app-header">
+      <img class="brand" src="../../public/logo-wide.png" alt="Feedbackbogen-Generator" />
+      <div class="header-actions">
+        <div class="menu-anchor">
+          <button id="project-trigger" class="quiet-button" type="button" aria-expanded="false" aria-controls="project-menu">Projekt <span aria-hidden="true">▾</span></button>
+          <div id="project-menu" class="menu-panel" hidden>
+            <button type="button" data-project="open">Config öffnen</button>
+            <button type="button" data-project="save">Config herunterladen</button>
+            <div class="menu-separator"></div>
+            <button type="button" data-project="reset">Zurücksetzen</button>
+          </div>
+        </div>
+        <span class="local-status"><span class="status-dot" aria-hidden="true"></span>Nur in diesem Klickdummy</span>
+      </div>
+      <div class="header-options">
+        <label class="language-label" for="language-choice">Sprache
+          <select id="language-choice" aria-describedby="language-hint">
+            <option>Deutsch</option><option>English</option><option>Français</option><option>Español</option><option>Nederlands</option>
+          </select>
+        </label>
+        <span id="language-hint" class="sr-only">Der Klickdummy zeigt nur deutsche Texte.</span>
+        <div class="mode-switch" role="group" aria-label="Blattmodus">
+          <button id="mode-scales" type="button" aria-pressed="true">Mit Skalen</button>
+          <button id="mode-checklist" type="button" aria-pressed="false">Nur Checkliste</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="sheet-stage">
+        <article id="sheet" class="sheet" aria-label="Feedbackbogen"></article>
+      </div>
+    </main>
+
+    <nav class="floating-dock" aria-label="Blattaktionen">
+      <button id="undo-button" class="dock-icon" type="button" aria-label="Rückgängig" title="Rückgängig">↶</button>
+      <button id="redo-button" class="dock-icon" type="button" aria-label="Wiederholen" title="Wiederholen">↷</button>
+      <button id="preview-button" class="dock-preview" type="button" aria-pressed="false">Vorschau</button>
+      <div class="menu-anchor export-anchor">
+        <button id="export-trigger" class="dock-export" type="button" aria-expanded="false" aria-controls="export-menu">Exportieren <span aria-hidden="true">▴</span></button>
+        <div id="export-menu" class="menu-panel export-menu" hidden>
+          <p class="menu-caption">Format wählen</p>
+          <button type="button" data-export="PDF zum Drucken">PDF zum Drucken</button>
+          <button type="button" data-export="Ausfüllbares PDF">Ausfüllbares PDF</button>
+          <button type="button" data-export="DOCX">DOCX</button>
+          <button type="button" data-export="ODT">ODT</button>
+          <button type="button" data-export="XLSX">XLSX</button>
+        </div>
+      </div>
+    </nav>
+
+    <dialog id="edit-dialog" class="edit-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-close" type="button" aria-label="Schließen">×</button></div>
+      <div id="dialog-content"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

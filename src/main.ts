@@ -3,6 +3,8 @@ import './app.css';
 import { createElement } from 'react';
 
 import { installSafariPrintLayout } from './ui/safari-print';
+import { renderSheetInspector } from './ui/sheet-inspector';
+import type { SheetBlockSettings } from './ui/preview';
 import { GeneratorShell, ContentPage, ContentMessage } from './ui/react-shell';
 import { renderView, unmountView } from './ui/react-view';
 import {
@@ -203,6 +205,8 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   let productFormatModalReturnFocus: HTMLElement | null = null;
   let resetConfirmReturnFocus: HTMLElement | null = null;
   let mobileView: MobileView = session?.mobileView ?? 'edit';
+  let activeSheetBlockId: string | null = null;
+  let inspectorReturnFocus: HTMLElement | null = null;
 
   const persisted = session?.config ?? loadConfig(importMatchesCatalog);
   if (persisted) {
@@ -242,6 +246,10 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   const kopfdatenEl = requireById('kopfdaten-form');
   const footerFieldsEl = requireById('footer-fields');
   const a4El = requireById('a4-page');
+  const inspectorEl = requireById('sheet-inspector');
+  const inspectorPane = requireById('workspace-edit');
+  const inspectorDialog = requireById<HTMLDialogElement>('sheet-editor-dialog');
+  const documentSettingsEl = requireEl<HTMLElement>('.sheet-document-settings');
   const defaultScaleSelectEl = requireById<HTMLSelectElement>('default-scale');
   const criteriaSearchEl = requireById<HTMLInputElement>('criteria-search');
   criteriaSearchEl.value = searchQuery;
@@ -420,7 +428,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       );
       announce(strings.messages.categoryReordered);
       focusDragHandle(
-        `[data-category-id="${cssEscape(draggedCategoryId)}"] > .selected-category-head .drag-handle`
+        `.preview-category-handle[data-order-category="${cssEscape(draggedCategoryId)}"]`
       );
     },
     onReorderItem: (
@@ -467,7 +475,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
         );
       } else {
         const original =
-          categories.find((c) => c.id === categoryId)?.title ?? '';
+          [...categories, ...productCategories()].find((c) => c.id === categoryId)?.title ?? '';
         if (trimmed === (categoryTitleOverrides[categoryId] ?? original))
           return;
         commitConfigChange(
@@ -717,6 +725,12 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     onMobileViewChange: (view: MobileView) => {
       mobileView = view;
       renderMobileTabs(mobileTabsEl, mobileView, handlers);
+      const previewToggle = document.getElementById('sheet-preview-toggle');
+      if (previewToggle) {
+        previewToggle.textContent = view === 'preview' ? strings.labels.mobileEdit : strings.labels.mobilePreview;
+        previewToggle.setAttribute('aria-pressed', String(view === 'preview'));
+      }
+      renderA4();
     },
     onLanguageChange: async (lang: string) => {
       if (lang === currentLanguage) return;
@@ -1356,7 +1370,168 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     });
   }
 
+  function renderSheetContext() {
+    const category = activeSheetBlockId
+      ? buildCategoriesWithCustom(allActiveCategories(), customItems).find(candidate => candidate.id === activeSheetBlockId) ?? null
+      : null;
+    const active = Boolean(category && activeSheetBlockId);
+    const inspectorHeading = inspectorPane.querySelector<HTMLElement>('.sheet-inspector-header h2');
+    const heading = active ? strings.labels.blockInspectorTitle : strings.labels.documentSettingsTitle;
+    if (inspectorHeading) inspectorHeading.textContent = heading;
+    inspectorDialog.setAttribute('aria-label', heading);
+    inspectorEl.hidden = !active;
+    documentSettingsEl.hidden = active;
+    const visibleIds = Array.from(new Set(buildExportRows().map(row => row.categoryId)));
+    renderSheetInspector(inspectorEl, {
+      activeCategoryId: category?.id ?? null,
+      category,
+      items: category ? flattenedCategoryItems(category) : [],
+      customItems,
+      selectedRefs: selected,
+      scales,
+      selectedScaleId: category ? scaleByCategoryMap[category.id] ?? defaultScaleId : defaultScaleId,
+      numericSettings: category ? scaleSettingsByCategory[category.id] : undefined,
+      weight: category ? categoryWeights[category.id] : undefined,
+      canMoveUp: category ? visibleIds.indexOf(category.id) > 0 : false,
+      canMoveDown: category ? visibleIds.indexOf(category.id) >= 0 && visibleIds.indexOf(category.id) < visibleIds.length - 1 : false,
+    }, {
+      ...handlers,
+      onMoveCategoryUp: id => {
+        const index = visibleIds.indexOf(id);
+        if (index > 0) handlers.onReorderCategory(id, visibleIds[index - 1]);
+      },
+      onMoveCategoryDown: id => {
+        const index = visibleIds.indexOf(id);
+        if (index >= 0 && index < visibleIds.length - 1) handlers.onReorderCategory(id, visibleIds[index + 1]);
+      },
+      onRemoveBlock: id => {
+        if (selectedProductFormats.includes(id)) handlers.onToggleProductFormat(id, false);
+        else if (customCategories.some(candidate => candidate.id === id)) handlers.onRemoveCategory(id);
+        else handlers.onClearCategory(id);
+        closeSheetContext();
+      },
+    }, closeSheetContext);
+  }
+
+  function closeSheetContext() {
+    activeSheetBlockId = null;
+    if (inspectorDialog.open) inspectorDialog.close();
+    renderSheetContext();
+    const target = inspectorReturnFocus?.isConnected ? inspectorReturnFocus : document.querySelector<HTMLElement>('.a4-add-area');
+    target?.focus({ preventScroll: true });
+    inspectorReturnFocus = null;
+  }
+
+  function openSheetContext(categoryId: string | null) {
+    inspectorReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    activeSheetBlockId = categoryId;
+    renderSheetContext();
+    if (!inspectorDialog.open) inspectorDialog.showModal();
+    requireById<HTMLButtonElement>('sheet-inspector-close').focus();
+  }
+
+  function applySheetBlockSettings(categoryId: string, settings: SheetBlockSettings) {
+    const scale = scaleById(scales, settings.scaleId);
+    if (!scale) return;
+    scaleByCategoryMap = { ...scaleByCategoryMap, [categoryId]: settings.scaleId };
+    const numeric = scale.kind === 'numeric' && !scale.fixedRange
+      ? sanitizeNumericScaleSettings(scale, settings.numericSettings)
+      : undefined;
+    if (numeric) scaleSettingsByCategory = { ...scaleSettingsByCategory, [categoryId]: numeric };
+    else {
+      const { [categoryId]: _unused, ...rest } = scaleSettingsByCategory;
+      scaleSettingsByCategory = rest;
+    }
+    const weight = settings.weight;
+    if (weight != null && Number.isFinite(weight) && weight > 0)
+      categoryWeights = { ...categoryWeights, [categoryId]: Math.min(100, Math.round(weight)) };
+    else {
+      const { [categoryId]: _unused, ...rest } = categoryWeights;
+      categoryWeights = rest;
+    }
+  }
+
+  function insertSheetBlock(categoryId: string, itemIds: string[], beforeCategoryId: string | null, product: boolean, settings: SheetBlockSettings) {
+    const source = product
+      ? productFormats.groups.flatMap(group => group.formats.map(format => productFormatToCategory(group, format)))
+      : editorCategories();
+    const category = source.find(candidate => candidate.id === categoryId);
+    if (!category) return;
+    const allowed = new Set(flattenedCategoryItems(category).map(item => item.id));
+    const validIds = itemIds.filter(id => allowed.has(id));
+    if (validIds.length === 0) return;
+    commitConfigChange(() => {
+      if (product && !selectedProductFormats.includes(categoryId))
+        selectedProductFormats = [...selectedProductFormats, categoryId];
+      selected = [
+        ...selected.filter(item => item.categoryId !== categoryId),
+        ...validIds.map(itemId => ({ categoryId, itemId })),
+      ];
+      const visible = new Set(selected.map(item => item.categoryId));
+      const order = mergeOrder(categoryOrder, allActiveCategories().map(item => item.id))
+        .filter(id => visible.has(id) && id !== categoryId);
+      const index = beforeCategoryId ? order.indexOf(beforeCategoryId) : -1;
+      order.splice(index < 0 ? order.length : index, 0, categoryId);
+      categoryOrder = [...order, ...categoryOrder.filter(id => !order.includes(id))];
+      itemOrderByCategory = {
+        ...itemOrderByCategory,
+        [categoryId]: mergeOrder(itemOrderByCategory[categoryId] ?? [], validIds),
+      };
+      applySheetBlockSettings(categoryId, settings);
+    }, true, strings.history.criterionAdded);
+  }
+
+  function renameSheetItem(categoryId: string, itemId: string, value: string) {
+    const label = value.trim();
+    if (!label || !acceptText(label)) return;
+    const source = buildCategoriesWithCustom(allActiveCategories(), customItems)
+      .find(category => category.id === categoryId);
+    const current = source && flattenedCategoryItems(source).find(item => item.id === itemId);
+    if (!current || current.label === label) return;
+    commitConfigChange(() => {
+      const custom = customItems.some(item => item.id === itemId && item.categoryId === categoryId);
+      if (custom) {
+        customItems = customItems.map(item => item.id === itemId && item.categoryId === categoryId ? { ...item, label } : item);
+      } else {
+        const replacementId = `custom_${categoryId}_${crypto.randomUUID()}`;
+        customItems = [...customItems, { id: replacementId, label, categoryId, custom: true }];
+        selected = selected.map(item => item.categoryId === categoryId && item.itemId === itemId ? { categoryId, itemId: replacementId } : item);
+        itemOrderByCategory = {
+          ...itemOrderByCategory,
+          [categoryId]: (itemOrderByCategory[categoryId] ?? []).map(id => id === itemId ? replacementId : id),
+        };
+      }
+    }, true, strings.history.generic);
+  }
+
+  function createSheetArea(title: string, item: string, beforeCategoryId: string | null, settings: SheetBlockSettings) {
+    if (!title.trim() || !item.trim() || !acceptText(title) || !acceptText(item)) return;
+    const categoryId = `custom_cat_${crypto.randomUUID()}`;
+    const itemId = `custom_${categoryId}_${crypto.randomUUID()}`;
+    commitConfigChange(() => {
+      customCategories = [...customCategories, { id: categoryId, title: title.trim() }];
+      customItems = [...customItems, { id: itemId, label: item.trim(), categoryId, custom: true }];
+      selected = [...selected, { categoryId, itemId }];
+      const visible = new Set(selected.map(value => value.categoryId));
+      const order = mergeOrder(categoryOrder, allActiveCategories().map(value => value.id))
+        .filter(id => visible.has(id) && id !== categoryId);
+      const index = beforeCategoryId ? order.indexOf(beforeCategoryId) : -1;
+      order.splice(index < 0 ? order.length : index, 0, categoryId);
+      categoryOrder = [...order, ...categoryOrder.filter(id => !order.includes(id))];
+      itemOrderByCategory = { ...itemOrderByCategory, [categoryId]: [itemId] };
+      applySheetBlockSettings(categoryId, settings);
+    }, true, strings.history.categoryAdded);
+  }
+
+  function renameSheetDocument(value: string) {
+    if (!acceptText(value) || !value.trim()) return;
+    commitConfigChange(() => {
+      documentTitle = { mode: 'custom', custom: value.trim() };
+    }, true, strings.history.generic);
+  }
+
   function renderA4() {
+    const editable = mobileView !== 'preview';
     renderPreview(
       a4El,
       buildExportRows(),
@@ -1364,24 +1539,36 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       header,
       footerFields,
       previewMode,
-      handlers.onRemoveSelected,
-      (category, from, to) => handlers.onReorderItem(category, from, to, 'preview'),
+      editable ? handlers.onRemoveSelected : undefined,
+      editable ? (category, from, to) => handlers.onReorderItem(category, from, to, 'preview') : undefined,
       [
         ...editorCategories().map(category => ({
           id: category.id,
           title: category.title,
           items: flattenedCategoryItems(category),
           product: false,
+          scaleId: scaleByCategoryMap[category.id] ?? defaultScaleId,
+          numericSettings: scaleSettingsByCategory[category.id],
+          weight: categoryWeights[category.id],
         })),
         ...productFormats.groups.flatMap(group => group.formats.map(format => {
           const category = productFormatToCategory(group, format);
-          return { id: category.id, title: category.title, items: flattenedCategoryItems(category), product: true };
+          return { id: category.id, title: categoryTitleOverrides[category.id] ?? category.title, items: flattenedCategoryItems(category), product: true, group: group.title, scaleId: scaleByCategoryMap[category.id] ?? defaultScaleId, numericSettings: scaleSettingsByCategory[category.id], weight: categoryWeights[category.id] };
         })),
       ],
       selected,
-      id => handlers.onToggleProductFormat(id, true),
-      (categoryId, itemId, checked) => handlers.onToggle(categoryId, itemId, checked)
+      scales,
+      defaultScaleId,
+      editable ? insertSheetBlock : undefined,
+      editable ? createSheetArea : undefined,
+      editable ? id => openSheetContext(id) : undefined,
+      editable ? () => openSheetContext(null) : undefined,
+      editable ? (id, value) => handlers.onCategoryTitleChange(id, value) : undefined,
+      editable ? renameSheetItem : undefined,
+      editable ? renameSheetDocument : undefined,
+      editable ? handlers.onReorderCategory : undefined
     );
+    renderSheetContext();
   }
 
   function isContentRoute(route: AppRoute): route is ContentPageId {
@@ -1439,9 +1626,20 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   renderEditor(session?.draftState);
   renderModeSwitch(modeSwitchEl, previewMode, handlers);
   renderMobileTabs(mobileTabsEl, mobileView, handlers);
+  requireById<HTMLButtonElement>('sheet-preview-toggle').addEventListener('click', () => {
+    handlers.onMobileViewChange(mobileView === 'preview' ? 'edit' : 'preview');
+  }, { signal });
   renderA4();
   autoPersist();
   renderRoute();
+  requireById('sheet-inspector-close').addEventListener('click', closeSheetContext, { signal });
+  inspectorDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeSheetContext();
+  }, { signal });
+  inspectorDialog.addEventListener('click', event => {
+    if (event.target === inspectorDialog) closeSheetContext();
+  }, { signal });
   window.addEventListener('pagehide', autoPersist, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) autoPersist(); }, { signal });
   const recoveryNotice = getConfigRecovery() !== null ? document.createElement('div') : null;
@@ -1623,7 +1821,11 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     if (!path) return;
 
     event.preventDefault();
-    if (routeFromPath(location.pathname) === 'generator' && route !== 'generator') editorReturnFocus = link;
+    if (routeFromPath(location.pathname) === 'generator' && route !== 'generator') {
+      const infoMenu = link.closest<HTMLDetailsElement>('#header-info-menu');
+      editorReturnFocus = infoMenu?.querySelector<HTMLElement>('summary') ?? link;
+      if (infoMenu) infoMenu.open = false;
+    }
     if (window.location.pathname !== path)
       window.history.pushState(null, '', path);
     renderRoute();
@@ -1752,6 +1954,9 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   const exportMenuTrigger = document.getElementById(
     'export-menu-trigger'
   ) as HTMLElement | null;
+  const projectMenu = requireById<HTMLDetailsElement>('project-menu');
+  const projectMenuTrigger = projectMenu.querySelector<HTMLElement>('summary');
+  const infoMenu = requireById<HTMLDetailsElement>('header-info-menu');
   const closeExportMenu = (restoreFocus = false) => {
     exportMenu?.removeAttribute('open');
     if (restoreFocus) exportMenuTrigger?.focus();
@@ -1774,6 +1979,28 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     event.preventDefault();
     closeExportMenu(true);
   });
+  projectMenu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    projectMenu.open = false;
+    projectMenuTrigger?.focus();
+  }, { signal });
+  for (const menu of [infoMenu]) {
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector<HTMLElement>('summary')?.focus();
+    }, { signal });
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (!(event.target instanceof Node)) return;
+    if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
+    if (!projectMenu.contains(event.target)) projectMenu.open = false;
+    if (!infoMenu.contains(event.target)) infoMenu.open = false;
+    if (exportMenu && !exportMenu.contains(event.target)) closeExportMenu();
+    if (!languageSwitch.contains(event.target)) languageSwitch.blur();
+  }, { signal });
 
   document
     .querySelectorAll<HTMLButtonElement>('[data-export-format]')

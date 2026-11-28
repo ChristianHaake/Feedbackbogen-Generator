@@ -9,8 +9,13 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 ## [Unreleased]
 
 - Direkter Einstieg über Kriterien, Projektdatei oder Präsentationsbeispiel. Kopffelder und Fußzeile sind einklappbar.
-- Sprachmenü mit fünf ausgeschriebenen Sprachnamen und lokalisierten Inhaltsseiten einschließlich Beispielen und AGB.
+- Sprachmenü mit fünf Flaggen und zugänglichen Sprachnamen; lokalisierte Inhaltsseiten einschließlich Beispielen und Nutzungshinweisen.
+- Header-Menü mit Kaffee-Symbol bei „Unterstützen“ und Impressum am Ende; Drei-Schritte-Hilfe wieder als weiße Karte.
 - Feste Notenpunkteskala 0–15 für Vorschau, Config und alle Exportformate.
+- Blattzentrierter Editor mit einem Einfügeknopf, verschiebbaren Blöcken und Kriterien, Projektmenü und unterer Leiste für Vorschau, Undo/Redo und Export.
+- Produktformate im Blattdialog nach Gruppen auswählen; nach der Formatwahl bleiben Gruppen, Formate und Kriterien samt Skala und Gewichtung in drei Spalten sichtbar. Mobil stehen die Spalten untereinander.
+- Bewertungsbereiche im Blattdialog mit Spalten für Bereiche, Kriterien und Einstellungen auswählen. Eine feste Aktionsleiste erlaubt mit „Hinzufügen“ mehrere Auswahlen in einem Durchlauf; „Fertig“ schließt nach dem Speichern.
+- Die Werkzeugleiste unter dem Blatt hat denselben Abstand wie die Drei-Schritte-Hilfe oberhalb des Blatts.
 
 ## [2.1.0] - 2026-11-10
 

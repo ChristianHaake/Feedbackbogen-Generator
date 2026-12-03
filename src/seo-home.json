@@ -1,0 +1,27 @@
+{
+  "de": {
+    "title": "Feedbackbogen erstellen für Unterricht und Projekte",
+    "description": "Erstelle Feedback- und Bewertungsbögen mit passenden Kriterien und Skalen für Präsentationen, Podcasts und Projekte. Bearbeite alles lokal im Browser und exportiere als PDF, DOCX, XLSX oder ODT.",
+    "editorLink": "Zum Editor"
+  },
+  "en": {
+    "title": "Create feedback forms for teaching and projects",
+    "description": "Build feedback and assessment forms with criteria and scales for presentations, podcasts and projects. Edit locally in your browser and export to PDF, DOCX, XLSX or ODT.",
+    "editorLink": "Open editor"
+  },
+  "fr": {
+    "title": "Créer des grilles de rétroaction pour les cours et les projets",
+    "description": "Composez des grilles de rétroaction et d’évaluation avec des critères et des échelles pour les présentations, les podcasts et les projets. Travaillez dans votre navigateur et exportez en PDF, DOCX, XLSX ou ODT.",
+    "editorLink": "Ouvrir l’éditeur"
+  },
+  "es": {
+    "title": "Crear formularios de evaluación para clase y proyectos",
+    "description": "Crea formularios de retroalimentación y evaluación con criterios y escalas para presentaciones, pódcast y proyectos. Trabaja en tu navegador y exporta a PDF, DOCX, XLSX u ODT.",
+    "editorLink": "Abrir el editor"
+  },
+  "nl": {
+    "title": "Feedbackformulieren maken voor onderwijs en projecten",
+    "description": "Maak feedback- en beoordelingsformulieren met criteria en schalen voor presentaties, podcasts en projecten. Werk lokaal in je browser en exporteer naar PDF, DOCX, XLSX of ODT.",
+    "editorLink": "Open de editor"
+  }
+}

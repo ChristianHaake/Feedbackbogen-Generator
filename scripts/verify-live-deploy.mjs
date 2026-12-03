@@ -172,11 +172,43 @@ async function checkAssets() {
   }
 }
 
+async function checkSeoRoutes() {
+  const preview = liveUrl.hostname !== 'fbg.haak3.de';
+  const languages = ['de', 'en', 'fr', 'es', 'nl'];
+  const routes = ['', 'help', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
+  const routePath = (language, route) => `${language === 'de' ? '' : `/${language}`}${route ? `/${route}` : ''}` || '/';
+  const origin = 'https://fbg.haak3.de';
+  for (const language of languages) {
+    for (const route of routes) {
+      const pathname = routePath(language, route);
+      const { response, body } = await readText(pathname);
+      if (response.status !== 200) fail(`GET ${pathname} returned ${response.status}`);
+      if (!body.includes(`<html lang="${language}">`)) fail(`${pathname} has wrong HTML language`);
+      if ((body.match(/<h1(?:\s|>)/g) ?? []).length !== 1) fail(`${pathname} lacks a unique static heading`);
+      if (!body.includes(`<link rel="canonical" href="${origin}${pathname}"`)) fail(`${pathname} lacks canonical URL`);
+      for (const alternate of languages) {
+        if (!body.includes(`hreflang="${alternate}" href="${origin}${routePath(alternate, route)}"`)) fail(`${pathname} lacks ${alternate} alternate`);
+      }
+      if (preview && !includesAll(response.headers.get('x-robots-tag') ?? '', ['noindex'])) fail(`${pathname} lacks preview noindex header`);
+    }
+  }
+  const robots = await readText('/robots.txt');
+  if (robots.response.status !== 200 || !robots.body.includes('Sitemap: https://fbg.haak3.de/sitemap.xml')) fail('robots.txt missing or incorrect');
+  const sitemap = await readText('/sitemap.xml');
+  if (sitemap.response.status !== 200 || (sitemap.body.match(/<url>/g) ?? []).length !== 40) fail('sitemap.xml missing or incomplete');
+  for (const pathname of ['/actuator/trace', '/server.sh']) {
+    const unknown = await readText(pathname);
+    if (unknown.response.status !== 404) fail(`Unknown SEO route ${pathname} returned ${unknown.response.status} instead of 404`);
+  }
+  if (failures.length === 0) ok('all 40 static SEO pages, language metadata, sitemap, robots, preview noindex and 404');
+}
+
 async function main() {
   console.log(`Verifying live deploy at ${liveUrl.href}`);
   const distIndexHtml = await readDistIndex();
   await checkLiveIndex(distIndexHtml);
   await checkAssets();
+  await checkSeoRoutes();
 
   if (failures.length > 0) {
     console.error('\nLive deploy verification failed:');

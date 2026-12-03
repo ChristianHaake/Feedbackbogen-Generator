@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 
-import { contentPages, routeFromPath, type ContentPageId } from '@/content-pages';
+import { contentPages, languageFromPath, localizedPath, routeFromPath, type ContentPageId } from '@/content-pages';
 import { ContentPage, GeneratorShell } from '@/ui/react-shell';
 import { renderView } from '@/ui/react-view';
 
@@ -37,6 +37,15 @@ describe('help content page', () => {
     expect(contentPages.support).toEqual({ title: 'Unterstützen', file: 'support.md', path: '/support' });
     expect(routeFromPath('/support')).toBe('support');
     expect(routeFromPath('/support/')).toBe('support');
+  });
+
+  it('keeps content and locale in stable URLs', () => {
+    expect(localizedPath('generator', 'fr')).toBe('/fr');
+    expect(localizedPath('help', 'fr')).toBe('/fr/help');
+    expect(localizedPath('help', 'de')).toBe('/help');
+    expect(languageFromPath('/fr/help')).toBe('fr');
+    expect(languageFromPath('/help')).toBe('de');
+    expect(routeFromPath('/fr/help/')).toBe('help');
   });
 
   it('renders content links in the header menu and support in the footer', () => {

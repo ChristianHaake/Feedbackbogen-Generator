@@ -1,4 +1,4 @@
-import { currentLanguage } from './strings';
+import { currentLanguage, type LanguageCode } from './strings';
 
 export type ContentPageId = 'help' | 'examples' | 'terms' | 'support' | 'about' | 'imprint' | 'privacy';
 export type AppRoute = 'generator' | ContentPageId;
@@ -13,8 +13,21 @@ export const contentPages: Record<ContentPageId, { title: string; file: string; 
   privacy: { title: 'Datenschutz', file: 'privacy.md', path: '/privacy' }
 };
 
+const languagePrefixes: LanguageCode[] = ['en', 'fr', 'es', 'nl'];
+
+export function languageFromPath(pathname: string): LanguageCode {
+  const prefix = pathname.split('/')[1] as LanguageCode;
+  return languagePrefixes.includes(prefix) ? prefix : 'de';
+}
+
+export function localizedPath(route: AppRoute, language: LanguageCode): string {
+  const prefix = language === 'de' ? '' : `/${language}`;
+  return route === 'generator' ? prefix || '/' : `${prefix}${contentPages[route].path}`;
+}
+
 export function routeFromPath(pathname: string): AppRoute {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
+  const withoutLanguage = pathname.replace(/^\/(?:en|fr|es|nl)(?=\/|$)/, '');
+  const normalized = withoutLanguage.replace(/\/+$/, '') || '/';
   for (const page of Object.keys(contentPages) as ContentPageId[]) {
     if (normalized === contentPages[page].path) return page;
   }

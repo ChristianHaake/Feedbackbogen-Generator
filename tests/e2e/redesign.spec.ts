@@ -33,8 +33,8 @@ for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768],
     await page.locator('#sheet-inspector-close').click();
     for (const path of ['/help', '/examples', '/about', '/support', '/agb', '/privacy', '/imprint']) {
       await page.locator('#header-info-menu summary').click();
-      await page.locator(`#header-info-menu a[href="${path === '/agb' ? '/help' : path}"]`).click();
-      if (path === '/agb') await page.locator('#content-page a[href="/agb"]').click();
+      await page.locator(`#header-info-menu a[href="${lang === 'de' ? '' : `/${lang}`}${path === '/agb' ? '/help' : path}"]`).click();
+      if (path === '/agb') await page.locator(`#content-page a[href="${lang === 'de' ? '' : `/${lang}`}/agb"]`).click();
       await expect(page.locator('#content-page h1')).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await page.goBack();

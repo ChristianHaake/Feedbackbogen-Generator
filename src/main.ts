@@ -2,6 +2,8 @@ import './creator/creator.css';
 import './app.css';
 import { createElement } from 'react';
 
+import seoHome from './seo-home.json';
+import fixedDescriptions from './seo-descriptions.json';
 import { installSafariPrintLayout } from './ui/safari-print';
 import { renderSheetInspector } from './ui/sheet-inspector';
 import type { SheetBlockSettings } from './ui/preview';
@@ -28,6 +30,7 @@ import {
   setLanguage,
   persistLanguage,
   currentLanguage,
+  LANGUAGE_CODES,
   type LanguageCode,
 } from './strings';
 import { setupKeyboardShortcuts, announce, focusVisiblePolyfill } from './a11y';
@@ -47,6 +50,8 @@ import {
 } from './product-formats';
 import {
   contentPages,
+  languageFromPath,
+  localizedPath,
   loadContentMarkdown,
   routeFromPath,
   type AppRoute,
@@ -126,6 +131,40 @@ function requireEl<T extends HTMLElement = HTMLElement>(
 }
 
 type HistoryEntry = { config: AppConfig; label: string };
+
+function updateSeoMetadata(route: AppRoute, markdown?: string) {
+  const title = route === 'generator'
+    ? seoHome[currentLanguage].title
+    : /^#\s+(.+)$/m.exec(markdown ?? '')?.[1] ?? contentPages[route].title;
+  const paragraphs = (markdown ?? '').split(/\n\s*\n/).map(part => part.trim());
+  const description = route === 'generator'
+    ? seoHome[currentLanguage].description
+    : ((fixedDescriptions[currentLanguage] as Partial<Record<ContentPageId, string>>)[route]
+      ?? (paragraphs.find(part => part.length >= 100 && !/^(?:#|-\s)/.test(part))
+      ?? paragraphs.find(part => part && !/^(?:#|-\s)/.test(part)) ?? title)
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ').slice(0, 170));
+  const url = `https://fbg.haak3.de${localizedPath(route, currentLanguage)}`;
+  document.title = `${title} – Feedbackbogen-Generator`;
+  const upsertMeta = (selector: string, attrs: Record<string, string>) => {
+    const node = document.head.querySelector<HTMLMetaElement>(selector) ?? document.head.appendChild(document.createElement('meta'));
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  };
+  const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.head.appendChild(document.createElement('link'));
+  canonical.rel = 'canonical';
+  canonical.href = url;
+  upsertMeta('meta[name="description"]', { name: 'description', content: description });
+  upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title });
+  upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description });
+  upsertMeta('meta[property="og:url"]', { property: 'og:url', content: url });
+  upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title });
+  upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description });
+  for (const language of ['de', 'en', 'fr', 'es', 'nl', 'x-default'] as const) {
+    const link = document.head.querySelector<HTMLLinkElement>(`link[hreflang="${language}"]`) ?? document.head.appendChild(document.createElement('link'));
+    link.rel = 'alternate';
+    link.hreflang = language;
+    link.href = `https://fbg.haak3.de${localizedPath(route, language === 'x-default' ? 'de' : language)}`;
+  }
+}
 function editorDrafts() {
   const drafts = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
     '.custom-item-input, .bulk-add-input, .add-category-input'
@@ -753,6 +792,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       for (const host of Array.from(app.querySelectorAll('*')).reverse()) unmountView(host);
       if (previewFrame !== undefined) cancelAnimationFrame(previewFrame);
       setLanguage(lang as LanguageCode);
+      window.history.replaceState(null, '', localizedPath(routeFromPath(location.pathname), lang as LanguageCode));
       void bootstrap(nextSession, nextCatalog);
     },
   };
@@ -1585,6 +1625,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     contentPageEl.hidden = route === 'generator';
     toolbarActionsEl.hidden = route !== 'generator';
     if (!isContentRoute(route)) {
+      updateSeoMetadata(route);
       if (renderId > 1) {
         const target = editorReturnFocus?.isConnected ? editorReturnFocus : document.querySelector<HTMLElement>('.brand');
         target?.focus();
@@ -1598,6 +1639,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
         contentMarkdownCache[route] ?? (await loadContentMarkdown(route));
       contentMarkdownCache[route] = markdown;
       if (signal.aborted || renderId !== routeRenderId) return;
+      updateSeoMetadata(route, markdown);
       renderView(contentPageEl, createElement(ContentPage, { pageId: route, markdown }));
       const heading = contentPageEl.querySelector<HTMLElement>('h1');
       if (heading) { heading.tabIndex = -1; heading.focus(); }
@@ -1713,6 +1755,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
             } catch {
               /* Summary is non-critical. */
             }
+            window.history.replaceState(null, '', localizedPath(routeFromPath(location.pathname), result.config.language));
             location.reload();
             return;
           }
@@ -1743,14 +1786,42 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     }
   };
   contentPageEl.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest('#open-example')) return;
+    if (!(event.target instanceof Element)) return;
+    const exampleButton = event.target.closest<HTMLButtonElement>('[data-example]');
+    if (!exampleButton) return;
+    const examples = {
+      presentation: {
+        selectedItems: ['koerpersprache', 'aktivierend', 'sprachlicher_ausdruck']
+          .map((itemId) => ({ categoryId: 'praesentation', itemId })),
+      },
+      podcast: {
+        selectedProductFormats: ['podcast'],
+        selectedItems: [
+          { categoryId: 'podcast', itemId: 'klar-erkennbare-sinnvolle-struktur-der-einzelnen-teile' },
+          { categoryId: 'podcast', itemId: 'ausgewogener-anteil-der-einzelnen-sprecher' },
+          { categoryId: 'podcast', itemId: 'sauberer-schnitt' },
+          { categoryId: 'sachebene', itemId: 'tiefe' },
+          { categoryId: 'allgemeine', itemId: 'quellenangaben' },
+        ],
+      },
+      project: {
+        selectedItems: [
+          { categoryId: 'prozess', itemId: 'planungsunterlagen' },
+          { categoryId: 'prozess', itemId: 'nachvollziehbarkeit' },
+          { categoryId: 'peer', itemId: 'mitarbeit_gruppe' },
+          { categoryId: 'sachebene', itemId: 'tiefe' },
+          { categoryId: 'reflexion', itemId: 'tiefe_reflexion' },
+        ],
+      },
+    };
+    const choice = examples[exampleButton.dataset.example as keyof typeof examples];
+    if (!choice) return;
     const sample = {
       format: CONFIG_FORMAT, schemaVersion: CONFIG_SCHEMA_VERSION, language: currentLanguage,
-      selectedItems: ['koerpersprache', 'aktivierend', 'sprachlicher_ausdruck']
-        .map((itemId) => ({ categoryId: 'praesentation', itemId })),
+      ...choice,
     };
     if (applyImport(validateImportedConfig(sample, configCatalog))) {
-      window.history.pushState(null, '', '/');
+      window.history.pushState(null, '', localizedPath('generator', currentLanguage));
       void renderRoute();
       handlers.onMobileViewChange('edit');
       document.getElementById('sec-selected-btn')?.focus();
@@ -1812,12 +1883,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     if (!link) return;
 
     const route = link.dataset.appRoute as AppRoute | undefined;
-    const path =
-      route === 'generator'
-        ? '/'
-        : route && isContentRoute(route)
-          ? contentPages[route].path
-          : null;
+    const path = route ? localizedPath(route, currentLanguage) : null;
     if (!path) return;
 
     event.preventDefault();
@@ -1839,7 +1905,10 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   const languageSwitch = requireById<HTMLSelectElement>('language-switch');
   languageSwitch.disabled = false;
 
-  window.addEventListener('popstate', renderRoute, { signal });
+  window.addEventListener('popstate', () => {
+    if (languageFromPath(location.pathname) !== currentLanguage) location.reload();
+    else void renderRoute();
+  }, { signal });
 
   const exportLabels: Record<ExportFormat, string> = {
     'pdf-print': strings.toolbar.exportPdfPrint,
@@ -2052,4 +2121,15 @@ function setupSectionToggles(): void {
 
 installSafariPrintLayout();
 focusVisiblePolyfill();
+if (location.pathname === '/') {
+  try {
+    const savedLanguage = localStorage.getItem('bbk:lang') as LanguageCode;
+    if (LANGUAGE_CODES.includes(savedLanguage) && savedLanguage !== 'de') {
+      history.replaceState(null, '', localizedPath('generator', savedLanguage));
+    }
+  } catch {
+    // Keep the canonical German route when browser storage is unavailable.
+  }
+}
+setLanguage(languageFromPath(location.pathname));
 void bootstrap();

@@ -37,7 +37,8 @@ Use this checklist before merging changes or publishing a release.
 ## Deployment
 
 - [ ] `public/_headers` CSP and security headers are appropriate.
-- [ ] `public/_redirects` SPA fallback is in place.
+- [ ] Der Build erzeugt statisches HTML, Canonicals und Sprachverweise für alle öffentlichen Routen; `robots.txt` und `sitemap.xml` sind vorhanden.
+- [ ] Unbekannte Routen liefern HTTP 404; Vorschau-Deployments senden `noindex`.
 - [ ] `LICENSE`, `package.json`, and README all declare `GPL-3.0-only`.
 
 ## Documentation

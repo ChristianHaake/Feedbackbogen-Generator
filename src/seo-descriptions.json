@@ -1,0 +1,27 @@
+{
+  "de": {
+    "terms": "Hinweise zur Nutzung des Feedbackbogen-Generators: Kriterien wählen, eigene Inhalte ergänzen, Arbeit sichern und Softwarelizenz nachlesen.",
+    "privacy": "Datenschutzhinweise zum Feedbackbogen-Generator: Hosting, lokale Verarbeitung von Eingaben, Browser-Speicherung und Kontakt.",
+    "imprint": "Impressum des Feedbackbogen-Generators mit Angaben zum Betreiber, Kontakt und zur Verantwortung für Inhalte."
+  },
+  "en": {
+    "terms": "Usage notes for the Feedback Form Generator: choosing criteria, adding content, saving your work and reading the software licence.",
+    "privacy": "Privacy notice for the Feedback Form Generator, covering hosting, local processing, browser storage and contact details.",
+    "imprint": "Legal notice for the Feedback Form Generator with operator, contact and content responsibility details."
+  },
+  "fr": {
+    "terms": "Conseils d’utilisation du générateur de grilles : choisir des critères, ajouter du contenu, sauvegarder son travail et consulter la licence.",
+    "privacy": "Informations sur la protection des données : hébergement, traitement local, stockage dans le navigateur et contact.",
+    "imprint": "Mentions légales du générateur avec les coordonnées de l’exploitant et les responsables du contenu."
+  },
+  "es": {
+    "terms": "Indicaciones de uso del generador: seleccionar criterios, añadir contenido, guardar el trabajo y consultar la licencia.",
+    "privacy": "Información de privacidad del generador: alojamiento, tratamiento local, almacenamiento en el navegador y contacto.",
+    "imprint": "Aviso legal del generador con los datos del responsable, contacto y responsabilidad sobre los contenidos."
+  },
+  "nl": {
+    "terms": "Gebruiksinformatie voor de feedbackgenerator: criteria kiezen, inhoud toevoegen, werk bewaren en de licentie lezen.",
+    "privacy": "Privacyverklaring voor de feedbackgenerator over hosting, lokale verwerking, browseropslag en contactgegevens.",
+    "imprint": "Colofon van de feedbackgenerator met gegevens van de beheerder, contact en verantwoordelijkheid voor de inhoud."
+  }
+}

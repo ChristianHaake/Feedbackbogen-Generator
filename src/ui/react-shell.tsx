@@ -12,7 +12,8 @@ import {
   strings,
   type LanguageCode,
 } from '@/strings';
-import { contentPages, type ContentPageId } from '@/content-pages';
+import { localizedPath, type ContentPageId } from '@/content-pages';
+import seoHome from '@/seo-home.json';
 
 export { ContentPage, ContentMessage } from './react-content';
 
@@ -302,6 +303,7 @@ function Workspace() {
           <div id="a4-page" className="a4-page" />
         </div>
         <Toolbar />
+        <SeoIntro />
       </section>
       <EditorPane />
       <section
@@ -337,6 +339,18 @@ function WorkspaceGuide() {
   </aside>;
 }
 
+function SeoIntro() {
+  return <section className="seo-intro-panel" aria-labelledby="seo-intro-title">
+    <h1 id="seo-intro-title" className="seo-intro-title">{seoHome[currentLanguage].title}</h1>
+    <p className="seo-intro-description">{seoHome[currentLanguage].description}</p>
+    <nav className="seo-intro-links" aria-label={strings.footer.information}>
+      <a href="#workspace-preview">{seoHome[currentLanguage].editorLink}</a>
+      <a href={localizedPath('examples', currentLanguage)} data-app-route="examples">{strings.contentLinks.examples}</a>
+      <a href={localizedPath('help', currentLanguage)} data-app-route="help">{strings.contentLinks.help}</a>
+    </nav>
+  </section>;
+}
+
 function Header({
   onLanguageChange,
 }: {
@@ -349,7 +363,7 @@ function Header({
         <div className="header-identity">
           <a
             className="brand"
-            href="/"
+            href={localizedPath('generator', currentLanguage)}
             data-app-route="generator"
             aria-label={strings.appTitle}
           >
@@ -378,7 +392,7 @@ function Header({
             </summary>
             <div className="menu-panel">
               {(['help', 'examples', 'about', 'support', 'privacy', 'imprint'] as ContentPageId[]).map(id => (
-                <a key={id} href={contentPages[id].path} data-app-route={id}>
+                <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
                   {id === 'support' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" /></svg>}
                   {id === 'help' ? `${strings.contentLinks.help} & ${strings.contentLinks.terms}` : strings.contentLinks[id]}
                 </a>
@@ -393,14 +407,14 @@ function Header({
 
 function Footer() {
   const linkFor = (id: ContentPageId) => id === 'support' ? (
-    <a key={id} href={contentPages[id].path} className="bmc-link" data-app-route={id} aria-label={strings.contentLinks.support}>
+    <a key={id} href={localizedPath(id, currentLanguage)} className="bmc-link" data-app-route={id} aria-label={strings.contentLinks.support}>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" />
       </svg>
       <span className="bmc-link-label">{strings.contentLinks.support}</span>
     </a>
   ) : (
-    <a key={id} href={contentPages[id].path} data-app-route={id}>{strings.contentLinks[id]}</a>
+    <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>{strings.contentLinks[id]}</a>
   );
   return (
     <CreatorFooter

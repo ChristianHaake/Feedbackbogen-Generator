@@ -2,9 +2,23 @@ import { Fragment, type ReactNode } from 'react';
 
 import { strings } from '@/strings';
 import type { ContentPageId } from '@/content-pages';
+import { localizedPath } from '@/content-pages';
+import { currentLanguage } from '@/strings';
 
 const headingPattern = /^(#{1,3})\s+(.+)$/;
 const bulletPattern = /^-\s+/;
+
+function formattedText(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const match of text.matchAll(/\*\*([^*]+)\*\*/g)) {
+    if (match.index! > last) parts.push(text.slice(last, match.index));
+    parts.push(<strong key={match.index}>{match[1]}</strong>);
+    last = match.index! + match[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
 
 function inlineContent(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
@@ -14,27 +28,27 @@ function inlineContent(text: string): ReactNode[] {
   let last = 0;
   for (const match of text.matchAll(links)) {
     const start = match.index!;
-    if (start > last) nodes.push(text.slice(last, start));
+    if (start > last) nodes.push(...formattedText(text.slice(last, start)));
     const href = match[2] ?? match[3];
     const external = href.startsWith('http');
     nodes.push(
       <a
         key={start}
-        href={href}
+        href={href === '/agb' ? localizedPath('terms', currentLanguage) : href}
         data-app-route={href === '/agb' ? 'terms' : undefined}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
       >
-        {match[1] ?? href}
+        {formattedText(match[1] ?? href)}
       </a>
     );
     last = start + match[0].length;
   }
-  if (last < text.length) nodes.push(text.slice(last));
+  if (last < text.length) nodes.push(...formattedText(text.slice(last)));
   return nodes;
 }
 
-function markdownBlocks(markdown: string, fallbackTitle: string): ReactNode[] {
+function markdownBlocks(markdown: string, fallbackTitle: string, includeTitleId = true): ReactNode[] {
   const blocks: ReactNode[] = [];
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   let hasTitle = false;
@@ -50,7 +64,7 @@ function markdownBlocks(markdown: string, fallbackTitle: string): ReactNode[] {
     if (heading) {
       const Heading =
         heading[1].length === 1 ? 'h1' : heading[1].length === 2 ? 'h2' : 'h3';
-      const id = hasTitle ? undefined : 'content-page-title';
+      const id = !hasTitle && includeTitleId ? 'content-page-title' : undefined;
       hasTitle = true;
       blocks.push(
         <Heading key={start} id={id}>
@@ -95,7 +109,7 @@ function markdownBlocks(markdown: string, fallbackTitle: string): ReactNode[] {
   }
   if (!hasTitle)
     blocks.unshift(
-      <h1 key="title" id="content-page-title">
+      <h1 key="title" id={includeTitleId ? 'content-page-title' : undefined}>
         {fallbackTitle}
       </h1>
     );
@@ -104,7 +118,7 @@ function markdownBlocks(markdown: string, fallbackTitle: string): ReactNode[] {
 
 function BackLink() {
   return (
-    <a className="content-back-link" href="/" data-app-route="generator">
+    <a className="content-back-link" href={localizedPath('generator', currentLanguage)} data-app-route="generator">
       {strings.footer.backToApp(strings.appTitle)}
     </a>
   );
@@ -117,15 +131,27 @@ export function ContentPage({
   pageId: ContentPageId;
   markdown: string;
 }) {
+  const exampleSections = pageId === 'examples' ? markdown.split(/(?=^##\s+)/m) : [];
+  const exampleIds = ['presentation', 'podcast', 'project'] as const;
+  const exampleSeparator = currentLanguage === 'fr' ? ' : ' : ': ';
   return (
     <article className="content-page-card" aria-labelledby="content-page-title">
       <BackLink />
-      {markdownBlocks(markdown, strings.contentLinks[pageId])}
-      {pageId === 'examples' && (
-        <button type="button" className="btn btn-primary" id="open-example">
-          {strings.contentLinks.openExample}
-        </button>
-      )}
+      {pageId === 'examples' ? exampleSections.map((section, index) => (
+        <Fragment key={index}>
+          {markdownBlocks(section, strings.contentLinks[pageId], index === 0)}
+          {index > 0 && index <= exampleIds.length && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              id={index === 1 ? 'open-example' : undefined}
+              data-example={exampleIds[index - 1]}
+            >
+              {strings.contentLinks.openExample}{exampleSeparator}{/^##\s+(.+)$/m.exec(section)?.[1]}
+            </button>
+          )}
+        </Fragment>
+      )) : markdownBlocks(markdown, strings.contentLinks[pageId])}
     </article>
   );
 }

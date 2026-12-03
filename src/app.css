@@ -1928,7 +1928,7 @@ body {
   @page { size: A4; margin: 14mm; }
   html, body, #app { height: auto; overflow: visible; }
   body { background: white; }
-  .app-header, .action-bar, .workspace-guide, .editor-pane, .app-footer, .content-page, .mobile-tabs, .mobile-export-pane, .recovery-notice, .config-message, #aria-live, #app-toast, .a4-item-remove, .a4-sheet-builder, .a4-edit-block, .a4-edit-document, .a4-edit-side, .preview-category-handle, .sheet-inline-text input { display: none !important; }
+  .app-header, .action-bar, .workspace-guide, .seo-intro-panel, .editor-pane, .app-footer, .content-page, .mobile-tabs, .mobile-export-pane, .recovery-notice, .config-message, #aria-live, #app-toast, .a4-item-remove, .a4-sheet-builder, .a4-edit-block, .a4-edit-document, .a4-edit-side, .preview-category-handle, .sheet-inline-text input { display: none !important; }
   .sheet-inline-edit, .sheet-inline-edit:hover { cursor: auto; text-decoration: none !important; }
   .sheet-inline-print { display: inline !important; }
   .a4-watermark { position: static; text-align: right; margin-top: 8pt; }
@@ -2006,6 +2006,11 @@ body {
   .action-bar--floating .action-group:first-child .btn-label { display: inline; }
   .workspace-guide { width: 100%; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; background: var(--preview-bg); }
   .workspace-guide-inner { width: min(850px, 100%); margin: 0 auto; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .seo-intro-panel { width: min(850px, calc(100% - 32px)); margin: 12px auto 24px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .seo-intro-title { margin: 0 0 4px; font-size: 18px; line-height: 1.25; }
+  .seo-intro-description { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+  .seo-intro-links { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; }
+  .seo-intro-links a { color: var(--primary); }
   .workspace-guide strong { display: block; margin-bottom: 8px; }
   .workspace-guide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
   .workspace-guide li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.4; }

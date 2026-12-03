@@ -1,0 +1,12 @@
+body:has(.seo-shell) { margin: 0; background: #e9e5e0; color: #24211f; font: 16px/1.6 system-ui, sans-serif; }
+.seo-shell { box-sizing: border-box; width: min(840px, calc(100% - 32px)); margin: 32px auto; padding: 32px; border: 1px solid #d8d1ca; border-radius: 12px; background: #fff; }
+.seo-shell h1 { margin: 16px 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.2; }
+.seo-shell h2 { margin: 28px 0 8px; font-size: 22px; }
+.seo-shell h3 { margin: 20px 0 8px; font-size: 18px; }
+.seo-shell p { margin: 0 0 16px; }
+.seo-shell a { color: #a63c00; }
+.seo-shell a:focus-visible { outline: 3px solid #0978e3; outline-offset: 3px; }
+.seo-shell nav { display: flex; flex-wrap: wrap; gap: 8px 18px; border-bottom: 1px solid #ded9d3; padding-bottom: 16px; }
+.seo-shell ul { padding-left: 24px; }
+.seo-shell li { margin-bottom: 6px; }
+@media (max-width: 600px) { .seo-shell { padding: 20px; margin-block: 16px; } }

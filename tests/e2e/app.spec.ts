@@ -645,6 +645,23 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.a4-item')).toHaveCount(3);
   });
 
+  test('Podcast and project examples open distinct editable starting sheets', async ({ page }) => {
+    await page.goto('/examples');
+    await expect(page.locator('[data-example]')).toHaveCount(3);
+    await page.locator('[data-example="podcast"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.a4-item')).toHaveCount(5);
+    await expect(page.locator('#a4-page')).toContainText('ausgewogener Anteil der einzelnen Sprecher');
+
+    await page.goto('/examples');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('[data-example="project"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.a4-item')).toHaveCount(5);
+    await expect(page.locator('#a4-page')).toContainText('Planungsunterlagen / Prozessdokumentation');
+    await expect(page.locator('#a4-page')).not.toContainText('ausgewogener Anteil der einzelnen Sprecher');
+  });
+
   for (const [lang, headings] of Object.entries({
     de: ['Hilfe', 'Beispiele', 'Über das Projekt', 'Hinweise zur Nutzung', 'Datenschutzerklärung', 'Impressum'],
     en: ['Help', 'Examples', 'About the project', 'Usage notes', 'Privacy notice', 'Legal notice'],
@@ -663,7 +680,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
         }
         await link.click();
         if (route === 'terms') {
-          const usageLink = page.locator('#content-page a[href="/agb"]');
+          const usageLink = page.locator(`#content-page a[href="${lang === 'de' ? '' : `/${lang}`}/agb"]`);
           await expect(usageLink).toHaveText(headings[index]);
           await usageLink.click();
           await expect(page).toHaveURL(/\/agb$/);

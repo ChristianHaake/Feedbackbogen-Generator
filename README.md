@@ -257,12 +257,16 @@ Der Offlinecache lädt Anwendung und Exportbibliotheken vorab. PDF-Schriften wer
 
 ## Release-Prüfung
 
-Der GitHub-Workflow `.github/workflows/verify.yml` führt Installation aus dem Lockfile, `verify`, den npm-Sicherheitscheck und Browserprüfungen aus. Er veröffentlicht nichts.
+Der GitHub-Workflow `.github/workflows/verify.yml` führt Installation aus dem Lockfile, `verify`, den npm-Sicherheitscheck und Browserprüfungen aus. Er veröffentlicht nichts. Der Build gibt alle öffentlichen Inhaltsseiten für fünf Sprachen als HTML mit Canonical, `hreflang`, Sitemap und `robots.txt` aus. Unbekannte Pfade liefern HTTP 404. Vorschau-Builds mit `CF_PAGES_BRANCH` ungleich `main`/`master` oder `SEO_NOINDEX=1` erhalten `noindex`.
 
 Für lokale Prüfungen mit installiertem Chrome ist `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` möglich. Der Standardlauf nutzt verwaltetes Chromium; `PLAYWRIGHT_BROWSERS=all` ergänzt Firefox und WebKit.
 
 
-Vor einer Veröffentlichung müssen lokal `npm run verify`, `npm audit --audit-level=low` und `npm run test:e2e` erfolgreich laufen. Nach dem Deployment muss zusätzlich `npm run verify:live` gegen `https://fbg.haak3.de` erfolgreich sein. Dieser Live-Check prüft, dass Cloudflare Pages nicht nur die SPA-Fallbackseite ausliefert, sondern auch `/content/*`, PWA-Dateien und die erwarteten Security-Header.
+Vor einer Veröffentlichung müssen lokal `npm run verify`, `npm audit --audit-level=low` und `npm run test:e2e` erfolgreich laufen. Nach dem Deployment muss zusätzlich `npm run verify:live` gegen `https://fbg.haak3.de` erfolgreich sein. Dieser Live-Check prüft alle 40 statischen Inhaltsrouten, Metadaten, Sitemap, 404-Antworten, `/content/*`, PWA-Dateien und Security-Header. Bei `LIVE_URL` auf einer Vorschau-Domain prüft er zusätzlich den `X-Robots-Tag: noindex`. Indexierung und Suchanfragen sollten vor und nach dem Release in der Search Console verglichen werden.
+
+`SoftwareApplication`-Strukturdaten werden vorerst nicht ausgegeben: Google verlangt für ein entsprechendes Rich Result eine belegbare Bewertung oder Rezension, die für dieses Werkzeug nicht vorliegt. Bewertungen werden nicht erfunden. Mobile Core Web Vitals (LCP, INP, CLS) und Suchdaten benötigen Messungen auf der veröffentlichten Domain; die lokalen Browserprüfungen ersetzen diese Felddaten nicht.
+
+`npm run measure:mobile` misst die gebaute Startseite lokal in drei mobilen Chromium-Läufen mit gedrosseltem Netzwerk und Prozessor. Die Ergebnisse sind Laborwerte für LCP und CLS sowie eine Interaktionsdauer als INP-Näherung; der zuletzt gemessene Stand und die Grenzen stehen in `docs/seo-performance.md`.
 
 ## Wissenschaftlicher Hintergrund
 

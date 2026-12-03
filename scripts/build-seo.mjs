@@ -148,5 +148,10 @@ for (const language of languages) {
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${languages.flatMap(language => ['home', ...Object.keys(pages)].map(page => `  <url><loc>${origin}${routePath(page, language)}</loc>${languages.map(code => `<xhtml:link rel="alternate" hreflang="${code}" href="${origin}${routePath(page, code)}" />`).join('')}</url>`)).join('\n')}\n</urlset>\n`;
 await fs.writeFile(path.join(dist, 'sitemap.xml'), sitemap);
-if (noindex) await fs.appendFile(path.join(dist, '_headers'), '\n/*\n  X-Robots-Tag: noindex, nofollow\n');
+if (noindex) {
+  const headersFile = path.join(dist, '_headers');
+  const headers = await fs.readFile(headersFile, 'utf8');
+  if (!headers.startsWith('/*\n')) throw new Error('Expected global security headers block');
+  await fs.writeFile(headersFile, headers.replace('/*\n', '/*\n  X-Robots-Tag: noindex, nofollow\n'));
+}
 console.log(`Built ${languages.length * (Object.keys(pages).length + 1)} SEO pages${noindex ? ' with noindex' : ''}.`);

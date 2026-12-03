@@ -34,5 +34,8 @@ assert.match(await fs.readFile(path.join(dist, 'robots.txt'), 'utf8'), /Sitemap:
 assert.match(await fs.readFile(path.join(dist, '404.html'), 'utf8'), /name="robots" content="noindex"/);
 assert.equal((await fs.readFile(path.join(root, 'wrangler.jsonc'), 'utf8')).includes('"not_found_handling": "404-page"'), true);
 await assert.rejects(fs.access(path.join(dist, '_redirects')));
-if (noindex) assert.match(await fs.readFile(path.join(dist, '_headers'), 'utf8'), /X-Robots-Tag: noindex, nofollow/);
+const headers = await fs.readFile(path.join(dist, '_headers'), 'utf8');
+assert.equal((headers.match(/^\/\*$/gm) ?? []).length, 1, 'one global headers block');
+assert.match(headers, /Content-Security-Policy:/, 'global security headers remain present');
+if (noindex) assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
 console.log(`Verified ${languages.length * routes.length} SEO pages, sitemap and 404 configuration.`);

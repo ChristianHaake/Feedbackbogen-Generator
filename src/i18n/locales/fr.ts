@@ -1,11 +1,11 @@
 export const fr = {
+  start: { criteria: 'Choisir les critères', example: 'Ouvrir un exemple', project: 'Ouvrir un projet' },
+  orientation: { title: 'Créer une grille en trois étapes', steps: ['Ajouter un bloc sur la feuille', 'Choisir les critères et une échelle', 'Vérifier et exporter la grille'] },
   appTitle: 'Générateur de Feedback',
   appTagline: "Formulaires de feedback pour des formats d'évaluation modernes",
   localProcessing: 'Traitement local',
-  localProcessingHint:
-    "Toutes les saisies restent locales dans votre navigateur. Aucune donnée n'est envoyée au serveur.",
-  footerNote:
-    'Toutes les données restent localement dans le navigateur. Aucune transmission au serveur.',
+  localProcessingHint: 'Votre grille d’évaluation est traitée localement dans votre navigateur.',
+  footerNote: 'Votre grille d’évaluation est traitée localement dans votre navigateur.',
   watermark: 'Créé avec le Générateur de Feedback sur fbg.haak3.de',
   toolbar: {
     saveConfig: 'Télécharger la configuration',
@@ -19,8 +19,8 @@ export const fr = {
     resetConfirmAction: 'Réinitialiser maintenant',
     cancel: 'Annuler',
     exportNow: 'Exporter',
-    exportPdfPrint: 'PDF (Impression)',
-    exportPdfFillable: 'PDF (Formulaire)',
+    exportPdfPrint: 'PDF à imprimer',
+    exportPdfFillable: 'PDF remplissable',
     exportDocx: 'DOCX',
     exportXlsx: 'XLSX',
     exportOdt: 'ODT',
@@ -30,9 +30,10 @@ export const fr = {
     export: 'Alt+E : Exporter',
   },
   columns: {
-    selected: 'Sélectionné',
-    categories: "Critères d'évaluation",
-    productFormats: 'Formats de produit',
+    addCriteria: 'Ajouter des critères',
+    selected: 'Ma grille',
+    categories: 'Critères individuels',
+    productFormats: 'Formats de production',
     export: 'Export',
   },
   kopfdaten: {
@@ -58,9 +59,14 @@ export const fr = {
   },
   modes: {
     full: 'Avec échelles',
-    checklist: 'Check-list uniquement',
+    checklist: 'Liste de contrôle',
   },
   labels: {
+    projectMenu: 'Projet',
+    addBlock: '+ Ajouter un bloc',
+    chooseBlockType: 'Que souhaitez-vous ajouter ?',
+    editHeader: 'Modifier les champs d’en-tête',
+    editFooter: 'Modifier le pied de page',
     remove: 'Supprimer',
     removeFromPreview: (item: string) => `Supprimer ${item} de la sélection`,
     itemDescription: (item: string) => `Description pour ${item}`,
@@ -70,6 +76,24 @@ export const fr = {
     scaleMaxSteps: (steps: number) => `max. ${steps} niveaux`,
     add: 'Ajouter',
     defaultScale: 'Échelle par défaut',
+    addRatingArea: '+ Domaine d’évaluation',
+    addProduct: '+ Produit',
+    ratingAreaPickerTitle: 'Sélectionner un domaine d’évaluation',
+    productPickerTitle: 'Sélectionner un produit',
+    allProductFormats: 'Tous les formats',
+    editBlock: 'Modifier le bloc',
+    blockInspectorTitle: 'Paramètres du bloc',
+    documentSettingsTitle: 'Paramètres du document',
+    emptyInspector: 'Sélectionnez un bloc pour modifier ses paramètres.',
+    insertHere: 'Insérer ici',
+    addItems: 'Ajouter des critères',
+    finishSelection: 'Terminer la sélection',
+    blockTitle: 'Titre',
+    blockWeight: 'Pondération',
+    blockScale: 'Échelle',
+    removeBlock: 'Supprimer le bloc',
+    moveBlockUp: 'Déplacer le bloc vers le haut',
+    moveBlockDown: 'Déplacer le bloc vers le bas',
     categoryScaleHint:
       "Cette échelle s'applique à tous les critères de cette catégorie.",
     defaultScaleHint: 'Par défaut pour les catégories sans échelle propre.',
@@ -96,6 +120,8 @@ export const fr = {
       "Modifier l'ordre par glisser-déposer ou avec les flèches",
     dragCategory: (category: string) =>
       `Déplacer la catégorie : ${category}. Utilisez les flèches haut/bas.`,
+    moveCriterionUp: 'Monter le critère',
+    moveCriterionDown: 'Descendre le critère',
     dragCriterion: (criterion: string) =>
       `Déplacer le critère : ${criterion}. Utilisez les flèches haut/bas.`,
     dragHeaderField: (field: string) =>
@@ -111,14 +137,15 @@ export const fr = {
       `${count} ${count === 1 ? 'critère' : 'critères'}`,
     productFormatSearchEmpty: 'Aucun format correspondant trouvé.',
     addProductFormat: 'Ajouter',
+    addSelection: 'Ajouter',
     removeProductFormat: 'Supprimer',
     productFormatDone: 'Terminé',
     productFormatSelectedCount: (count: number) =>
       count === 1 ? '1 format sélectionné' : `${count} formats sélectionnés`,
     close: 'Fermer',
     previewMode: 'Vue',
-    previewEmpty:
-      'Aucun critère sélectionné — veuillez en sélectionner à gauche.',
+    formType: 'Type de formulaire',
+    previewEmpty: 'Aucun critère sélectionné. Ajoutez ci-dessous un domaine d’évaluation ou un produit.',
     scoreSummaryTitle: 'Évaluation',
     scoreCategoryResult: (category: string, weight: number) =>
       `${category} : ____ / ${weight} %`,
@@ -148,6 +175,9 @@ export const fr = {
     footerNav: 'Informations légales et sur le projet',
   },
   contentLinks: {
+    examples: 'Exemples',
+    terms: 'Conseils d’utilisation',
+    openExample: 'Ouvrir l’exemple',
     help: 'Aide',
     about: 'À propos du projet',
     imprint: 'Mentions légales',
@@ -155,6 +185,8 @@ export const fr = {
     support: 'Soutenir',
   },
   footer: {
+    information: 'Informations',
+    legal: 'Mentions légales',
     coffee: 'Buy me a coffee',
     github: 'GitHub',
     githubAria: 'Dépôt GitHub',
@@ -188,6 +220,7 @@ export const fr = {
     importConfirm: "La configuration actuelle sera remplacée. Les modifications précédentes peuvent être annulées. Continuer ?",
     importConfirmLanguage: "La configuration actuelle sera remplacée et la langue changée. L’application sera rechargée ; ce remplacement ne pourra pas être annulé. Continuer ?",
 
+    languageSwitchError: 'Le changement de langue a échoué. Votre grille reste ouverte. Réessayez.',
     contentLoadError:
       "Les données de contenu n'ont pas pu être chargées ou validées. Solution de repli activée.",
     contentPageLoading: 'Chargement du contenu...',

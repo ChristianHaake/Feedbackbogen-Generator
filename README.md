@@ -6,13 +6,17 @@ Die Anwendung läuft vollständig im Browser. Es gibt kein Backend, keine Anmeld
 
 - Clientseitig: Keine Server-Persistenz. Konfiguration wird lokal im Browser gespeichert (`localStorage`) und als JSON importiert/exportiert.
 - Konfiguration via JSON: `content/<sprache>/categories.json` liefert allgemeine Bewertungskriterien, `content/<sprache>/scales.json` die Bewertungsskalen und `content/<sprache>/product-formats.json` die Kriterien der Produktebene. Beim Laden wird validiert; bei Fehlern erfolgt ein Fallback.
-- UI: Zweigeteilter Generator – links konfigurierbare Kopffelder, Fußzeilenoptionen, ausgewählte Kriterien, Suche, Bewertungskriterien und Produktebene; rechts die papiernahe Druckvorschau mit Skalen- und Checklistenmodus.
+- UI: Das Blatt ist die zentrale Arbeitsfläche. Ein Knopf am Ende der Blöcke öffnet die Wahl zwischen Bewertungsbereich und Produkt. Die Bereichsauswahl zeigt Bereiche, Kriterien und Einstellungen nebeneinander; die Produktauswahl zeigt Gruppen, Formate und Kriterien mit Einstellungen nebeneinander. Mobil stehen die Spalten untereinander. „Hinzufügen“ speichert eine Auswahl und lässt den Dialog für weitere Bereiche oder Formate offen; „Fertig“ speichert und schließt ihn. Dialoge bearbeiten vorhandene Blöcke und Dokumentfelder. Eine untere Leiste bündelt Vorschau, Undo/Redo und Export. Die A4-Vorschau bleibt für Druck und Export maßgeblich.
 - Skalenmodell: Skalen werden pro Kategorie vergeben; alle Kriterien einer Kategorie verwenden diese Skala.
 - Exporte lokal im Browser: PDF/Druck, ausfüllbares PDF, DOCX (`docx`), XLSX (`write-excel-file`), ODT (via ZIP+XML).
 - Barrierefreiheit: Tastaturbedienung, sichtbarer Fokus-Ring, `aria-live`-Status, Alt+S (Config herunterladen), Alt+E (Export-Menü öffnen), Strg/Cmd+Z (Undo), Strg/Cmd+Shift+Z (Redo), respektiert `prefers-reduced-motion`.
-- Build: Vite + TypeScript (Vanilla), ES Modules. App-Assets lokal gebundled; auf der Live-Website kann betreiberseitig Cloudflare Web Analytics geladen werden.
+- Build: Vite + React + TypeScript, ES Modules. App-Assets lokal gebundled; Cloudflare Web Analytics ist für fbg.haak3.de deaktiviert.
 
 Website: [https://fbg.haak3.de](https://fbg.haak3.de)
+
+## Aktueller Entwicklungsstand
+
+Der Editor startet mit dem Blatt. „+ Block hinzufügen“ führt zur Wahl eines Bewertungsbereichs oder Produkts und anschließend zu Kriterien und Einstellungen. Vorhandene Blöcke und Kriterien lassen sich direkt am Blatt bearbeiten und umordnen; eine dauerhafte Seitenleiste gibt es nicht. Unter „Beispiel öffnen“ lässt sich ein Präsentationsbogen laden. Bereits begonnene Arbeit wird erst nach Bestätigung ersetzt. Die feste Skala „Notenpunkte (0–15)“ ist pro Kategorie und als Standard verfügbar. Die Navigation bietet sieben Inhaltsseiten in Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
 ## Release 2.1
 
@@ -57,6 +61,10 @@ Im Mittelpunkt steht nicht nur die abschließende Bewertung, sondern Feedback al
 - Import und Export der Konfiguration als JSON
 - Export als PDF/Druckansicht, ausfüllbares PDF, DOCX, XLSX und ODT
 
+Die Seite unter `/agb` heißt in dieser App auf Betreiberwunsch „Hinweise zur Nutzung“. Sie enthält praktische Hinweise zur Arbeit mit dem Generator. Der Menüeintrag „Hilfe & Hinweise zur Nutzung“ führt zur Hilfe; von dort ist `/agb` in jeder Sprache verlinkt.
+
+Abweichung vom haak3-Webapp-Standard für diesen lokalen UI-Entwurf: Hilfe, Beispiele, Projektinfo und Rechtstexte liegen im Header-Menü statt als Einzellinks im Footer. Der Footer zeigt Attribution, Unterstützung, Weitere Apps und GitHub. Die Sprachwahl zeigt auf Betreiberwunsch nur Länderflaggen; die Sprachnamen bleiben als zugängliche Beschriftung der Optionen erhalten. Für Englisch dient die britische Flagge als visuelles Kürzel.
+
 ## Datenschutz
 
 Die eingegebenen Inhalte werden lokal im Browser verarbeitet. Sie werden nicht an den Betreiber übermittelt.
@@ -67,7 +75,7 @@ Konfigurationen werden im `localStorage` des Browsers automatisch gespeichert. S
 
 Die App ist eine clientseitige Vite/TypeScript-Anwendung ohne Backend.
 
-- Framework: Vanilla TypeScript mit Vite
+- Framework: React und TypeScript mit Vite
 - Datenquellen: lokalisierte JSON-Dateien im Ordner `content/<sprache>/`
 - Persistenz: `localStorage`, versionierter JSON-Import und -Export mit Migrationen und Import-Limits
 - Exporte: Browser-Druckfunktion, `pdf-lib`, `docx`, `write-excel-file`, `jszip`
@@ -249,12 +257,16 @@ Der Offlinecache lädt Anwendung und Exportbibliotheken vorab. PDF-Schriften wer
 
 ## Release-Prüfung
 
-Der GitHub-Workflow `.github/workflows/verify.yml` führt Installation aus dem Lockfile, `verify`, den npm-Sicherheitscheck und Browserprüfungen aus. Er veröffentlicht nichts.
+Der GitHub-Workflow `.github/workflows/verify.yml` führt Installation aus dem Lockfile, `verify`, den npm-Sicherheitscheck und Browserprüfungen aus. Er veröffentlicht nichts. Der Build gibt alle öffentlichen Inhaltsseiten für fünf Sprachen als HTML mit Canonical, `hreflang`, Sitemap und `robots.txt` aus. Unbekannte Pfade liefern HTTP 404. Vorschau-Builds mit `CF_PAGES_BRANCH` ungleich `main`/`master` oder `SEO_NOINDEX=1` erhalten `noindex`.
 
 Für lokale Prüfungen mit installiertem Chrome ist `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` möglich. Der Standardlauf nutzt verwaltetes Chromium; `PLAYWRIGHT_BROWSERS=all` ergänzt Firefox und WebKit.
 
 
-Vor einer Veröffentlichung müssen lokal `npm run verify`, `npm audit --audit-level=low` und `npm run test:e2e` erfolgreich laufen. Nach dem Deployment muss zusätzlich `npm run verify:live` gegen `https://fbg.haak3.de` erfolgreich sein. Dieser Live-Check prüft, dass Cloudflare Pages nicht nur die SPA-Fallbackseite ausliefert, sondern auch `/content/*`, PWA-Dateien und die erwarteten Security-Header.
+Vor einer Veröffentlichung müssen lokal `npm run verify`, `npm audit --audit-level=low` und `npm run test:e2e` erfolgreich laufen. Nach dem Deployment muss zusätzlich `npm run verify:live` gegen `https://fbg.haak3.de` erfolgreich sein. Dieser Live-Check prüft alle 40 statischen Inhaltsrouten, Metadaten, Sitemap, 404-Antworten, `/content/*`, PWA-Dateien und Security-Header. Bei `LIVE_URL` auf einer Vorschau-Domain prüft er zusätzlich den `X-Robots-Tag: noindex`. Indexierung und Suchanfragen sollten vor und nach dem Release in der Search Console verglichen werden.
+
+`SoftwareApplication`-Strukturdaten werden vorerst nicht ausgegeben: Google verlangt für ein entsprechendes Rich Result eine belegbare Bewertung oder Rezension, die für dieses Werkzeug nicht vorliegt. Bewertungen werden nicht erfunden. Mobile Core Web Vitals (LCP, INP, CLS) und Suchdaten benötigen Messungen auf der veröffentlichten Domain; die lokalen Browserprüfungen ersetzen diese Felddaten nicht.
+
+`npm run measure:mobile` misst die gebaute Startseite lokal in drei mobilen Chromium-Läufen mit gedrosseltem Netzwerk und Prozessor. Die Ergebnisse sind Laborwerte für LCP und CLS sowie eine Interaktionsdauer als INP-Näherung; der zuletzt gemessene Stand und die Grenzen stehen in `docs/seo-performance.md`.
 
 ## Wissenschaftlicher Hintergrund
 
@@ -269,3 +281,15 @@ Weiterführende Informationen stehen in der Anwendung unter „Über das Projekt
 ## Lizenz
 
 GPL-3.0-only, siehe `LICENSE`.
+
+
+## Gemeinsame Creator-Oberfläche
+
+Kopfbereich, Sprachwahl, Footer, Dialoge und Statusmeldungen liegen als lesbarer Quellcode unter `src/creator/`. Ihre Herkunft und Prüfsummen stehen in `creator-source.lock.json`. Für ein Update im App-Checkout ausführen:
+
+```sh
+node scripts/sync-creator.mjs /pfad/zu/Agent-Memory FREIGEGEBENER_VOLLSTAENDIGER_COMMIT
+npm run verify
+```
+
+Editor, Vorschau, Dokumentformate und Speicherung werden in diesem Repository gepflegt. CI und Cloudflare bauen ausschließlich aus dem App-Checkout mit `npm ci` und `npm run build`.

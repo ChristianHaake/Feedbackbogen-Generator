@@ -1,7 +1,16 @@
+import './creator/creator.css';
 import './app.css';
+import { createElement } from 'react';
+
+import seoHome from './seo-home.json';
+import fixedDescriptions from './seo-descriptions.json';
+import { installSafariPrintLayout } from './ui/safari-print';
+import { renderSheetInspector } from './ui/sheet-inspector';
+import type { SheetBlockSettings } from './ui/preview';
+import { GeneratorShell, ContentPage, ContentMessage } from './ui/react-shell';
+import { renderView, unmountView } from './ui/react-view';
 import {
   documentTitleText,
-  renderLayout,
   renderDocumentTitleForm,
   renderKopfdaten,
   renderCategories,
@@ -21,23 +30,29 @@ import {
   setLanguage,
   persistLanguage,
   currentLanguage,
+  LANGUAGE_CODES,
   type LanguageCode,
 } from './strings';
 import { setupKeyboardShortcuts, announce, focusVisiblePolyfill } from './a11y';
 import {
+  FALLBACK_CATEGORIES,
+  FALLBACK_SCALES,
   loadCategories,
   loadScales,
   scaleById,
   buildCategoriesWithCustom,
 } from './content-data';
 import {
+  FALLBACK_PRODUCT_FORMATS,
   loadProductFormats,
   selectedProductFormatCategories,
+  productFormatToCategory,
 } from './product-formats';
 import {
   contentPages,
+  languageFromPath,
+  localizedPath,
   loadContentMarkdown,
-  renderContentPage,
   routeFromPath,
   type AppRoute,
   type ContentPageId,
@@ -53,6 +68,9 @@ import {
   loadConfig,
   exportConfigJSON,
   importConfigJSON,
+  validateImportedConfig,
+  type ConfigCatalog,
+  type ConfigImportResult,
   EMPTY_HEADER,
   DEFAULT_FOOTER_FIELDS,
   DEFAULT_DOCUMENT_TITLE,
@@ -112,21 +130,93 @@ function requireEl<T extends HTMLElement = HTMLElement>(
   return node;
 }
 
-async function bootstrap() {
-  document.documentElement.lang = currentLanguage;
-  document.title = strings.appTitle;
-  focusVisiblePolyfill();
-  const root = document.getElementById('app')!;
-  const app = renderLayout();
-  root.append(app);
+type HistoryEntry = { config: AppConfig; label: string };
 
+function updateSeoMetadata(route: AppRoute, markdown?: string) {
+  const title = route === 'generator'
+    ? seoHome[currentLanguage].title
+    : /^#\s+(.+)$/m.exec(markdown ?? '')?.[1] ?? contentPages[route].title;
+  const paragraphs = (markdown ?? '').split(/\n\s*\n/).map(part => part.trim());
+  const description = route === 'generator'
+    ? seoHome[currentLanguage].description
+    : ((fixedDescriptions[currentLanguage] as Partial<Record<ContentPageId, string>>)[route]
+      ?? (paragraphs.find(part => part.length >= 100 && !/^(?:#|-\s)/.test(part))
+      ?? paragraphs.find(part => part && !/^(?:#|-\s)/.test(part)) ?? title)
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ').slice(0, 170));
+  const url = `https://fbg.haak3.de${localizedPath(route, currentLanguage)}`;
+  document.title = `${title} – Feedbackbogen-Generator`;
+  const upsertMeta = (selector: string, attrs: Record<string, string>) => {
+    const node = document.head.querySelector<HTMLMetaElement>(selector) ?? document.head.appendChild(document.createElement('meta'));
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  };
+  const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.head.appendChild(document.createElement('link'));
+  canonical.rel = 'canonical';
+  canonical.href = url;
+  upsertMeta('meta[name="description"]', { name: 'description', content: description });
+  upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title });
+  upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description });
+  upsertMeta('meta[property="og:url"]', { property: 'og:url', content: url });
+  upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title });
+  upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description });
+  for (const language of ['de', 'en', 'fr', 'es', 'nl', 'x-default'] as const) {
+    const link = document.head.querySelector<HTMLLinkElement>(`link[hreflang="${language}"]`) ?? document.head.appendChild(document.createElement('link'));
+    link.rel = 'alternate';
+    link.hreflang = language;
+    link.href = `https://fbg.haak3.de${localizedPath(route, language === 'x-default' ? 'de' : language)}`;
+  }
+}
+function editorDrafts() {
+  const drafts = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    '.custom-item-input, .bulk-add-input, .add-category-input'
+  )).filter(input => input.value).map(input => [input.id, input.value] as const);
+  const openCats = Array.from(document.querySelectorAll('.accordion-header[aria-expanded="true"]'),
+    header => header.id.replace(/^acc-/, ''));
+  return { drafts, openCats };
+}
+
+type EditorSession = {
+  draftState: ReturnType<typeof editorDrafts>;
+  config: AppConfig;
+  undo: HistoryEntry[];
+  redo: HistoryEntry[];
+  mobileView: MobileView;
+  previewMode: PrintMode;
+  search: string;
+  openBeforeSearch: string[];
+};
+
+async function loadCatalog(language: LanguageCode): Promise<ConfigCatalog> {
   const baseUrl = import.meta.env.BASE_URL as string;
   const [categories, scales, productFormats] = await Promise.all([
-    loadCategories(baseUrl),
-    loadScales(baseUrl),
-    loadProductFormats(baseUrl),
+    loadCategories(baseUrl, language), loadScales(baseUrl, language), loadProductFormats(baseUrl, language),
   ]);
-  const configCatalog = { categories, scales, productFormats };
+  return { categories, scales, productFormats };
+}
+
+function usesFallback({ categories, scales, productFormats }: ConfigCatalog) {
+  return categories === FALLBACK_CATEGORIES || scales === FALLBACK_SCALES || productFormats === FALLBACK_PRODUCT_FORMATS;
+}
+
+async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog) {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  document.documentElement.lang = currentLanguage;
+  document.title = strings.appTitle;
+
+  const root = document.getElementById('app')!;
+  renderView(root, createElement(ContentMessage));
+
+  const configCatalog = loadedCatalog ?? await loadCatalog(currentLanguage);
+  const { categories, scales, productFormats } = configCatalog;
+  renderView(root, createElement(GeneratorShell, { onLanguageChange: (lang: string) => handlers.onLanguageChange(lang) }));
+  const app = root.firstElementChild as HTMLElement;
+  if (usesFallback(configCatalog)) {
+    const warning = document.createElement('p');
+    warning.className = 'recovery-notice';
+    warning.setAttribute('role', 'alert');
+    warning.textContent = strings.messages.contentLoadError;
+    app.prepend(warning);
+  }
   const importSummaryKey = 'bbk:import-summary';
 
   // State
@@ -144,18 +234,20 @@ async function bootstrap() {
   let categoryTitleOverrides: Record<string, string> = {};
   let customCategories: CustomCategory[] = [];
   let categoryWeights: Record<string, number> = {};
-  type HistoryEntry = { config: AppConfig; label: string };
-  const undoStack: HistoryEntry[] = [];
-  const redoStack: HistoryEntry[] = [];
-  let previewMode: PrintMode = 'full';
-  let searchQuery = '';
+  const undoStack = session?.undo ?? [];
+  const redoStack = session?.redo ?? [];
+  let previewMode: PrintMode = session?.previewMode ?? 'full';
+  let searchQuery = session?.search ?? '';
+  let openBeforeSearch = session?.openBeforeSearch ?? [];
   let productFormatModalOpen = false;
   let productFormatSearchQuery = '';
   let productFormatModalReturnFocus: HTMLElement | null = null;
   let resetConfirmReturnFocus: HTMLElement | null = null;
-  let mobileView: MobileView = 'edit';
+  let mobileView: MobileView = session?.mobileView ?? 'edit';
+  let activeSheetBlockId: string | null = null;
+  let inspectorReturnFocus: HTMLElement | null = null;
 
-  const persisted = loadConfig(importMatchesCatalog);
+  const persisted = session?.config ?? loadConfig(importMatchesCatalog);
   if (persisted) {
     selected = persisted.selectedItems;
     selectedProductFormats = persisted.selectedProductFormats;
@@ -193,16 +285,19 @@ async function bootstrap() {
   const kopfdatenEl = requireById('kopfdaten-form');
   const footerFieldsEl = requireById('footer-fields');
   const a4El = requireById('a4-page');
+  const inspectorEl = requireById('sheet-inspector');
+  const inspectorPane = requireById('workspace-edit');
+  const inspectorDialog = requireById<HTMLDialogElement>('sheet-editor-dialog');
+  const documentSettingsEl = requireEl<HTMLElement>('.sheet-document-settings');
   const defaultScaleSelectEl = requireById<HTMLSelectElement>('default-scale');
   const criteriaSearchEl = requireById<HTMLInputElement>('criteria-search');
+  criteriaSearchEl.value = searchQuery;
   const clearSelectionEl = requireById<HTMLButtonElement>('clear-selection');
   const toolbarActionsEl = requireEl('.action-bar');
   const modeSwitchEl = requireEl('.mode-switch');
   const mobileTabsEl = requireEl('.mobile-tabs');
   const configMessageEl = requireById('config-message');
   const toastEl = requireById('app-toast');
-  const onboardingHintEl = requireById('onboarding-hint');
-  const onboardingDismissEl = requireById('onboarding-dismiss');
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let activeExport: symbol | null = null;
   const contentMarkdownCache: Partial<Record<ContentPageId, string>> = {};
@@ -235,6 +330,11 @@ async function bootstrap() {
       commitConfigChange(
         () => {
           scaleByCategoryMap = { ...scaleByCategoryMap, [categoryId]: scaleId };
+          const nextScale = scaleById(scales, scaleId);
+          if (nextScale?.kind !== 'numeric' || nextScale.fixedRange) {
+            const { [categoryId]: _oldRange, ...remaining } = scaleSettingsByCategory;
+            scaleSettingsByCategory = remaining;
+          }
         },
         true,
         strings.history.scaleChanged
@@ -260,6 +360,12 @@ async function bootstrap() {
     onDefaultScaleChange: (scaleId: string) => {
       commitConfigChange(() => {
         defaultScaleId = scaleId;
+        const nextScale = scaleById(scales, scaleId);
+        if (nextScale?.kind !== 'numeric' || nextScale.fixedRange) {
+          scaleSettingsByCategory = Object.fromEntries(
+            Object.entries(scaleSettingsByCategory).filter(([id]) => scaleByCategoryMap[id])
+          );
+        }
       });
     },
     onAddCustomItem: (categoryId: string, label: string) => {
@@ -361,31 +467,35 @@ async function bootstrap() {
       );
       announce(strings.messages.categoryReordered);
       focusDragHandle(
-        `[data-category-id="${cssEscape(draggedCategoryId)}"] > .selected-category-head .drag-handle`
+        `.preview-category-handle[data-order-category="${cssEscape(draggedCategoryId)}"]`
       );
     },
     onReorderItem: (
       categoryId: string,
       draggedItemId: string,
-      targetItemId: string
+      targetItemId: string,
+      source: 'editor' | 'preview' = 'editor'
     ) => {
+      const order = itemOrderByCategory[categoryId] ?? [];
+      const from = order.indexOf(draggedItemId);
+      const to = order.indexOf(targetItemId);
+      if (from < 0 || to < 0 || from === to) return;
+      const next = [...order];
+      if (source === 'preview') {
+        next.splice(from, 1);
+        next.splice(to, 0, draggedItemId);
+      } else {
+        [next[from], next[to]] = [next[to], next[from]];
+      }
       commitConfigChange(
-        () => {
-          itemOrderByCategory = {
-            ...itemOrderByCategory,
-            [categoryId]: swapOrder(
-              itemOrderByCategory[categoryId] ?? [],
-              draggedItemId,
-              targetItemId
-            ),
-          };
-        },
+        () => { itemOrderByCategory = { ...itemOrderByCategory, [categoryId]: next }; },
         true,
         strings.history.criterionReordered
       );
       announce(strings.messages.criterionReordered);
-      focusDragHandle(
-        `[data-category-id="${cssEscape(categoryId)}"] [data-item-id="${cssEscape(draggedItemId)}"] .drag-handle`
+      focusDragHandle(source === 'preview'
+        ? `.preview-order-handle[data-order-category="${cssEscape(categoryId)}"][data-order-item="${cssEscape(draggedItemId)}"]`
+        : `[data-category-id="${cssEscape(categoryId)}"] [data-item-id="${cssEscape(draggedItemId)}"] .drag-handle`
       );
     },
     onCategoryTitleChange: (categoryId: string, title: string) => {
@@ -404,7 +514,7 @@ async function bootstrap() {
         );
       } else {
         const original =
-          categories.find((c) => c.id === categoryId)?.title ?? '';
+          [...categories, ...productCategories()].find((c) => c.id === categoryId)?.title ?? '';
         if (trimmed === (categoryTitleOverrides[categoryId] ?? original))
           return;
         commitConfigChange(
@@ -490,8 +600,10 @@ async function bootstrap() {
       );
     },
     onSearchChange: (value: string) => {
+      const previous = editorDrafts();
+      if (!searchQuery.trim()) openBeforeSearch = previous.openCats;
       searchQuery = value;
-      renderEditor();
+      renderEditor({ ...previous, openCats: value.trim() ? [] : openBeforeSearch });
     },
     onOpenProductFormatModal: () => {
       productFormatModalReturnFocus =
@@ -652,10 +764,36 @@ async function bootstrap() {
     onMobileViewChange: (view: MobileView) => {
       mobileView = view;
       renderMobileTabs(mobileTabsEl, mobileView, handlers);
+      const previewToggle = document.getElementById('sheet-preview-toggle');
+      if (previewToggle) {
+        previewToggle.textContent = view === 'preview' ? strings.labels.mobileEdit : strings.labels.mobilePreview;
+        previewToggle.setAttribute('aria-pressed', String(view === 'preview'));
+      }
+      renderA4();
     },
-    onLanguageChange: (lang: string) => {
+    onLanguageChange: async (lang: string) => {
+      if (lang === currentLanguage) return;
+      languageSwitch.disabled = true;
+      const nextCatalog = await loadCatalog(lang as LanguageCode);
+      if (signal.aborted) return;
+      if (usesFallback(nextCatalog) || validateConfigCatalog(currentConfig(), nextCatalog).length || activeExport) {
+        languageSwitch.value = currentLanguage;
+        languageSwitch.disabled = Boolean(activeExport);
+        showToast(strings.messages.languageSwitchError, 'error');
+        announce(strings.messages.languageSwitchError);
+        return;
+      }
       autoPersist();
+      const nextSession = {
+        config: currentConfig(), undo: undoStack, redo: redoStack,
+        mobileView, previewMode, search: searchQuery, openBeforeSearch, draftState: editorDrafts(),
+      };
+      listeners.abort();
+      for (const host of Array.from(app.querySelectorAll('*')).reverse()) unmountView(host);
+      if (previewFrame !== undefined) cancelAnimationFrame(previewFrame);
       setLanguage(lang as LanguageCode);
+      window.history.replaceState(null, '', localizedPath(routeFromPath(location.pathname), lang as LanguageCode));
+      void bootstrap(nextSession, nextCatalog);
     },
   };
 
@@ -886,11 +1024,7 @@ async function bootstrap() {
       closeResetConfirm,
       confirmResetConfig
     );
-    requestAnimationFrame(() =>
-      resetConfirmModalEl
-        .querySelector<HTMLButtonElement>('.reset-confirm-action')
-        ?.focus()
-    );
+
   }
 
   function closeResetConfirm() {
@@ -1100,7 +1234,7 @@ async function bootstrap() {
   }
 
   function selectedScaleLabel(scale: NonNullable<ExportRow['scale']>): string {
-    return scale.kind === 'numeric'
+    return scale.kind === 'numeric' && !scale.fixedRange
       ? `${scaleDisplay(scale)} (${normalizeScaleValue(scale)})`
       : scaleDisplay(scale);
   }
@@ -1136,38 +1270,13 @@ async function bootstrap() {
     }
   }
 
-  function renderEditor() {
+  function renderEditor(previous?: ReturnType<typeof editorDrafts>) {
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusId = focused?.id;
     const focusContainer = focused?.parentElement?.closest<HTMLElement>('[id]');
     const focusControls = focusContainer ? Array.from(focusContainer.querySelectorAll<HTMLElement>('input, button, select, textarea, a[href]')) : [];
     const focusIndex = focused ? focusControls.indexOf(focused) : -1;
-    // Preserve any in-progress custom item inputs
-    const savedInputs: Record<string, string> = {};
-    document
-      .querySelectorAll<HTMLInputElement>('.custom-item-input[data-cat]')
-      .forEach((el) => {
-        if (el.dataset.cat) savedInputs[el.dataset.cat] = el.value;
-      });
-    const savedBulk: Record<string, string> = {};
-    document
-      .querySelectorAll<HTMLTextAreaElement>('.bulk-add-input[data-cat]')
-      .forEach((el) => {
-        if (el.dataset.cat) savedBulk[el.dataset.cat] = el.value;
-      });
-    const savedAddCategory =
-      document.querySelector<HTMLInputElement>('.add-category-input')?.value ??
-      '';
-    // Preserve accordion open state
-    const openCats = new Set<string>();
-    document
-      .querySelectorAll<HTMLButtonElement>(
-        '.accordion-header[aria-expanded="true"]'
-      )
-      .forEach((h) => {
-        const id = h.id.replace(/^acc-/, '');
-        openCats.add(id);
-      });
+    const { drafts, openCats } = previous ?? editorDrafts();
 
     renderDocumentTitleForm(documentTitleEl, documentTitle, handlers);
     renderKopfdaten(kopfdatenEl, header, handlers);
@@ -1178,6 +1287,7 @@ async function bootstrap() {
       defaultScaleId,
       handlers
     );
+    requireById('editor-start').hidden = selected.length > 0;
     renderSelectedCounter(counterEl, selected.length);
     setSectionCount(
       criteriaCountEl,
@@ -1213,12 +1323,12 @@ async function bootstrap() {
       handlers,
       searchQuery,
       true,
-      categoryWeights
+      categoryWeights,
+      openCats
     );
     const currentProductCategories = productCategories();
     renderProductFormatControls(
       productFormatControlsEl,
-      currentProductCategories,
       handlers
     );
     if (currentProductCategories.length > 0) {
@@ -1233,10 +1343,10 @@ async function bootstrap() {
         defaultScaleId,
         itemOrderByCategory,
         handlers,
-        searchQuery
+        searchQuery, false, {}, openCats
       );
     } else {
-      productFormatCategoriesEl.innerHTML = '';
+      renderView(productFormatCategoriesEl, null);
     }
     renderProductFormatModal(
       productFormatModalEl,
@@ -1246,37 +1356,15 @@ async function bootstrap() {
       productFormatSearchQuery,
       handlers
     );
+    const showProductMatches = Boolean(searchQuery.trim() && productFormatCategoriesEl.querySelector('.accordion-header'));
+    const empty = categoriesEl.querySelector<HTMLElement>('.search-empty');
+    if (empty) empty.hidden = showProductMatches;
     criteriaSearchEl.value = searchQuery;
     clearSelectionEl.disabled = selected.length === 0;
 
-    // Restore inputs
-    Object.entries(savedInputs).forEach(([catId, val]) => {
-      const el = document.querySelector<HTMLInputElement>(
-        `.custom-item-input[data-cat="${cssEscape(catId)}"]`
-      );
-      if (el) el.value = val;
-    });
-    Object.entries(savedBulk).forEach(([catId, val]) => {
-      const el = document.querySelector<HTMLTextAreaElement>(
-        `.bulk-add-input[data-cat="${cssEscape(catId)}"]`
-      );
-      if (el) el.value = val;
-    });
-    if (savedAddCategory) {
-      const addCatEl = document.querySelector<HTMLInputElement>(
-        '.add-category-input'
-      );
-      if (addCatEl) addCatEl.value = savedAddCategory;
-    }
-    // Restore accordion state
-    openCats.forEach((catId) => {
-      const header = document.getElementById(`acc-${catId}`);
-      const panel = document.getElementById(`acc-${catId}-panel`);
-      if (header && panel) {
-        header.setAttribute('aria-expanded', 'true');
-        panel.classList.add('open');
-        (panel as HTMLDivElement).hidden = false;
-      }
+    drafts.forEach(([id, value]) => {
+      const input = document.getElementById(id);
+      if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) input.value = value;
     });
     if (focused && !focused.isConnected) {
       const controls = focusContainer?.id ? document.getElementById(focusContainer.id)?.querySelectorAll<HTMLElement>('input, button, select, textarea, a[href]') : null;
@@ -1322,7 +1410,168 @@ async function bootstrap() {
     });
   }
 
+  function renderSheetContext() {
+    const category = activeSheetBlockId
+      ? buildCategoriesWithCustom(allActiveCategories(), customItems).find(candidate => candidate.id === activeSheetBlockId) ?? null
+      : null;
+    const active = Boolean(category && activeSheetBlockId);
+    const inspectorHeading = inspectorPane.querySelector<HTMLElement>('.sheet-inspector-header h2');
+    const heading = active ? strings.labels.blockInspectorTitle : strings.labels.documentSettingsTitle;
+    if (inspectorHeading) inspectorHeading.textContent = heading;
+    inspectorDialog.setAttribute('aria-label', heading);
+    inspectorEl.hidden = !active;
+    documentSettingsEl.hidden = active;
+    const visibleIds = Array.from(new Set(buildExportRows().map(row => row.categoryId)));
+    renderSheetInspector(inspectorEl, {
+      activeCategoryId: category?.id ?? null,
+      category,
+      items: category ? flattenedCategoryItems(category) : [],
+      customItems,
+      selectedRefs: selected,
+      scales,
+      selectedScaleId: category ? scaleByCategoryMap[category.id] ?? defaultScaleId : defaultScaleId,
+      numericSettings: category ? scaleSettingsByCategory[category.id] : undefined,
+      weight: category ? categoryWeights[category.id] : undefined,
+      canMoveUp: category ? visibleIds.indexOf(category.id) > 0 : false,
+      canMoveDown: category ? visibleIds.indexOf(category.id) >= 0 && visibleIds.indexOf(category.id) < visibleIds.length - 1 : false,
+    }, {
+      ...handlers,
+      onMoveCategoryUp: id => {
+        const index = visibleIds.indexOf(id);
+        if (index > 0) handlers.onReorderCategory(id, visibleIds[index - 1]);
+      },
+      onMoveCategoryDown: id => {
+        const index = visibleIds.indexOf(id);
+        if (index >= 0 && index < visibleIds.length - 1) handlers.onReorderCategory(id, visibleIds[index + 1]);
+      },
+      onRemoveBlock: id => {
+        if (selectedProductFormats.includes(id)) handlers.onToggleProductFormat(id, false);
+        else if (customCategories.some(candidate => candidate.id === id)) handlers.onRemoveCategory(id);
+        else handlers.onClearCategory(id);
+        closeSheetContext();
+      },
+    }, closeSheetContext);
+  }
+
+  function closeSheetContext() {
+    activeSheetBlockId = null;
+    if (inspectorDialog.open) inspectorDialog.close();
+    renderSheetContext();
+    const target = inspectorReturnFocus?.isConnected ? inspectorReturnFocus : document.querySelector<HTMLElement>('.a4-add-area');
+    target?.focus({ preventScroll: true });
+    inspectorReturnFocus = null;
+  }
+
+  function openSheetContext(categoryId: string | null) {
+    inspectorReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    activeSheetBlockId = categoryId;
+    renderSheetContext();
+    if (!inspectorDialog.open) inspectorDialog.showModal();
+    requireById<HTMLButtonElement>('sheet-inspector-close').focus();
+  }
+
+  function applySheetBlockSettings(categoryId: string, settings: SheetBlockSettings) {
+    const scale = scaleById(scales, settings.scaleId);
+    if (!scale) return;
+    scaleByCategoryMap = { ...scaleByCategoryMap, [categoryId]: settings.scaleId };
+    const numeric = scale.kind === 'numeric' && !scale.fixedRange
+      ? sanitizeNumericScaleSettings(scale, settings.numericSettings)
+      : undefined;
+    if (numeric) scaleSettingsByCategory = { ...scaleSettingsByCategory, [categoryId]: numeric };
+    else {
+      const { [categoryId]: _unused, ...rest } = scaleSettingsByCategory;
+      scaleSettingsByCategory = rest;
+    }
+    const weight = settings.weight;
+    if (weight != null && Number.isFinite(weight) && weight > 0)
+      categoryWeights = { ...categoryWeights, [categoryId]: Math.min(100, Math.round(weight)) };
+    else {
+      const { [categoryId]: _unused, ...rest } = categoryWeights;
+      categoryWeights = rest;
+    }
+  }
+
+  function insertSheetBlock(categoryId: string, itemIds: string[], beforeCategoryId: string | null, product: boolean, settings: SheetBlockSettings) {
+    const source = product
+      ? productFormats.groups.flatMap(group => group.formats.map(format => productFormatToCategory(group, format)))
+      : editorCategories();
+    const category = source.find(candidate => candidate.id === categoryId);
+    if (!category) return;
+    const allowed = new Set(flattenedCategoryItems(category).map(item => item.id));
+    const validIds = itemIds.filter(id => allowed.has(id));
+    if (validIds.length === 0) return;
+    commitConfigChange(() => {
+      if (product && !selectedProductFormats.includes(categoryId))
+        selectedProductFormats = [...selectedProductFormats, categoryId];
+      selected = [
+        ...selected.filter(item => item.categoryId !== categoryId),
+        ...validIds.map(itemId => ({ categoryId, itemId })),
+      ];
+      const visible = new Set(selected.map(item => item.categoryId));
+      const order = mergeOrder(categoryOrder, allActiveCategories().map(item => item.id))
+        .filter(id => visible.has(id) && id !== categoryId);
+      const index = beforeCategoryId ? order.indexOf(beforeCategoryId) : -1;
+      order.splice(index < 0 ? order.length : index, 0, categoryId);
+      categoryOrder = [...order, ...categoryOrder.filter(id => !order.includes(id))];
+      itemOrderByCategory = {
+        ...itemOrderByCategory,
+        [categoryId]: mergeOrder(itemOrderByCategory[categoryId] ?? [], validIds),
+      };
+      applySheetBlockSettings(categoryId, settings);
+    }, true, strings.history.criterionAdded);
+  }
+
+  function renameSheetItem(categoryId: string, itemId: string, value: string) {
+    const label = value.trim();
+    if (!label || !acceptText(label)) return;
+    const source = buildCategoriesWithCustom(allActiveCategories(), customItems)
+      .find(category => category.id === categoryId);
+    const current = source && flattenedCategoryItems(source).find(item => item.id === itemId);
+    if (!current || current.label === label) return;
+    commitConfigChange(() => {
+      const custom = customItems.some(item => item.id === itemId && item.categoryId === categoryId);
+      if (custom) {
+        customItems = customItems.map(item => item.id === itemId && item.categoryId === categoryId ? { ...item, label } : item);
+      } else {
+        const replacementId = `custom_${categoryId}_${crypto.randomUUID()}`;
+        customItems = [...customItems, { id: replacementId, label, categoryId, custom: true }];
+        selected = selected.map(item => item.categoryId === categoryId && item.itemId === itemId ? { categoryId, itemId: replacementId } : item);
+        itemOrderByCategory = {
+          ...itemOrderByCategory,
+          [categoryId]: (itemOrderByCategory[categoryId] ?? []).map(id => id === itemId ? replacementId : id),
+        };
+      }
+    }, true, strings.history.generic);
+  }
+
+  function createSheetArea(title: string, item: string, beforeCategoryId: string | null, settings: SheetBlockSettings) {
+    if (!title.trim() || !item.trim() || !acceptText(title) || !acceptText(item)) return;
+    const categoryId = `custom_cat_${crypto.randomUUID()}`;
+    const itemId = `custom_${categoryId}_${crypto.randomUUID()}`;
+    commitConfigChange(() => {
+      customCategories = [...customCategories, { id: categoryId, title: title.trim() }];
+      customItems = [...customItems, { id: itemId, label: item.trim(), categoryId, custom: true }];
+      selected = [...selected, { categoryId, itemId }];
+      const visible = new Set(selected.map(value => value.categoryId));
+      const order = mergeOrder(categoryOrder, allActiveCategories().map(value => value.id))
+        .filter(id => visible.has(id) && id !== categoryId);
+      const index = beforeCategoryId ? order.indexOf(beforeCategoryId) : -1;
+      order.splice(index < 0 ? order.length : index, 0, categoryId);
+      categoryOrder = [...order, ...categoryOrder.filter(id => !order.includes(id))];
+      itemOrderByCategory = { ...itemOrderByCategory, [categoryId]: [itemId] };
+      applySheetBlockSettings(categoryId, settings);
+    }, true, strings.history.categoryAdded);
+  }
+
+  function renameSheetDocument(value: string) {
+    if (!acceptText(value) || !value.trim()) return;
+    commitConfigChange(() => {
+      documentTitle = { mode: 'custom', custom: value.trim() };
+    }, true, strings.history.generic);
+  }
+
   function renderA4() {
+    const editable = mobileView !== 'preview';
     renderPreview(
       a4El,
       buildExportRows(),
@@ -1330,14 +1579,43 @@ async function bootstrap() {
       header,
       footerFields,
       previewMode,
-      handlers.onRemoveSelected
+      editable ? handlers.onRemoveSelected : undefined,
+      editable ? (category, from, to) => handlers.onReorderItem(category, from, to, 'preview') : undefined,
+      [
+        ...editorCategories().map(category => ({
+          id: category.id,
+          title: category.title,
+          items: flattenedCategoryItems(category),
+          product: false,
+          scaleId: scaleByCategoryMap[category.id] ?? defaultScaleId,
+          numericSettings: scaleSettingsByCategory[category.id],
+          weight: categoryWeights[category.id],
+        })),
+        ...productFormats.groups.flatMap(group => group.formats.map(format => {
+          const category = productFormatToCategory(group, format);
+          return { id: category.id, title: categoryTitleOverrides[category.id] ?? category.title, items: flattenedCategoryItems(category), product: true, group: group.title, scaleId: scaleByCategoryMap[category.id] ?? defaultScaleId, numericSettings: scaleSettingsByCategory[category.id], weight: categoryWeights[category.id] };
+        })),
+      ],
+      selected,
+      scales,
+      defaultScaleId,
+      editable ? insertSheetBlock : undefined,
+      editable ? createSheetArea : undefined,
+      editable ? id => openSheetContext(id) : undefined,
+      editable ? () => openSheetContext(null) : undefined,
+      editable ? (id, value) => handlers.onCategoryTitleChange(id, value) : undefined,
+      editable ? renameSheetItem : undefined,
+      editable ? renameSheetDocument : undefined,
+      editable ? handlers.onReorderCategory : undefined
     );
+    renderSheetContext();
   }
 
   function isContentRoute(route: AppRoute): route is ContentPageId {
     return route !== 'generator';
   }
 
+  let editorReturnFocus: HTMLElement | null = null;
   async function renderRoute() {
     const route = routeFromPath(window.location.pathname);
     const renderId = ++routeRenderId;
@@ -1346,35 +1624,31 @@ async function bootstrap() {
     workspaceEl.hidden = route !== 'generator';
     contentPageEl.hidden = route === 'generator';
     toolbarActionsEl.hidden = route !== 'generator';
-    if (!isContentRoute(route)) return;
+    if (!isContentRoute(route)) {
+      updateSeoMetadata(route);
+      if (renderId > 1) {
+        const target = editorReturnFocus?.isConnected ? editorReturnFocus : document.querySelector<HTMLElement>('.brand');
+        target?.focus();
+      }
+      return;
+    }
 
-    contentPageEl.innerHTML = '';
-    contentPageEl.append(
-      simpleContentMessage(strings.messages.contentPageLoading)
-    );
+    renderView(contentPageEl, createElement(ContentMessage));
     try {
       const markdown =
         contentMarkdownCache[route] ?? (await loadContentMarkdown(route));
       contentMarkdownCache[route] = markdown;
-      if (renderId !== routeRenderId) return;
-      renderContentPage(contentPageEl, route, markdown);
+      if (signal.aborted || renderId !== routeRenderId) return;
+      updateSeoMetadata(route, markdown);
+      renderView(contentPageEl, createElement(ContentPage, { pageId: route, markdown }));
+      const heading = contentPageEl.querySelector<HTMLElement>('h1');
+      if (heading) { heading.tabIndex = -1; heading.focus(); }
       contentPageEl.scrollTo({ top: 0 });
     } catch {
-      if (renderId !== routeRenderId) return;
-      contentPageEl.innerHTML = '';
-      contentPageEl.append(
-        simpleContentMessage(strings.messages.contentPageLoadError)
-      );
+      if (signal.aborted || renderId !== routeRenderId) return;
+      renderView(contentPageEl, createElement(ContentMessage, { error: true }));
+      contentPageEl.querySelector<HTMLAnchorElement>('a')?.focus();
     }
-  }
-
-  function simpleContentMessage(message: string): HTMLElement {
-    const wrap = document.createElement('article');
-    wrap.className = 'content-page-card';
-    const p = document.createElement('p');
-    p.textContent = message;
-    wrap.append(p);
-    return wrap;
   }
 
   function updateFooterNav(route: AppRoute) {
@@ -1391,14 +1665,25 @@ async function bootstrap() {
   }
 
   normalizeOrderState();
-  renderEditor();
+  renderEditor(session?.draftState);
   renderModeSwitch(modeSwitchEl, previewMode, handlers);
   renderMobileTabs(mobileTabsEl, mobileView, handlers);
+  requireById<HTMLButtonElement>('sheet-preview-toggle').addEventListener('click', () => {
+    handlers.onMobileViewChange(mobileView === 'preview' ? 'edit' : 'preview');
+  }, { signal });
   renderA4();
   autoPersist();
   renderRoute();
-  window.addEventListener('pagehide', autoPersist);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) autoPersist(); });
+  requireById('sheet-inspector-close').addEventListener('click', closeSheetContext, { signal });
+  inspectorDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeSheetContext();
+  }, { signal });
+  inspectorDialog.addEventListener('click', event => {
+    if (event.target === inspectorDialog) closeSheetContext();
+  }, { signal });
+  window.addEventListener('pagehide', autoPersist, { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) autoPersist(); }, { signal });
   const recoveryNotice = getConfigRecovery() !== null ? document.createElement('div') : null;
   if (recoveryNotice) {
     recoveryNotice.className = 'recovery-notice';
@@ -1450,8 +1735,7 @@ async function bootstrap() {
     showToast(strings.messages.saved, 'success');
     announce(strings.messages.saved);
   };
-  const importJson = async () => {
-    const result = await importConfigJSON(configCatalog);
+  const applyImport = (result: ConfigImportResult) => {
     if (result.status === 'success') {
       const defaults = createDefaultConfig(scales[0]?.id ?? 'verbal_5');
       const changesLanguage = result.config.language !== currentLanguage;
@@ -1471,6 +1755,7 @@ async function bootstrap() {
             } catch {
               /* Summary is non-critical. */
             }
+            window.history.replaceState(null, '', localizedPath(routeFromPath(location.pathname), result.config.language));
             location.reload();
             return;
           }
@@ -1490,6 +1775,7 @@ async function bootstrap() {
         : strings.messages.storageError;
       showConfigMessage(message);
       announce(message);
+      return true;
     } else if (result.status === 'error') {
       if (result.diagnostics?.length)
         showImportDiagnostics(result.message, result.diagnostics);
@@ -1499,19 +1785,76 @@ async function bootstrap() {
       }
     }
   };
+  contentPageEl.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const exampleButton = event.target.closest<HTMLButtonElement>('[data-example]');
+    if (!exampleButton) return;
+    const examples = {
+      presentation: {
+        selectedItems: ['koerpersprache', 'aktivierend', 'sprachlicher_ausdruck']
+          .map((itemId) => ({ categoryId: 'praesentation', itemId })),
+      },
+      podcast: {
+        selectedProductFormats: ['podcast'],
+        selectedItems: [
+          { categoryId: 'podcast', itemId: 'klar-erkennbare-sinnvolle-struktur-der-einzelnen-teile' },
+          { categoryId: 'podcast', itemId: 'ausgewogener-anteil-der-einzelnen-sprecher' },
+          { categoryId: 'podcast', itemId: 'sauberer-schnitt' },
+          { categoryId: 'sachebene', itemId: 'tiefe' },
+          { categoryId: 'allgemeine', itemId: 'quellenangaben' },
+        ],
+      },
+      project: {
+        selectedItems: [
+          { categoryId: 'prozess', itemId: 'planungsunterlagen' },
+          { categoryId: 'prozess', itemId: 'nachvollziehbarkeit' },
+          { categoryId: 'peer', itemId: 'mitarbeit_gruppe' },
+          { categoryId: 'sachebene', itemId: 'tiefe' },
+          { categoryId: 'reflexion', itemId: 'tiefe_reflexion' },
+        ],
+      },
+    };
+    const choice = examples[exampleButton.dataset.example as keyof typeof examples];
+    if (!choice) return;
+    const sample = {
+      format: CONFIG_FORMAT, schemaVersion: CONFIG_SCHEMA_VERSION, language: currentLanguage,
+      ...choice,
+    };
+    if (applyImport(validateImportedConfig(sample, configCatalog))) {
+      window.history.pushState(null, '', localizedPath('generator', currentLanguage));
+      void renderRoute();
+      handlers.onMobileViewChange('edit');
+      document.getElementById('sec-selected-btn')?.focus();
+    }
+  });
   document
     .querySelectorAll<HTMLButtonElement>('#config-save, #config-save-mobile')
     .forEach((btn) => {
       btn.addEventListener('click', exportJson);
     });
+  const configFile = requireById<HTMLInputElement>('config-file');
+  let importTrigger: HTMLButtonElement;
+  let latestFileSelection = 0;
+  configFile.addEventListener('change', async () => {
+    const file = configFile.files?.[0];
+    if (!file) return;
+    configFile.value = ''; // Allow selecting the same project again.
+    const selection = ++latestFileSelection;
+    const trigger = importTrigger;
+    const result = await importConfigJSON(file, configCatalog);
+    if (signal.aborted || selection !== latestFileSelection) return;
+    applyImport(result);
+    if (!configMessageEl.classList.contains('config-message--errors')) {
+      (trigger?.closest('[hidden]') ? requireById('sec-selected-btn') : trigger)?.focus();
+    }
+  }, { signal });
   document
-    .querySelectorAll<HTMLButtonElement>('#config-load, #config-load-mobile')
+    .querySelectorAll<HTMLButtonElement>('#config-load, #config-load-mobile, #config-load-start')
     .forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        await importJson();
-        if (!configMessageEl.classList.contains('config-message--errors'))
-          btn.focus();
-      });
+      btn.addEventListener('click', () => {
+        importTrigger = btn;
+        configFile.click();
+      }, { signal });
     });
   document
     .querySelectorAll<HTMLButtonElement>('#history-undo, #history-undo-mobile')
@@ -1540,29 +1883,32 @@ async function bootstrap() {
     if (!link) return;
 
     const route = link.dataset.appRoute as AppRoute | undefined;
-    const path =
-      route === 'generator'
-        ? '/'
-        : route && isContentRoute(route)
-          ? contentPages[route].path
-          : null;
+    const path = route ? localizedPath(route, currentLanguage) : null;
     if (!path) return;
 
     event.preventDefault();
+    if (routeFromPath(location.pathname) === 'generator' && route !== 'generator') {
+      const infoMenu = link.closest<HTMLDetailsElement>('#header-info-menu');
+      editorReturnFocus = infoMenu?.querySelector<HTMLElement>('summary') ?? link;
+      if (infoMenu) infoMenu.open = false;
+    }
     if (window.location.pathname !== path)
       window.history.pushState(null, '', path);
     renderRoute();
-  });
+  }, { signal });
 
-  document.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement;
-    if (target.matches('[data-action="language-switch"]')) {
-      const lang = target.dataset.languageCode;
-      if (lang) handlers.onLanguageChange(lang);
-    }
+  requireById('start-criteria').addEventListener('click', () => {
+    const toggle = requireById<HTMLButtonElement>('sec-criteria-btn');
+    if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    criteriaSearchEl.focus();
   });
+  const languageSwitch = requireById<HTMLSelectElement>('language-switch');
+  languageSwitch.disabled = false;
 
-  window.addEventListener('popstate', renderRoute);
+  window.addEventListener('popstate', () => {
+    if (languageFromPath(location.pathname) !== currentLanguage) location.reload();
+    else void renderRoute();
+  }, { signal });
 
   const exportLabels: Record<ExportFormat, string> = {
     'pdf-print': strings.toolbar.exportPdfPrint,
@@ -1586,6 +1932,7 @@ async function bootstrap() {
     }
     const operation = Symbol('export');
     activeExport = operation;
+    languageSwitch.disabled = true;
     const exportTitle = documentTitleText(documentTitle);
     const exportHeader = header;
     const exportFooter = footerFields;
@@ -1599,7 +1946,10 @@ async function bootstrap() {
     const watchdog = setTimeout(() => {
       if (settled) return;
       settled = true;
-      if (activeExport === operation) activeExport = null;
+      if (activeExport === operation) {
+        activeExport = null;
+        languageSwitch.disabled = false;
+      }
       showToast(strings.messages.exportError(label), 'error');
       announce(strings.messages.exportError(label));
     }, 30_000);
@@ -1660,7 +2010,10 @@ async function bootstrap() {
     } finally {
       settled = true;
       clearTimeout(watchdog);
-      if (activeExport === operation) activeExport = null;
+      if (activeExport === operation) {
+        activeExport = null;
+        languageSwitch.disabled = false;
+      }
     }
   }
 
@@ -1670,6 +2023,9 @@ async function bootstrap() {
   const exportMenuTrigger = document.getElementById(
     'export-menu-trigger'
   ) as HTMLElement | null;
+  const projectMenu = requireById<HTMLDetailsElement>('project-menu');
+  const projectMenuTrigger = projectMenu.querySelector<HTMLElement>('summary');
+  const infoMenu = requireById<HTMLDetailsElement>('header-info-menu');
   const closeExportMenu = (restoreFocus = false) => {
     exportMenu?.removeAttribute('open');
     if (restoreFocus) exportMenuTrigger?.focus();
@@ -1692,6 +2048,28 @@ async function bootstrap() {
     event.preventDefault();
     closeExportMenu(true);
   });
+  projectMenu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    projectMenu.open = false;
+    projectMenuTrigger?.focus();
+  }, { signal });
+  for (const menu of [infoMenu]) {
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector<HTMLElement>('summary')?.focus();
+    }, { signal });
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (!(event.target instanceof Node)) return;
+    if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
+    if (!projectMenu.contains(event.target)) projectMenu.open = false;
+    if (!infoMenu.contains(event.target)) infoMenu.open = false;
+    if (exportMenu && !exportMenu.contains(event.target)) closeExportMenu();
+    if (!languageSwitch.contains(event.target)) languageSwitch.blur();
+  }, { signal });
 
   document
     .querySelectorAll<HTMLButtonElement>('[data-export-format]')
@@ -1702,33 +2080,16 @@ async function bootstrap() {
       });
     });
 
-  // Compact onboarding hint: shown once until dismissed (persisted in localStorage).
-  const ONBOARDING_KEY = 'bbk:onboarding-dismissed';
-  try {
-    if (localStorage.getItem(ONBOARDING_KEY) !== '1')
-      onboardingHintEl.hidden = false;
-  } catch {
-    /* localStorage unavailable — keep the hint hidden */
-  }
-  onboardingDismissEl.addEventListener('click', () => {
-    onboardingHintEl.hidden = true;
-    try {
-      localStorage.setItem(ONBOARDING_KEY, '1');
-    } catch {
-      /* ignore persistence failure */
-    }
-    onboardingDismissEl.blur();
-  });
-
   setupSectionToggles();
-  setupKeyboardShortcuts(exportJson, openExportMenu, undo, redo);
+  setupKeyboardShortcuts(exportJson, openExportMenu, undo, redo, signal);
+  if (session && routeFromPath(location.pathname) === 'generator') languageSwitch.focus();
 }
 
 // Section ids open by default on first load (no persisted state yet).
-const DEFAULT_OPEN_SECTIONS = ['title', 'kopfdaten', 'criteria'];
+const DEFAULT_OPEN_SECTIONS = ['criteria', 'selected'];
 
 // Wires the collapse/expand toggles on the editor blocks. Sections are built
-// once in renderLayout, so this is a one-time DOM-state setup: child re-renders
+// once in GeneratorShell, so this is a one-time DOM-state setup: child re-renders
 // happen inside the panels and never touch the toggle state. State persists to
 // localStorage (bbk:sections) and is restored here on load.
 function setupSectionToggles(): void {
@@ -1758,4 +2119,17 @@ function setupSectionToggles(): void {
   }
 }
 
-bootstrap();
+installSafariPrintLayout();
+focusVisiblePolyfill();
+if (location.pathname === '/') {
+  try {
+    const savedLanguage = localStorage.getItem('bbk:lang') as LanguageCode;
+    if (LANGUAGE_CODES.includes(savedLanguage) && savedLanguage !== 'de') {
+      history.replaceState(null, '', localizedPath('generator', savedLanguage));
+    }
+  } catch {
+    // Keep the canonical German route when browser storage is unavailable.
+  }
+}
+setLanguage(languageFromPath(location.pathname));
+void bootstrap();

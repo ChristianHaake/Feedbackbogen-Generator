@@ -184,6 +184,24 @@ describe('config storage', () => {
     );
   });
 
+  it('round-trips a fixed scale as category or default and rejects a shortened interval', () => {
+    const fixed = { id: 'notenpunkte_15', label: 'Notenpunkte (0–15)', kind: 'numeric',
+      fixedRange: true, defaultMin: 0, defaultMax: 15, minLimit: 0, maxLimit: 15, maxSteps: 16 } as const;
+    const catalogs = { ...catalog, scales: [...catalog.scales, fixed] };
+    for (const scaleByCategory of [{}, { allgemeine: fixed.id }] as Record<string, string>[]) {
+      const saved = { ...config, defaultScaleId: fixed.id, scaleByCategory, scaleSettingsByCategory: {} };
+      const reopened = parseConfig(JSON.parse(JSON.stringify(saved)));
+      expect(reopened.status).toBe('success');
+      if (reopened.status === 'success') {
+        expect(reopened.config.defaultScaleId).toBe(fixed.id);
+        expect(reopened.config.scaleByCategory).toEqual(scaleByCategory);
+        expect(validateConfigCatalog(reopened.config, catalogs)).toEqual([]);
+      }
+      expect(validateConfigCatalog({ ...saved, scaleSettingsByCategory: { allgemeine: { min: 2, max: 15 } } }, catalogs))
+        .toEqual([expect.objectContaining({ code: 'scale-range' })]);
+    }
+  });
+
   it('validates numeric scale ranges against the referenced catalog scale', () => {
     expect(
       validateConfigCatalog(
@@ -569,17 +587,9 @@ describe('config storage', () => {
   });
 
   it('loads and normalizes a config from an uploaded JSON file', async () => {
-    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
-      this: HTMLInputElement
-    ) {
-      Object.defineProperty(this, 'files', {
-        configurable: true,
-        value: [{ text: async () => JSON.stringify(config) }],
-      });
-      this.onchange?.(new Event('change'));
-    });
+    const file = new File([JSON.stringify(config)], 'project.json');
 
-    await expect(importConfigJSON()).resolves.toEqual({
+    await expect(importConfigJSON(file)).resolves.toEqual({
       status: 'success',
       config,
     });
@@ -634,30 +644,14 @@ describe('config storage', () => {
   });
 
   it('rejects an uploaded file that exceeds the size limit before reading it', async () => {
-    let read = false;
-    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
-      this: HTMLInputElement
-    ) {
-      Object.defineProperty(this, 'files', {
-        configurable: true,
-        value: [
-          {
-            size: 10_000_000,
-            text: async () => {
-              read = true;
-              return '{}';
-            },
-          },
-        ],
-      });
-      this.onchange?.(new Event('change'));
-    });
+    const file = new File([new Uint8Array(10_000_000)], 'large.json');
+    const read = vi.spyOn(file, 'text');
 
-    await expect(importConfigJSON()).resolves.toEqual({
+    await expect(importConfigJSON(file)).resolves.toEqual({
       status: 'error',
       message: 'Die Datei ist zu groß für eine Feedbackbogen-Konfiguration.',
     });
-    expect(read).toBe(false);
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('rejects imported configs with excessive entry counts', () => {
@@ -677,17 +671,9 @@ describe('config storage', () => {
   });
 
   it('rejects an uploaded file with invalid JSON', async () => {
-    vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
-      this: HTMLInputElement
-    ) {
-      Object.defineProperty(this, 'files', {
-        configurable: true,
-        value: [{ text: async () => '{invalid' }],
-      });
-      this.onchange?.(new Event('change'));
-    });
+    const file = new File(['{invalid'], 'broken.json');
 
-    await expect(importConfigJSON()).resolves.toEqual({
+    await expect(importConfigJSON(file)).resolves.toEqual({
       status: 'error',
       message: 'Die Datei enthält kein gültiges JSON.',
     });

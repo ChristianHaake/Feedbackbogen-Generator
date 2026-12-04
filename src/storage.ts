@@ -93,7 +93,6 @@ export function saveSectionState(state: SectionState): void {
 
 export type ConfigImportResult =
   | { status: 'success'; config: AppConfig }
-  | { status: 'cancelled' }
   | { status: 'error'; message: string; diagnostics?: ConfigDiagnostic[] };
 
 export type ConfigDiagnostic = {
@@ -173,7 +172,7 @@ export function createDefaultConfig(defaultScaleId?: string): AppConfig {
     scaleSettingsByCategory: {},
     defaultScaleId,
     documentTitle: { ...DEFAULT_DOCUMENT_TITLE },
-    header: { fields: DEFAULT_HEADER_FIELDS.map((field) => ({ ...field })) },
+    header: { fields: localizeDefaultHeaderFields(DEFAULT_HEADER_FIELDS).map((field) => ({ ...field })) },
     footerFields: { ...DEFAULT_FOOTER_FIELDS },
     customItems: [],
     categoryOrder: [],
@@ -1126,6 +1125,7 @@ export function validateConfigCatalog(
       continue;
     }
     if (
+      (scale.fixedRange && (settings.min !== scale.defaultMin || settings.max !== scale.defaultMax)) ||
       settings.min < scale.minLimit ||
       settings.max > scale.maxLimit ||
       settings.min >= settings.max ||
@@ -1250,42 +1250,24 @@ function configDownloadFilename(config: AppConfig): string {
   return `${date}_${base}${topic ? `_${topic}` : ''}.json`;
 }
 
+export function validateImportedConfig(value: unknown, catalog?: ConfigCatalog): ConfigImportResult {
+  const result = parseConfig(value);
+  if (result.status !== 'success' || !catalog) return result;
+  const diagnostics = validateConfigCatalog(result.config, catalog);
+  return diagnostics.length
+    ? { status: 'error', message: strings.messages.importInvalidShape, diagnostics }
+    : result;
+}
+
 export async function importConfigJSON(
+  file: File,
   catalog?: ConfigCatalog
 ): Promise<ConfigImportResult> {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json';
-    input.onchange = async () => {
-      const file = input.files?.[0];
-      if (!file) return resolve({ status: 'cancelled' });
-      if (file.size > MAX_IMPORT_BYTES)
-        return resolve({
-          status: 'error',
-          message: strings.messages.importTooLarge,
-        });
-      try {
-        const result = parseConfig(JSON.parse(await file.text()));
-        if (result.status !== 'success' || !catalog) return resolve(result);
-        const diagnostics = validateConfigCatalog(result.config, catalog);
-        resolve(
-          diagnostics.length
-            ? {
-                status: 'error',
-                message: strings.messages.importInvalidShape,
-                diagnostics,
-              }
-            : result
-        );
-      } catch {
-        resolve({
-          status: 'error',
-          message: strings.messages.importInvalidJson,
-        });
-      }
-    };
-    input.oncancel = () => resolve({ status: 'cancelled' });
-    input.click();
-  });
+  if (file.size > MAX_IMPORT_BYTES)
+    return { status: 'error', message: strings.messages.importTooLarge };
+  try {
+    return validateImportedConfig(JSON.parse(await file.text()), catalog);
+  } catch {
+    return { status: 'error', message: strings.messages.importInvalidJson };
+  }
 }

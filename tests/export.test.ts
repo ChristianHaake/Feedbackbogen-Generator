@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 
+import { FALLBACK_SCALES } from '@/content-data';
 import { createDOCXBlob } from '@/export/export-docx';
 import { createODTBlob } from '@/export/export-odt';
 import { createFillablePDFBlob } from '@/export/export-pdf-fillable';
@@ -42,6 +43,39 @@ describe('document exports', () => {
     }
   });
 
+  it('exports all 16 grade points and reopens either endpoint in a single PDF radio group', async () => {
+    const gradeScale = FALLBACK_SCALES.find(candidate => candidate.id === 'notenpunkte_15')!;
+    const gradeRows = [{ ...rows[0], scale: gradeScale }];
+    for (const [create, entry] of [[createDOCXBlob, 'word/document.xml'], [createODTBlob, 'content.xml']] as const) {
+      const zip = await JSZip.loadAsync(await (await create(gradeRows, 'Oberstufe', header, footerFields)).arrayBuffer());
+      const xml = await zip.file(entry)!.async('text');
+      const rowTag = entry === 'word/document.xml' ? 'w:tr' : 'table:table-row';
+      const cellTag = entry === 'word/document.xml' ? 'w:tc' : 'table:table-cell';
+      const rowsXml = [...xml.matchAll(new RegExp(`<${rowTag}\\b[\\s\\S]*?<\\/${rowTag}>`, 'g'))].map((match) => match[0]);
+      const headerRow = rowsXml.find((row) => row.includes('Kriterium'))!;
+      const valueRow = rowsXml.find((row) => row.includes('Inhalt vollständig'))!;
+      const headerCells = [...headerRow.matchAll(new RegExp(`<${cellTag}\\b[\\s\\S]*?<\\/${cellTag}>`, 'g'))].map((match) => match[0]);
+      const valueCells = [...valueRow.matchAll(new RegExp(`<${cellTag}\\b[\\s\\S]*?<\\/${cellTag}>`, 'g'))].map((match) => match[0]);
+      expect(headerCells).toHaveLength(17);
+      expect(valueCells).toHaveLength(17);
+      expect(headerCells.slice(1).every((cell, index) => cell.includes(String(index)))).toBe(true);
+      expect(valueCells.slice(1).every((cell) => cell.includes('☐'))).toBe(true);
+      expect(gradeScale.label.toUpperCase()).toContain('NOTENPUNKTE');
+    }
+    const workbook = await JSZip.loadAsync(await (await createXLSXBlob(gradeRows)).arrayBuffer());
+    expect(await workbook.file('xl/sharedStrings.xml')!.async('text')).toContain(gradeScale.label);
+    let pdf = await PDFDocument.load(await (await createFillablePDFBlob(gradeRows, 'Oberstufe', header, footerFields)).arrayBuffer());
+    const names = pdf.getForm().getFields().map(f => f.getName()).filter(name => name.includes('scale_general'));
+    expect(names).toHaveLength(1);
+    const options = pdf.getForm().getRadioGroup(names[0]).getOptions();
+    expect(options).toEqual(Array.from({ length: 16 }, (_, i) => `${i}_${i}`));
+    for (const option of [options[0], options[15]]) {
+      pdf.getForm().getRadioGroup(names[0]).select(option);
+      pdf = await PDFDocument.load(await pdf.save());
+      expect(pdf.getForm().getRadioGroup(names[0]).getSelected()).toBe(option);
+    }
+  });
+
   it('creates a styled XLSX workbook with frozen header and criteria', async () => {
     const blob = await createXLSXBlob(rows);
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
@@ -53,6 +87,17 @@ describe('document exports', () => {
     expect(workbookXml).toContain('name="Feedbackbogen"');
     expect(sheetXml).toContain('<pane ySplit="1"');
     expect(sheetXml).toContain('width="72"');
+    const parse = (xml: string) => new DOMParser().parseFromString(xml, 'application/xml').documentElement;
+    const sheet = parse(sheetXml);
+    expect(sheet.firstElementChild?.localName).toBe('sheetPr');
+    expect(sheet.querySelector('sheetPr > pageSetUpPr')?.getAttribute('fitToPage')).toBe('1');
+    expect(sheet.querySelector('pageSetup')?.getAttribute('fitToWidth')).toBe('1');
+    expect(sheet.querySelector('pageSetup')?.getAttribute('fitToHeight')).toBe('0');
+    const workbook = parse(workbookXml);
+    expect(workbook.querySelectorAll('definedNames')).toHaveLength(1);
+    const names = workbook.querySelector('sheets + definedNames');
+    expect(names?.nextElementSibling?.localName).toBe('calcPr');
+    expect(names?.querySelector('definedName[name="_xlnm.Print_Titles"]')?.textContent).toBe("'Feedbackbogen'!$1:$1");
     expect(sharedStringsXml).toContain('Kategorie');
     expect(sharedStringsXml).toContain('Inhalt vollständig');
     expect(sharedStringsXml).toContain('1 | 2 | 3');

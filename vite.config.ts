@@ -11,8 +11,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Minimal plugin to serve/copy /content alongside /public
 function contentPlugin() {
   const contentDir = path.resolve(__dirname, 'content');
+  const publicRoutes = new Set(['/', '/help', '/examples', '/about', '/support', '/agb', '/privacy', '/imprint']);
   return {
     name: 'content-static',
+    configurePreviewServer(server: any) {
+      server.middlewares.use((req: any, res: any, next: any) => {
+        const requestPath = new URL(req.url ?? '/', 'http://localhost').pathname.replace(/\/+$/, '') || '/';
+        const unlocalized = requestPath.replace(/^\/(?:en|fr|es|nl)(?=\/|$)/, '') || '/';
+        const isGetOrHead = req.method === 'GET' || req.method === 'HEAD';
+        const asset = path.resolve(__dirname, 'dist', `.${requestPath}`);
+        if (!isGetOrHead || publicRoutes.has(unlocalized) || (fs.existsSync(asset) && fs.statSync(asset).isFile())) return next();
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        if (req.method === 'HEAD') res.end();
+        else fs.createReadStream(path.resolve(__dirname, 'dist', '404.html')).pipe(res);
+      });
+    },
     configureServer(server: any) {
       server.middlewares.use('/content', (req: any, res: any, _next: any) => {
         let requestPath = '';
@@ -92,7 +106,7 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        theme_color: '#245DCC',
+        theme_color: '#b84a00',
         background_color: '#ffffff',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -106,6 +120,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         globIgnores: ['favicon.svg', 'icons.svg', '**/FeedbackSans-*'],
         navigateFallback: '/index.html',
+        navigateFallbackAllowlist: [/^\/(?:(?:en|fr|es|nl)(?:\/(?:help|examples|about|support|agb|privacy|imprint))?|(?:help|examples|about|support|agb|privacy|imprint))?\/?$/],
         runtimeCaching: [
           {
             urlPattern: /\/assets\/FeedbackSans-.*\.(?:ttf|woff2)$/,

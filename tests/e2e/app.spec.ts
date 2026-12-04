@@ -2,6 +2,52 @@ import fs from 'node:fs/promises';
 
 import { test, expect } from '@playwright/test';
 
+async function showSheet(page: import('@playwright/test').Page) {
+  const toggle = page.locator('#sheet-preview-toggle');
+  if (await toggle.getAttribute('aria-pressed') === 'true') await toggle.click();
+}
+
+async function clickProjectAction(page: import('@playwright/test').Page, selector: string) {
+  const menu = page.locator('#project-menu');
+  if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
+  await menu.locator(selector).click();
+}
+
+async function addSheetBlock(
+  page: import('@playwright/test').Page,
+  kind: 'area' | 'product',
+  title: string,
+  itemLabels: string[],
+  searchTerm?: string
+) {
+  await showSheet(page);
+  await page.locator('.a4-add-block').click();
+  const dialog = page.locator('dialog.a4-block-dialog:visible');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: kind === 'area' ? '+ Bewertungsbereich' : '+ Produkt' }).click();
+  if (searchTerm) await dialog.locator('input[type="search"]').fill(searchTerm);
+  await dialog.getByRole('button', { name: title, exact: true }).click();
+  for (const label of itemLabels) {
+    const row = dialog.locator('.a4-block-item').filter({ hasText: label });
+    await expect(row).toBeVisible();
+    await row.locator('input[type="checkbox"]').check();
+  }
+  await dialog.locator('.a4-block-done').click();
+}
+
+async function openBlockInspector(page: import('@playwright/test').Page, title: string) {
+  await showSheet(page);
+  const section = page.locator('.a4-cat-section').filter({ has: page.locator('.a4-cat-heading', { hasText: title }) });
+  await section.locator('.a4-edit-block').click();
+  await expect(page.locator('#sheet-inspector')).toBeVisible();
+}
+
+async function openDocumentSettings(page: import('@playwright/test').Page) {
+  await showSheet(page);
+  await page.locator('.a4-edit-document').click();
+  await expect(page.locator('.sheet-document-settings')).toBeVisible();
+}
+
 test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   test.beforeEach(async ({ page }) => {
     // Initialize once per isolated test tab so reloads exercise real persistence.
@@ -17,7 +63,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   });
 
   test('Document Title & Header Fields (Kopfdaten)', async ({ page }) => {
-    // Change Document Title Mode to custom (segmented pill)
+    await openDocumentSettings(page);
     const titleCustomOpt = page.locator('[data-title-mode="custom"]');
     await expect(titleCustomOpt).toBeVisible();
     await titleCustomOpt.click();
@@ -28,7 +74,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await customTitleInput.fill('Test Feedbackbogen-Titel');
 
     // Verify preview document title is updated
-    const previewTitle = page.locator('.a4-title');
+    const previewTitle = page.locator('.a4-title .sheet-inline-edit');
     await expect(previewTitle).toHaveText('Test Feedbackbogen-Titel');
 
     // Fill in a default header field (Name)
@@ -80,23 +126,15 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(headerRows).toHaveCount(4);
   });
 
-  test('Criteria Selection, Search & Custom Criteria Items', async ({
+  test('Criteria Selection & Custom Criteria Items', async ({
     page,
   }) => {
-    const allgemeinAccordion = page.locator('#acc-allgemeine');
-    await expect(allgemeinAccordion).toBeVisible();
-
-    // Expand "Allgemein" category accordion
-    await allgemeinAccordion.click();
-    const panel = page.locator('#acc-allgemeine-panel');
-    await expect(panel).toBeVisible();
-
-    // Toggle "Rechtzeitige Abgabe" checkbox
-    const abgabeCb = page.locator('#cb-allgemeine-abgabe');
-    await expect(abgabeCb).not.toBeChecked();
-
-    // Click label to check
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await expect(page.locator('#workspace-guide')).toBeVisible();
+    await expect(page.locator('#workspace-guide li')).toHaveCount(3);
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe'], 'Rechtzeitige Abgabe');
+    await expect(page.locator('#workspace-guide')).toBeVisible();
+    const abgabeCb = page.locator('#sheet-inspector input[type="checkbox"]').first();
+    await openBlockInspector(page, 'Allgemein');
     await expect(abgabeCb).toBeChecked();
 
     // Verify checked item appears in preview body
@@ -117,77 +155,46 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       expect(box!.x).toBeGreaterThan(firstBox!.x);
     }
 
-    // Search filter: type "Quellen"
-    const searchInput = page.locator('#criteria-search');
-    await searchInput.fill('Quellen');
-
-    // Verify matching accordion matches and others are hidden
-    const sachebeneAccordion = page.locator('#acc-sachebene');
-    await expect(sachebeneAccordion).not.toBeVisible();
-    await expect(allgemeinAccordion).toBeVisible();
-
-    // Clear search
-    await searchInput.fill('');
-    await expect(sachebeneAccordion).toBeVisible();
-
-    // Add a custom criteria item
-    const customItemInput = panel.locator('.custom-item-input');
-    const addCustomBtn = panel.locator('.add-custom-btn');
-    await customItemInput.fill('Meine eigene Anforderung');
-    await addCustomBtn.click();
+    // Add a custom criterion through the contextual inspector.
+    const customItemInput = page.locator('#sheet-inspector input[aria-label]');
+    await customItemInput.last().fill('Meine eigene Anforderung');
+    await customItemInput.last().press('Enter');
 
     // Verify it is created and checked
-    const customItemCb = panel.locator('.custom-item-row .item-checkbox');
+    const customItemRow = page.locator('#sheet-inspector .item-checkbox-row').filter({ hasText: 'Meine eigene Anforderung' });
+    const customItemCb = customItemRow.locator('input[type="checkbox"]');
     await expect(customItemCb).toBeChecked();
     await expect(previewItems).toHaveCount(2);
     await expect(previewItems.nth(1)).toContainText('Meine eigene Anforderung');
 
-    // Bulk add custom items
-    const bulkInput = panel.locator('.bulk-add-input');
-    const addBulkBtn = panel.locator('.add-bulk-btn');
-    await bulkInput.fill('Bulk Item A\nBulk Item B');
-    await addBulkBtn.click();
-
-    // Verify bulk items are added and checked
-    await expect(panel.locator('.custom-item-row')).toHaveCount(3); // 1 single + 2 bulk
-    await expect(previewItems).toHaveCount(4);
-
     // Delete one custom item
-    await panel
-      .locator('.custom-item-row')
-      .first()
-      .locator('.btn-icon.danger')
-      .click();
-    await expect(panel.locator('.custom-item-row')).toHaveCount(2);
-    await expect(previewItems).toHaveCount(3);
+    await page.locator('#sheet-inspector .btn-icon.danger').click();
+    await expect(previewItems).toHaveCount(1);
   });
 
   test('Category Scales & Weights', async ({ page }) => {
-    const allgemeinAccordion = page.locator('#acc-allgemeine');
-    await allgemeinAccordion.click();
-    const panel = page.locator('#acc-allgemeine-panel');
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    await openBlockInspector(page, 'Allgemein');
 
     // Edit Category title
-    const titleInput = panel.locator('.category-title-input');
+    const titleInput = page.locator('#sheet-inspector input[id^="inspector-title-input"]');
     await expect(titleInput).toBeVisible();
     await titleInput.fill('Allgemeine Kriterien');
     await titleInput.blur();
 
     // Change category weight
-    const weightInput = panel.locator('.category-weight-input');
+    const weightInput = page.locator('#sheet-inspector input[id^="inspector-weight-"]');
     await weightInput.fill('25');
     await weightInput.blur();
 
     // Change category scale (verbal Likert to Emojis (3 Stufen))
-    const scaleSelect = panel.locator('.category-scale-select');
+    const scaleSelect = page.locator('#sheet-inspector select[id^="inspector-scale-"]');
     await scaleSelect.selectOption('ascii_3');
-
-    // Select a criterion so we see the category header in the preview
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
 
     // Verify category header in preview displays new title and weight
     const previewCatHeading = page.locator('.a4-cat-heading');
-    await expect(previewCatHeading).toHaveText('Allgemeine Kriterien — 25 %');
+    await expect(previewCatHeading).toContainText('Allgemeine Kriterien');
+    await expect(previewCatHeading.locator('.a4-cat-meta')).toContainText('25 %');
 
     // Verify preview scale header is visible and shows ASCII scale labels
     const scaleHeaders = page.locator('.a4-scale-opt-text');
@@ -198,8 +205,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
     // Switch to numeric scale and check range settings
     await scaleSelect.selectOption('punkte_10');
-    const minInput = page.locator('#allgemeine-scale-min');
-    const maxInput = page.locator('#allgemeine-scale-max');
+    const minInput = page.locator('#inspector-allgemeine-min');
+    const maxInput = page.locator('#inspector-allgemeine-max');
     await expect(minInput).toBeVisible();
     await expect(maxInput).toBeVisible();
 
@@ -215,62 +222,17 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(scaleMaxCell).toHaveText('8');
   });
 
-  test('Product Formats Modal Selection', async ({ page }) => {
-    // Expand the "Produktebene" (formats) editor section first
-    const sectionToggle = page.locator('#sec-formats-btn');
-    await expect(sectionToggle).toBeVisible();
-    await sectionToggle.click();
-
-    // Open product format selection modal
-    const openModalBtn = page.locator('.choose-product-formats-btn');
-    await expect(openModalBtn).toBeVisible();
-    await openModalBtn.click();
-
-    const modal = page.locator('.product-format-modal');
-    await expect(modal).toBeVisible();
-
-    // Search for a product format
-    const formatSearch = modal.locator('#product-format-search');
-    await formatSearch.fill('Podcast');
-
-    // Verify Podcast is shown and others are filtered
-    const podcastRow = modal.locator('.product-format-row:has-text("Podcast")');
-    await expect(podcastRow).toBeVisible();
-    const wikiRow = modal.locator('.product-format-row:has-text("Wiki")');
-    await expect(wikiRow).not.toBeVisible();
-
-    // Click to add Podcast product format
-    const addBtn = podcastRow.locator('button', { hasText: 'Hinzufügen' });
-    await addBtn.click();
-
-    // Verify button text changes to 'Entfernen'
-    await expect(podcastRow.locator('button')).toHaveText('Entfernen');
-
-    // Close modal
-    const doneBtn = modal.locator('.product-format-done-btn');
-    await doneBtn.click();
-    await expect(modal).not.toBeVisible();
-
-    // Verify podcast category accordion is visible in editor
-    const podcastAccordion = page.locator('#acc-podcast');
-    await expect(podcastAccordion).toBeVisible();
-    await podcastAccordion.click();
-
-    // Select/check a criterion under Podcast category (e.g., 'tempo')
-    const tempoCheckbox = page.locator('#cb-podcast-tempo');
-    await expect(tempoCheckbox).toBeVisible();
-    await page.locator('label[for="cb-podcast-tempo"]').click();
-    await expect(tempoCheckbox).toBeChecked();
-
-    // Verify it was added to selection list
-    const selectedList = page.locator('#selected-list');
-    await expect(selectedList).toContainText('Tempo');
+  test('Product Formats through the Sheet Builder', async ({ page }) => {
+    await addSheetBlock(page, 'product', 'Podcast', ['Tempo']);
+    await expect(page.locator('.a4-cat-section')).toContainText('Podcast');
+    await openBlockInspector(page, 'Podcast');
+    await expect(page.locator('#sheet-inspector input[type="checkbox"]').first()).toBeChecked();
+    await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem('bbk:config')!).selectedProductFormats.length)).toBe(1);
   });
 
   test('Footer Toggles & Preview Modes', async ({ page }) => {
-    // Select one criterion first
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    await openDocumentSettings(page);
 
     // Footer fields are always visible (no collapsible section)
     // Verify default footer fields in preview
@@ -292,9 +254,11 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(previewBodyItem.locator('.a4-scale-cell .a4-cbox')).toHaveCount(5);
 
     // Switch to Checklist mode
+    await page.locator('#sheet-inspector-close').click();
     const checklistTab = page.locator('.mode-tab[data-mode="checklist"]');
     await checklistTab.click();
     await expect(checklistTab).toHaveClass(/active/);
+    await expect(checklistTab).toHaveAttribute('aria-pressed', 'true');
 
     // Verify scales are no longer visible, checkbox box is shown instead
     await expect(previewBodyItem.locator('.a4-scale-cell .a4-cbox')).toHaveCount(0);
@@ -302,16 +266,18 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   });
 
   test('Undo / Redo & Toolbar actions', async ({ page }) => {
+    await openDocumentSettings(page);
     // Action 1: Fill document title (segmented pill)
     await page.locator('[data-title-mode="custom"]').click();
     const customTitleInput = page.locator('#document-title-custom');
     await customTitleInput.fill('Undo Titel Test');
     await customTitleInput.blur();
 
-    const previewTitle = page.locator('.a4-title');
+    const previewTitle = page.locator('.a4-title .sheet-inline-edit');
     await expect(previewTitle).toHaveText('Undo Titel Test');
 
     // Click Undo button in action bar
+    await page.locator('#sheet-inspector-close').click();
     const undoBtn = page.locator('#history-undo');
     await undoBtn.click();
 
@@ -334,11 +300,11 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
   test('Reset Configuration Workflow', async ({ page }) => {
     // Perform some changes
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
     await expect(page.locator('.a4-item')).toHaveCount(1);
 
     // Click Reset button in action bar
+    await page.locator('#project-menu summary').click();
     const resetBtn = page.locator('#config-reset');
     await resetBtn.click();
 
@@ -366,8 +332,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   });
 
   test('Export Menu Downloads Click Check', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
 
     const expectedDownloads = [
       ['pdf-print', '.pdf'],
@@ -424,11 +389,11 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
     const chooserPromise = page.waitForEvent('filechooser');
     page.once('dialog', (dialog) => dialog.accept());
-    await page.locator('#config-load').click();
+    await clickProjectAction(page, '#config-load');
     const chooser = await chooserPromise;
     await chooser.setFiles(configPath);
 
-    await expect(page.locator('.a4-title')).toHaveText('Import Testbogen');
+    await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText('Import Testbogen');
     await expect(page.locator('.a4-item')).toContainText(
       'Rechtzeitige Abgabe'
     );
@@ -437,17 +402,15 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     );
   });
 
-  test('Export excludes unselected categories when checking the weight total', async ({
+  test('Export warns when selected category weights do not total 100', async ({
     page,
   }) => {
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('.category-weight-input').first().fill('25');
-    await page.locator('.category-weight-input').first().blur();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
-    await page.locator('#acc-sachebene').click();
-    await page.locator('#acc-sachebene-panel .category-weight-input').fill('75');
-    await page.locator('#acc-sachebene-panel .category-weight-input').blur();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    await openBlockInspector(page, 'Allgemein');
+    await page.locator('#sheet-inspector input[id^="inspector-weight-"]').fill('25');
+    await page.locator('#sheet-inspector input[id^="inspector-weight-"]').blur();
 
+    await page.locator('#sheet-inspector-close').click();
     await page.locator('#export-menu-trigger').click();
     const dialogPromise = new Promise<{ type: string; message: string }>(
       (resolve) => {
@@ -470,8 +433,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   });
 
   test('Title length limit preserves the project across reload', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    await openDocumentSettings(page);
     await page.locator('[data-title-mode="custom"]').click();
     const title = page.locator('#document-title-custom');
     await expect(title).toHaveAttribute('maxlength', '2000');
@@ -482,62 +445,34 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
     await expect(title).toHaveValue('x'.repeat(2000));
     await expect(page.locator('.a4-item')).toHaveCount(1);
-    await expect(page.locator('#cb-allgemeine-abgabe')).toBeChecked();
+    await expect(page.locator('.a4-item')).toContainText('Rechtzeitige Abgabe');
   });
 
-  test('Keyboard criterion selection preserves focus and the next Tab position', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    const first = page.locator('#cb-allgemeine-abgabe');
-    const second = page.locator('#cb-allgemeine-dateinamen');
-    await first.focus();
-    await page.keyboard.press('Space');
-    await expect(first).toBeChecked();
-    await expect(first).toBeFocused();
-    await page.keyboard.press('Tab');
+  test('Keyboard criterion selection preserves focus in the inspector', async ({ page }) => {
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    await openBlockInspector(page, 'Allgemein');
+    const second = page.locator('#sheet-inspector .item-checkbox-row').filter({ hasText: 'Verwendung der vereinbarten Dateinamen' }).locator('input[type="checkbox"]');
+    await second.focus();
     await expect(second).toBeFocused();
+    await expect(second).not.toBeChecked();
     await page.keyboard.press('Space');
     await expect(second).toBeChecked();
     await expect(second).toBeFocused();
   });
 
-  test('Successful additions clear live inputs and rejected bulk input stays intact', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    const panel = page.locator('#acc-allgemeine-panel');
-    const custom = panel.locator('.custom-item-input');
+  test('Successful custom criterion addition clears the live input', async ({ page }) => {
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    await openBlockInspector(page, 'Allgemein');
+    const custom = page.locator('#sheet-inspector input[aria-label]').last();
     await custom.fill('Eigenes Kriterium');
     await custom.press('Enter');
     await expect(custom).toHaveValue('');
     await expect(custom).toBeFocused();
-    await expect(panel.locator('.custom-item-row')).toHaveCount(1);
-
-    const bulk = panel.locator('.bulk-add-input');
-    await bulk.fill('Erstes Kriterium\nZweites Kriterium');
-    await panel.locator('.add-bulk-btn').focus();
-    await page.keyboard.press('Space');
-    await expect(bulk).toHaveValue('');
-    await expect(panel.locator('.add-bulk-btn')).toBeFocused();
-    await expect(panel.locator('.custom-item-row')).toHaveCount(3);
-
-    const category = page.locator('.add-category-input');
-    await category.fill('Neue Kategorie');
-    await category.press('Enter');
-    await expect(category).toHaveValue('');
-    await expect(category).toBeFocused();
-    await expect(page.locator('.accordion-header', { hasText: 'Neue Kategorie' })).toHaveCount(1);
-
-    const rejected = `${'x'.repeat(2001)}\nNicht teilweise übernehmen`;
-    await bulk.fill(rejected);
-    await panel.locator('.add-bulk-btn').click();
-    await expect(bulk).toHaveValue(rejected);
-    await expect(panel.locator('.custom-item-row')).toHaveCount(3);
-    await expect(page.locator('#config-message')).toHaveText(
-      'Die Änderung überschreitet die Konfigurationsgrenzen oder enthält nicht unterstützte Steuerzeichen. Bitte Eingabe kürzen oder bereinigen.'
-    );
+    await expect(page.locator('.a4-item').last()).toContainText('Eigenes Kriterium');
   });
 
   test('Invalid imported category IDs preserve existing work', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
     await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem('bbk:config')!).selectedItems.length)).toBe(1);
     const original = await page.evaluate(() => window.localStorage.getItem('bbk:config')!);
     const errors: string[] = [];
@@ -548,7 +483,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       config.customCategories = [{ id, title: 'Ungültige Kategorie' }];
       await page.locator('#config-message').evaluate((element) => { element.textContent = ''; });
       const chooserPromise = page.waitForEvent('filechooser');
-      await page.locator('#config-load').click();
+      await clickProjectAction(page, '#config-load');
       await (await chooserPromise).setFiles({
         name: 'invalid-id.json',
         mimeType: 'application/json',
@@ -569,8 +504,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   });
 
   test('Config language is applied when opening an AI-generated file', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
     await expect
       .poll(() =>
         page.evaluate(
@@ -591,7 +525,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       expect(dialog.message()).toContain('kann nicht rückgängig gemacht werden');
       await dialog.accept();
     });
-    await page.locator('#config-load').click();
+    await clickProjectAction(page, '#config-load');
     const chooser = await chooserPromise;
     const loadPromise = page.waitForEvent('load');
     await chooser.setFiles({
@@ -603,15 +537,14 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#config-load')).toContainText('Open config');
-    await expect(page.locator('.a4-title')).toHaveText('AI feedback form');
+    await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText('AI feedback form');
     await expect(page.locator('#config-message')).toContainText(
       'Config opened:'
     );
   });
 
   test('Replacing existing work with a valid import requires confirmation', async ({ page }) => {
-    await page.locator('#acc-allgemeine').click();
-    await page.locator('label[for="cb-allgemeine-abgabe"]').click();
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
     await expect.poll(() => page.evaluate(() => JSON.parse(window.localStorage.getItem('bbk:config')!).selectedItems.length)).toBe(1);
     const config = await page.evaluate(() => JSON.parse(window.localStorage.getItem('bbk:config')!));
     config.documentTitle = { mode: 'custom', custom: 'Bestätigter Import' };
@@ -619,7 +552,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     for (const accept of [false, true]) {
       const dialogPromise = page.waitForEvent('dialog');
       const chooserPromise = page.waitForEvent('filechooser');
-      await page.locator('#config-load').click();
+      await clickProjectAction(page, '#config-load');
       await (await chooserPromise).setFiles({
         name: 'replace.json',
         mimeType: 'application/json',
@@ -629,17 +562,19 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       expect(dialog.type()).toBe('confirm');
       if (accept) await dialog.accept();
       else await dialog.dismiss();
-      await expect(page.locator('.a4-title')).toHaveText(accept ? 'Bestätigter Import' : 'Feedbackbogen');
+      await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText(accept ? 'Bestätigter Import' : 'Feedbackbogen');
       await expect(page.locator('.a4-item')).toHaveCount(1);
     }
   });
 
-  test('Undo groups a typed sequence but keeps separate fields independent', async ({ page }) => {
+  test('Undo groups typed header edits but keeps fields independent', async ({ page }) => {
+    await openDocumentSettings(page);
     const name = page.locator('#kd-value-name');
     const topic = page.locator('#kd-value-topic');
     await name.pressSequentially('Erika', { delay: 10 });
     await topic.pressSequentially('Biologie', { delay: 10 });
 
+    await page.locator('#sheet-inspector-close').click();
     await page.locator('#history-undo').click();
     await expect(topic).toHaveValue('');
     await expect(name).toHaveValue('Erika');
@@ -651,20 +586,116 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   });
 
   test('Support route opens directly and keeps its footer link localized', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/support');
-    await expect(page.locator('#content-page-title')).toHaveText('Unterstützen');
+    await expect(page.locator('#content-page-title')).toHaveText('Hilf mit, Feedbackbögen für den Unterricht zu verbessern');
     const support = page.locator('.app-footer [data-app-route="support"]');
     await expect(support).toHaveText('Unterstützen');
     await expect(support).toHaveAttribute('aria-current', 'page');
     const coffee = page.locator('#content-page a[href="https://www.buymeacoffee.com/Haake"]');
     await expect(coffee).toHaveAttribute('target', '_blank');
     await expect(coffee).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(coffee).toBeInViewport({ ratio: 1 });
+    expect((await coffee.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('a[href="mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback"]')).toBeVisible();
+    await expect(page.locator('a[href="https://www.buymeacoffee.com/privacy-policy"]')).toBeVisible();
 
-    await page.locator('[data-action="language-switch"][data-language-code="en"]').click();
-    await expect(support).toHaveText(/Support/i);
-    await expect(page.locator('#content-page-title')).not.toHaveText('Unterstützen');
+    for (const [locale, report, suggest] of [
+      ['de', 'Fehler melden', 'Funktion vorschlagen'],
+      ['en', 'Report a bug', 'Suggest a feature'],
+      ['es', 'Notificar un error', 'Sugerir una función'],
+      ['fr', 'Signaler un problème', 'Proposer une fonctionnalité'],
+      ['nl', 'Een fout melden', 'Een functie voorstellen'],
+    ] as const) {
+      if (locale !== 'de') {
+        await page.locator('#language-switch').selectOption(locale);
+      }
+      for (const [name, href] of [
+        [report, 'https://haak3.atlassian.net/jira/software/form/69a50efc-0474-445e-8f01-66eb6b747cc1'],
+        [suggest, 'https://haak3.atlassian.net/jira/software/form/50d4fc51-bff4-4e21-b46e-8fd987b90d24'],
+      ]) {
+        const form = page.locator('#content-page').getByRole('link', { name, exact: true });
+        await expect(form).toHaveAttribute('href', href);
+        await expect(form).toHaveAttribute('target', '_blank');
+        await expect(form).toHaveAttribute('rel', 'noopener noreferrer');
+      }
+      if (locale === 'en') {
+        await expect(support).toHaveText(/Support/i);
+        await expect(page.locator('#content-page-title')).toHaveText('Help improve feedback forms for teaching');
+      }
+    }
     await expect(page.locator('.workspace')).toBeHidden();
   });
+
+  test('Opening a local example protects existing work and imports its criteria', async ({ page }) => {
+    await openDocumentSettings(page);
+    await page.locator('[data-title-mode="custom"]').click();
+    await page.locator('#document-title-custom').fill('Bestehende Arbeit');
+    await page.locator('#sheet-inspector-close').click();
+    await page.locator('#header-info-menu summary').click();
+    await page.locator('#header-info-menu a[href="/examples"]').click();
+    await expect(page.locator('#content-page-title')).toBeFocused();
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.locator('#open-example').click();
+    await expect(page).toHaveURL(/examples$/);
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.locator('#open-example').click();
+    await expect(page.locator('.a4-item')).toHaveCount(3);
+    await page.reload();
+    await expect(page.locator('.a4-item')).toHaveCount(3);
+  });
+
+  test('Podcast and project examples open distinct editable starting sheets', async ({ page }) => {
+    await page.goto('/examples');
+    await expect(page.locator('[data-example]')).toHaveCount(3);
+    await page.locator('[data-example="podcast"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.a4-item')).toHaveCount(5);
+    await expect(page.locator('#a4-page')).toContainText('ausgewogener Anteil der einzelnen Sprecher');
+
+    await page.goto('/examples');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('[data-example="project"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.a4-item')).toHaveCount(5);
+    await expect(page.locator('#a4-page')).toContainText('Planungsunterlagen / Prozessdokumentation');
+    await expect(page.locator('#a4-page')).not.toContainText('ausgewogener Anteil der einzelnen Sprecher');
+  });
+
+  for (const [lang, headings] of Object.entries({
+    de: ['Hilfe', 'Beispiele', 'Über das Projekt', 'Hinweise zur Nutzung', 'Datenschutzerklärung', 'Impressum'],
+    en: ['Help', 'Examples', 'About the project', 'Usage notes', 'Privacy notice', 'Legal notice'],
+    fr: ['Aide', 'Exemples', 'À propos du projet', 'Conseils d’utilisation', 'Protection des données', 'Mentions légales'],
+    es: ['Ayuda', 'Ejemplos', 'Acerca del proyecto', 'Indicaciones de uso', 'Política de privacidad', 'Aviso legal'],
+    nl: ['Help', 'Voorbeelden', 'Over het project', 'Toelichting bij het gebruik', 'Privacyverklaring', 'Colofon'],
+  })) {
+    test(`opens localized content in ${lang} and preserves return navigation`, async ({ page }) => {
+      await page.locator('#language-switch').selectOption(lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      for (const [index, route] of ['help', 'examples', 'about', 'terms', 'privacy', 'imprint'].entries()) {
+        await page.locator('#header-info-menu summary').click();
+        const link = page.locator(`#header-info-menu [data-app-route="${route === 'terms' ? 'help' : route}"]`);
+        if (route === 'terms') {
+          await expect(link).toContainText(headings[index]);
+        }
+        await link.click();
+        if (route === 'terms') {
+          const usageLink = page.locator(`#content-page a[href="${lang === 'de' ? '' : `/${lang}`}/agb"]`);
+          await expect(usageLink).toHaveText(headings[index]);
+          await usageLink.click();
+          await expect(page).toHaveURL(/\/agb$/);
+          await expect(page.getByRole('link', { name: 'GPL-3.0-only', exact: true })).toHaveAttribute(
+            'href', 'https://github.com/ChristianHaake/Feedbackbogen-Generator/blob/master/LICENSE'
+          );
+        }
+        await expect(page.locator('#content-page h1')).toHaveText(headings[index]);
+        await expect(page.locator('#content-page h1')).toBeFocused();
+        await page.goBack();
+        if (route === 'terms') await page.goBack();
+        await expect(page.locator('#header-info-menu summary')).toBeFocused();
+      }
+    });
+  }
 
   test('Content Route Renders Markdown Page', async ({ page }) => {
     await page.goto('/help');
@@ -673,13 +704,79 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.workspace')).toBeHidden();
   });
 
+  test('Header keeps flag-only language choices and menu order', async ({ page }) => {
+    await expect(page.locator('.language-switcher > span')).toHaveClass(/sr-only/);
+    await expect(page.locator('#language-switch option')).toHaveText(['🇩🇪', '🇬🇧', '🇫🇷', '🇪🇸', '🇳🇱']);
+    await expect(page.locator('#language-switch option').first()).toHaveAttribute('aria-label', 'Deutsch');
+    await page.locator('#header-info-menu summary').click();
+    await expect(page.locator('#header-info-menu .menu-panel a').last()).toHaveAttribute('href', '/imprint');
+    await expect(page.locator('#header-info-menu a[href="/support"] svg')).toHaveCount(1);
+    await expect(page.locator('#workspace-guide .workspace-guide-inner')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  });
+
   test('Mobile Tabs Switch Panels', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('.mobile-tab[data-mobile-view="preview"]').click();
+    await page.locator('#sheet-preview-toggle').click();
     await expect(page.locator('.preview-pane')).toBeVisible();
 
-    await page.locator('.mobile-tab[data-mobile-view="export"]').click();
-    await expect(page.locator('.mobile-export-pane')).toBeVisible();
+    await page.locator('#export-menu-trigger').click();
+    await expect(page.locator('#export-menu .menu-panel')).toBeVisible();
+  });
+
+  test('Workspace menus close outside and the actions follow the sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 1241, height: 720 });
+    await page.reload();
+    await expect(page.locator('.a4-page')).toBeVisible();
+    await expect(page.locator('.workspace-guide-inner')).toBeVisible();
+    const guideGap = await page.evaluate(() =>
+      document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect().top -
+      document.querySelector<HTMLElement>('.workspace-guide-inner')!.getBoundingClientRect().bottom
+    );
+    await page.locator('#project-menu summary').click();
+    await expect(page.locator('#project-menu')).toHaveAttribute('open', '');
+    await page.locator('.a4-feedback-line').first().click();
+    await expect(page.locator('#project-menu')).not.toHaveAttribute('open', '');
+
+    await page.locator('#export-menu-trigger').click();
+    await expect(page.locator('#export-menu')).toHaveAttribute('open', '');
+    await page.locator('.a4-feedback-line').first().click();
+    await expect(page.locator('#export-menu')).not.toHaveAttribute('open', '');
+
+    await expect(page.locator('.brand__logo-wide')).toHaveAttribute('src', '/logo-wide.png');
+    await expect(page.locator('.brand__logo-wide')).toBeVisible();
+    await expect(page.locator('#workspace-guide li')).toHaveCount(3);
+    await expect(page.locator('.action-bar--floating #project-menu')).toHaveCount(1);
+    await expect(page.locator('.app-header #project-menu')).toHaveCount(0);
+    const order = await page.evaluate(() => {
+      const header = document.querySelector('.app-header')!;
+      const guide = document.querySelector('#workspace-guide')!;
+      const workspace = document.querySelector('.workspace')!;
+      return Boolean(header.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && Boolean(guide.compareDocumentPosition(workspace) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(order).toBe(true);
+    await expect(page.locator('.app-header #header-info-menu')).toHaveCount(1);
+    await expect(page.locator('.app-header .mode-switch')).toHaveCount(0);
+    const positions = await page.evaluate(() => {
+      const sheet = document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect();
+      const actions = document.querySelector<HTMLElement>('.action-bar--floating')!.getBoundingClientRect();
+      return { gap: actions.top - sheet.bottom, sheetCenter: sheet.left + sheet.width / 2, actionsCenter: actions.left + actions.width / 2 };
+    });
+    expect(Math.abs(positions.gap - guideGap)).toBeLessThanOrEqual(4);
+    expect(Math.abs(positions.sheetCenter - positions.actionsCenter)).toBeLessThan(2);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileGap = await page.evaluate(() =>
+      document.querySelector<HTMLElement>('.action-bar--floating')!.getBoundingClientRect().top -
+      document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect().bottom
+    );
+    expect(mobileGap).toBeGreaterThanOrEqual(0);
+    const mobileTitle = await page.evaluate(() => {
+      const label = document.querySelector<HTMLElement>('.a4-title .sheet-inline-edit')!.getBoundingClientRect();
+      const edit = document.querySelector<HTMLElement>('.a4-edit-document')!.getBoundingClientRect();
+      return { overlaps: label.right > edit.left && label.left < edit.right && label.bottom > edit.top && label.top < edit.bottom };
+    });
+    expect(mobileTitle.overlaps).toBe(false);
   });
 
   test('Mobile 320px German layout has no clipped title segment or editor overflow', async ({
@@ -687,6 +784,13 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.reload();
+    await page.locator('#header-info-menu summary').click();
+    const menuBounds = await page.locator('#header-info-menu .menu-panel').boundingBox();
+    expect(menuBounds).not.toBeNull();
+    expect(menuBounds!.x).toBeGreaterThanOrEqual(0);
+    expect(menuBounds!.x + menuBounds!.width).toBeLessThanOrEqual(320);
+    await page.locator('#header-info-menu summary').click();
+    await openDocumentSettings(page);
     await expect(page.locator('.title-segment__opt')).toHaveCount(3);
 
     const metrics = await page.evaluate(() => {
@@ -721,38 +825,32 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     );
   });
 
-  test('Add-category row does not overflow in narrow Safari-style editor widths', async ({
+  test('Sheet insertion actions fit narrow preview widths', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 840, height: 720 });
     await page.reload();
 
-    const row = page.locator('.add-category-row');
+    const row = page.locator('.a4-sheet-builder').first();
     await expect(row).toBeVisible();
-    await row.scrollIntoViewIfNeeded();
 
     const metrics = await row.evaluate((element) => {
-      const input = element.querySelector<HTMLElement>('.add-category-input');
-      const button = element.querySelector<HTMLElement>('.add-category-btn');
+      const buttons = Array.from(element.querySelectorAll<HTMLElement>('.a4-add-block'));
       const rowRect = element.getBoundingClientRect();
-      const buttonRect = button?.getBoundingClientRect();
-      const inputRect = input?.getBoundingClientRect();
+      const buttonRects = buttons.map(button => button.getBoundingClientRect());
 
       return {
         rowOverflow: element.scrollWidth - element.clientWidth,
-        buttonRight: buttonRect?.right ?? 0,
-        inputRight: inputRect?.right ?? 0,
+        buttonRights: buttonRects.map(rect => rect.right),
+        buttonCount: buttons.length,
         rowRight: rowRect.right,
-        buttonClipped: button
-          ? button.scrollWidth > button.clientWidth + 1 ||
-            button.scrollHeight > button.clientHeight + 1
-          : true,
+        buttonClipped: buttons.some(button => button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1),
       };
     });
 
     expect(metrics.rowOverflow).toBeLessThanOrEqual(1);
-    expect(metrics.buttonRight).toBeLessThanOrEqual(metrics.rowRight + 1);
-    expect(metrics.inputRight).toBeLessThanOrEqual(metrics.rowRight + 1);
+    expect(metrics.buttonCount).toBe(1);
+    expect(metrics.buttonRights.every(right => right <= metrics.rowRight + 1)).toBe(true);
     expect(metrics.buttonClipped).toBe(false);
   });
 
@@ -761,7 +859,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.reload();
-    await page.locator('.mobile-tab[data-mobile-view="preview"]').click();
+    await page.locator('#sheet-preview-toggle').click();
 
     const metrics = await page.evaluate(() => {
       const preview = document.querySelector<HTMLElement>('.preview-pane-inner');
@@ -785,14 +883,15 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
     const problems = await page.evaluate(() => {
       const selectors = [
-        '.language-switcher',
-        '.language-switcher__option',
-        '.mobile-tab',
+        '#language-switch',
+        '.a4-add-block',
+        '.a4-edit-block',
+        '#sheet-preview-toggle',
         '.title-segment__opt',
         '.btn-small',
         '.btn-icon',
         '.header-field-drag-handle',
-        '.app-footer-nav a',
+        '#header-info-menu summary',
         '.bmc-link',
         '.github-link',
       ];
@@ -806,7 +905,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
               rect.height > 0 &&
               style.display !== 'none' &&
               style.visibility !== 'hidden' &&
-              (rect.width < 40 || rect.height < 40)
+              (rect.width < 44 || rect.height < 44)
             );
           })
           .map((element) => {
@@ -829,8 +928,10 @@ test.describe('Language Switching', () => {
   test('keeps title segment labels readable in German and Dutch', async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     for (const language of ['de', 'nl']) {
       await page.goto('/');
+      await openDocumentSettings(page);
       await page.evaluate((languageCode) => {
         window.localStorage.clear();
         window.localStorage.setItem('bbk:onboarding-dismissed', '1');
@@ -857,10 +958,47 @@ test.describe('Language Switching', () => {
         };
       });
 
-      expect(metrics.display).toBe('grid');
+      expect(['flex', 'grid']).toContain(metrics.display);
       expect(metrics.buttons).toHaveLength(3);
       expect(metrics.buttons.every(({ clipped }) => !clipped)).toBe(true);
     }
+  });
+
+  test.describe('catalog network failures', () => {
+    test.use({ serviceWorkers: 'block' });
+
+    test('missing locale catalogs preserve the current language and preview criteria', async ({ page }) => {
+      await page.goto('/');
+      await addSheetBlock(page, 'area', 'Präsentation', ['Körpersprache und Blickkontakt']);
+      for (const file of ['categories.json', 'product-formats.json', 'scales.json']) {
+        const pattern = '**/content/en/' + file;
+        await page.route(pattern, route => route.abort());
+        await page.locator('#language-switch').selectOption('en');
+        await expect(page.locator('#language-switch')).toHaveValue('de');
+        await expect(page.locator('#language-switch')).toBeEnabled();
+        await expect(page.locator('.a4-item')).toContainText('Körpersprache');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+        await page.unroute(pattern);
+      }
+      await page.locator('#language-switch').selectOption('en');
+      await expect(page.locator('.a4-item')).toContainText('Body language');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    });
+  });
+
+  test('language changes preserve the project, drafts and undo when storage is blocked', async ({ page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => { throw new Error('blocked'); };
+    });
+    await page.goto('/');
+    await addSheetBlock(page, 'area', 'Allgemein', ['Rechtzeitige Abgabe']);
+    for (const language of ['nl', 'fr', 'en']) {
+      await page.locator('#language-switch').selectOption(language);
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.locator('.a4-item')).toBeVisible();
+    }
+    await page.locator('#history-undo').click();
+    await expect(page.locator('.a4-item')).toHaveCount(0);
   });
 
   test('switches UI and content JSON language', async ({ page }) => {
@@ -872,13 +1010,16 @@ test.describe('Language Switching', () => {
     });
     await page.goto('/');
 
-    await page.locator('[data-action="language-switch"][data-language-code="en"]').click();
+    await page.locator('#language-switch').selectOption('en');
     await page.waitForLoadState('load');
 
     await expect(page.locator('.app-footer-note')).toHaveText(
-      'All data remains locally in the browser. No server transmission.'
+      'Your feedback form is processed locally in your browser.'
     );
-    await expect(page.locator('#acc-allgemeine')).toContainText('General');
+    await page.locator('.a4-add-block').click();
+    await page.getByRole('dialog').locator('.a4-block-type-choices button').first().click();
+    await expect(page.locator('.a4-block-dialog')).toContainText('General');
+    await page.locator('.a4-block-dialog [aria-label="Close"]').click();
   });
 
   test('keeps English header field labels readable', async ({ page }) => {
@@ -890,6 +1031,7 @@ test.describe('Language Switching', () => {
     });
     await page.goto('/');
 
+    await openDocumentSettings(page);
     const metrics = await page.locator('#kd-label-learngroup').evaluate(
       (input) => {
         const label = input.closest('.kd-field')?.querySelector('label');

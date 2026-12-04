@@ -72,3 +72,15 @@ test('each language exposes three distinct example starts', async ({ page }) => 
     await expect(page.locator('.a4-item')).toHaveCount(5);
   }
 });
+
+test('German examples render emphasis and a separate action for each example', async ({ page, request }) => {
+  const response = await request.get('/examples');
+  const html = await response.text();
+  expect(html).toContain('<strong>Körpersprache:</strong>');
+  expect(html).not.toContain('**Körpersprache:**');
+
+  await page.goto('/examples');
+  await expect(page.locator('#content-page strong')).toContainText(['Körpersprache:', 'Einbezug des Publikums:', 'Sprachlicher Ausdruck:']);
+  await expect(page.locator('#content-page [data-example]')).toHaveCount(3);
+  await expect(page.locator('#content-page')).not.toContainText('**Körpersprache:**');
+});

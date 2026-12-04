@@ -17,7 +17,7 @@ Cloudflare Web Analytics está desactivado para fbg.haak3.de en todas las region
 
 ## Trabajo local
 
-El navegador procesa los documentos, las importaciones JSON y las exportaciones. El contenido no se envía al titular. bbk:config guarda título, campos, criterios, escalas, ponderación y orden. bbk:lang y bbk:sections conservan idioma y preferencias. Los datos permanecen hasta que se restablecen o eliminan. Restablecer solo reemplaza la ficha. Borrar los datos del sitio elimina las preferencias y la caché sin conexión, pero conserva las descargas. Si falla la recuperación, guarda los datos originales antes de confirmar una importación o un restablecimiento. Tú decides cómo compartir los archivos exportados.
+El navegador procesa los documentos, las importaciones JSON y las exportaciones. El contenido no se envía al titular. bbk:config guarda el título, los campos, los criterios propios y seleccionados, las escalas, las ponderaciones y el orden. bbk:lang y bbk:sections conservan el idioma y las secciones abiertas. Estos datos no tienen un plazo de caducidad fijo; permanecen hasta que se restablecen o eliminan. Restablecer solo reemplaza la configuración del documento. Borrar los datos del sitio elimina las preferencias y la caché sin conexión, pero conserva los archivos descargados. Si una configuración guardada no puede cargarse con seguridad, se conservan los datos originales. La aplicación ofrece descargarlos y pausa el guardado automático hasta que confirmes expresamente una importación o un restablecimiento. Los archivos JSON importados y los archivos PDF, DOCX, ODT y XLSX generados se procesan localmente. Los archivos exportados pueden contener datos personales; tú decides cómo guardarlos o compartirlos.
 
 La página de apoyo no carga recursos de Buy Me a Coffee. Su política se aplica tras abrir su enlace.
 
@@ -26,3 +26,5 @@ La página de apoyo no carga recursos de Buy Me a Coffee. Su política se aplica
 Según los requisitos aplicables puedes solicitar acceso, rectificación, supresión, limitación, portabilidad y oposición (arts. 15 a 18, 20 y 21 del RGPD) y reclamar ante una autoridad de control. Contacto: [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback). La declaración puede cambiar por motivos legales o técnicos.
 
 Cloudflare: https://www.cloudflare.com/privacypolicy/
+
+Texto alemán fechado el 27 de noviembre de 2026.

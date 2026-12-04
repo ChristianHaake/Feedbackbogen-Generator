@@ -60,6 +60,45 @@ for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768],
   });
 }
 
+test('Weitere Apps öffnet sicher und erhält den Arbeitstitel bei 320/360 px', async ({ page }) => {
+  // These CSS widths also represent 200% browser zoom from 640/720 physical px.
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    await page.locator('.a4-add-block').click();
+    const picker = page.getByRole('dialog');
+    await picker.locator('.a4-block-type-choices button').first().click();
+    const categoryTitle = await page.evaluate(async () => {
+      const response = await fetch(`/content/${document.documentElement.lang}/categories.json`);
+      const categories = await response.json();
+      return categories[0].title as string;
+    });
+    await picker.getByRole('button', { name: categoryTitle, exact: true }).click();
+    await picker.getByRole('checkbox').first().check();
+    await picker.locator('.a4-block-done').click();
+    await page.locator('.a4-edit-document').click();
+    await page.locator('[data-title-mode="custom"]').click();
+    const title = `Lokaler Arbeitstitel ${width}px`;
+    await page.locator('#document-title-custom').fill(title);
+    await page.locator('#document-title-custom').blur();
+    await page.locator('#sheet-inspector-close').click();
+    await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText(title);
+
+    const directory = page.getByRole('link', { name: 'Weitere Apps', exact: true });
+    const popupPromise = page.waitForEvent('popup');
+    await directory.click();
+    const popup = await popupPromise;
+    await expect(popup).toHaveURL('https://haak3.de/apps-fur-die-schule/');
+    await popup.close();
+
+    await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText(title);
+    await page.reload();
+    await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText(title);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+
+});
+
 test('Browserdruck enthält auf Desktop und im mobilen Editor mehrere Seiten', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Playwright PDF generation requires Chromium');
   const { PDFDocument } = await import('pdf-lib');

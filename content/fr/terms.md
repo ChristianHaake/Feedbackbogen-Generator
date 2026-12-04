@@ -1,6 +1,6 @@
 # Conseils d’utilisation
 
-Cette traduction française a été générée par une intelligence artificielle. Seule la version allemande fait foi.
+Cette traduction française a été générée par une intelligence artificielle. Seule la [version allemande](https://fbg.haak3.de/agb) fait foi.
 
 Vous pouvez créer gratuitement des grilles d’évaluation sans ouvrir de compte. Le soutien financier est facultatif.
 

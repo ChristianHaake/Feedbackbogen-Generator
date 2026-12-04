@@ -1,6 +1,6 @@
 # Mentions légales
 
-Cette traduction française a été générée par une intelligence artificielle. Seule la version allemande fait foi.
+Cette traduction française a été générée par une intelligence artificielle. Seule la [version allemande](https://fbg.haak3.de/imprint) fait foi.
 
 Informations prévues au § 5 DDG allemand. Éditeur et responsable du contenu au sens du § 18, al. 2 MStV :
 

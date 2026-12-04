@@ -49,7 +49,8 @@ function renderInline(text, language) {
   for (const match of text.matchAll(linkPattern)) {
     html += renderPlain(text.slice(last, match.index));
     const rawHref = match[2] ?? match[3];
-    const href = rawHref === '/agb' ? routePath('terms', language) : rawHref;
+    const germanLegalPage = /^https:\/\/fbg\.haak3\.de\/(agb|privacy|imprint)$/.exec(rawHref);
+    const href = germanLegalPage ? `/${germanLegalPage[1]}` : rawHref === '/agb' ? routePath('terms', language) : rawHref;
     const label = match[1] ?? rawHref;
     const external = /^https?:/.test(href);
     html += `<a href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${renderPlain(label)}</a>`;

@@ -1,6 +1,6 @@
 # Privacyverklaring
 
-Deze Nederlandse vertaling is door AI gemaakt. Alleen de Duitse versie is juridisch bindend.
+Deze Nederlandse vertaling is door AI gemaakt. Alleen de [Duitse versie](https://fbg.haak3.de/privacy) is juridisch bindend.
 
 ## Verantwoordelijke en hosting
 

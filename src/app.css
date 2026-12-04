@@ -1892,6 +1892,11 @@ body {
   .editor-pane { min-width: 0; }
   .content-page-card { overflow-wrap: anywhere; }
 }
+@media screen and (max-width: 360px) {
+  .preview-pane { overflow-x: clip; }
+  .footer-identity { min-width: 0; }
+  .footer-identity-copy { flex-wrap: wrap; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 @media screen and (max-width: 540px) {
@@ -1928,7 +1933,12 @@ body {
   @page { size: A4; margin: 14mm; }
   html, body, #app { height: auto; overflow: visible; }
   body { background: white; }
-  .app-header, .action-bar, .workspace-guide, .seo-intro-panel, .editor-pane, .app-footer, .content-page, .mobile-tabs, .mobile-export-pane, .recovery-notice, .config-message, #aria-live, #app-toast, .a4-item-remove, .a4-sheet-builder, .a4-edit-block, .a4-edit-document, .a4-edit-side, .preview-category-handle, .sheet-inline-text input { display: none !important; }
+  .app-header, .action-bar, .workspace-guide, .seo-intro-panel, .editor-pane, .app-footer, .mobile-tabs, .mobile-export-pane, .recovery-notice, .config-message, #aria-live, #app-toast, .a4-item-remove, .a4-sheet-builder, .a4-edit-block, .a4-edit-document, .a4-edit-side, .preview-category-handle, .sheet-inline-text input { display: none !important; }
+  .workspace[hidden], .content-page[hidden] { display: none !important; }
+  body:has(.content-page:not([hidden])) .workspace { display: none !important; }
+  .content-page:not([hidden]) { display: block !important; padding: 0; overflow: visible; background: white; }
+  .content-page-card { width: 100%; padding: 0; border: 0; box-shadow: none; }
+  .content-back-link { display: none !important; }
   .sheet-inline-edit, .sheet-inline-edit:hover { cursor: auto; text-decoration: none !important; }
   .sheet-inline-print { display: inline !important; }
   .a4-watermark { position: static; text-align: right; margin-top: 8pt; }

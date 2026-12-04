@@ -17,7 +17,7 @@ Cloudflare Web Analytics is disabled for fbg.haak3.de in all regions. Your brows
 
 ## Your work
 
-Document content, JSON imports and exports are processed in your browser. Project content is not sent to the operator. Titles, fields, criteria, scales, weights and order are saved in bbk:config. Language and expanded sections use bbk:lang and bbk:sections. Data remains until reset or cleared. Reset replaces only the document. Clearing site data removes preferences and the offline cache but keeps downloaded files. If recovery fails, download the original data before confirming an import or reset. You control the files you export and share.
+Document content, JSON imports and exports are processed in your browser. Project content is not sent to the operator. Titles, fields, custom and selected criteria, scales, weights and order are saved in bbk:config. Language and expanded sections use bbk:lang and bbk:sections. These entries have no fixed expiry; they remain until reset or cleared. Reset replaces only the document. Clearing site data removes preferences and the offline cache but keeps downloaded files. If a saved configuration cannot be loaded safely, the original data remains intact. The app offers a recovery download and pauses autosave until you explicitly confirm an import or reset. Imported JSON files and generated PDF, DOCX, ODT and XLSX files are processed locally. Exported files may contain personal information; you decide how to store or share them.
 
 The support page loads no resources from Buy Me a Coffee. Its policy applies after you follow its link.
 
@@ -26,3 +26,5 @@ The support page loads no resources from Buy Me a Coffee. Its policy applies aft
 Under the applicable conditions you may request access, rectification, erasure, restriction, portability and objection (GDPR Articles 15–18, 20 and 21) and complain to a supervisory authority. Contact the controller at [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback). This notice may change when technical or legal conditions change.
 
 Cloudflare: https://www.cloudflare.com/privacypolicy/
+
+German source dated 27 November 2026.

@@ -17,7 +17,7 @@ Cloudflare Web Analytics est désactivé pour fbg.haak3.de dans toutes les régi
 
 ## Travail local
 
-Le navigateur traite les documents, imports JSON et exports. Le contenu des grilles n’est pas transmis à l’éditeur. bbk:config contient titres, champs, critères, barèmes, pondérations et ordre. bbk:lang et bbk:sections conservent la langue et les préférences d’affichage. Ces données restent enregistrées jusqu’à leur suppression. La réinitialisation remplace uniquement la grille. Effacer les données du site supprime aussi les préférences et le cache hors ligne, mais conserve les téléchargements. En cas de problème, sauvegardez les données originales avant de confirmer un import ou une réinitialisation. Vous choisissez comment partager les fichiers exportés.
+Le navigateur traite les documents, imports JSON et exports. Le contenu des grilles n’est pas transmis à l’exploitant. bbk:config contient les titres, champs, critères personnalisés et sélectionnés, barèmes, pondérations et ordre. bbk:lang et bbk:sections conservent la langue et les sections ouvertes. Ces données n’ont pas de durée de conservation fixe ; elles restent enregistrées jusqu’à leur réinitialisation ou suppression. La réinitialisation remplace uniquement le document. Effacer les données du site supprime aussi les préférences et le cache hors ligne, mais conserve les téléchargements. Si une configuration enregistrée ne peut pas être chargée en toute sécurité, les données originales sont conservées. L’application propose leur téléchargement et suspend la sauvegarde automatique jusqu’à ce que vous confirmiez expressément un import ou une réinitialisation. Les fichiers JSON importés et les fichiers PDF, DOCX, ODT et XLSX générés sont traités localement. Les fichiers exportés peuvent contenir des données personnelles ; vous décidez comment les enregistrer ou les partager.
 
 La page de soutien ne charge aucune ressource de Buy Me a Coffee. Sa politique s’applique après ouverture du lien.
 
@@ -26,3 +26,5 @@ La page de soutien ne charge aucune ressource de Buy Me a Coffee. Sa politique s
 Selon les conditions prévues, vous disposez des droits d’accès, de rectification, d’effacement, de limitation, de portabilité et d’opposition (art. 15 à 18, 20 et 21 du RGPD) et pouvez saisir une autorité de contrôle. Contact : [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback). La déclaration peut évoluer avec les dispositions légales ou techniques.
 
 Cloudflare: https://www.cloudflare.com/privacypolicy/
+
+Texte allemand daté du 27 novembre 2026.

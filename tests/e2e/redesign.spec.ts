@@ -4,6 +4,57 @@ import { expectCreatorFooter } from '../creator/creator-footer-contract';
 import { expectCreatorDialogCancellation } from '../creator/creator-dialog-contract';
 import { creatorCopy } from '../../src/creator/creator-copy';
 
+test('Mobil bleiben Blattaktionen neben statt über dem Inhalt', async ({ page }) => {
+  for (const [lang, width] of [['de', 320], ['fr', 390]] as const) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    await page.locator('#language-switch').selectOption(lang);
+    await page.locator('.a4-add-block').click();
+    const picker = page.getByRole('dialog');
+    await picker.locator('.a4-block-type-choices button').first().click();
+    const firstCategoryTitle = await page.evaluate(async () => {
+      const response = await fetch(`/content/${document.documentElement.lang}/categories.json`);
+      const categories = await response.json();
+      return categories[0].title as string;
+    });
+    await picker.getByRole('button', { name: firstCategoryTitle, exact: true }).click();
+    await picker.getByRole('checkbox').first().check();
+    await picker.locator('.a4-block-done').click();
+    await expect(page.locator('.a4-cat-heading')).toBeVisible();
+    if (lang === 'fr') {
+      await page.locator('.a4-cat-heading .sheet-inline-edit').click();
+      await page.locator('.a4-cat-heading input').fill('PUBLICATION SUR LES RÉSEAUX SOCIAUX');
+      await page.locator('.a4-cat-heading input').press('Enter');
+    }
+
+    const positions = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (!element) throw new Error(`Missing ${selector}`);
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x, y, right: x + width, bottom: y + height };
+      };
+      return {
+        heading: box('.a4-cat-heading'), headingText: box('.a4-cat-heading .sheet-inline-text'),
+        blockEdit: box('.a4-edit-block'),
+        scale: box('.a4-scale-table'), header: box('.a4-header-fields'),
+        headerEdit: box('.a4-edit-header'), footer: box('.a4-footer-fields'),
+        footerEdit: box('.a4-edit-footer'), watermark: box('.a4-watermark'),
+        language: box('.language-switcher'), menu: box('#header-info-menu'),
+      };
+    });
+    expect(positions.blockEdit.x).toBeGreaterThanOrEqual(positions.heading.x);
+    expect(positions.blockEdit.right).toBeLessThanOrEqual(positions.heading.right + 1);
+    expect(positions.headingText.right).toBeLessThanOrEqual(positions.blockEdit.x);
+    expect(positions.scale.y).toBeGreaterThanOrEqual(positions.heading.bottom);
+    expect(positions.headerEdit.bottom).toBeLessThanOrEqual(positions.header.bottom + 1);
+    expect(positions.footerEdit.bottom).toBeLessThanOrEqual(positions.footer.bottom + 1);
+    expect(positions.watermark.y).toBeGreaterThanOrEqual(positions.footer.bottom);
+    expect(positions.menu.x - positions.language.right).toBeLessThanOrEqual(16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+});
+
 for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768], ['nl', 1440]] as const) {
   test(`Notenpunkte, Inhaltsseiten und PDF bei ${width}px (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });

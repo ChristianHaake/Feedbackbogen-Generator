@@ -8,15 +8,18 @@ test('Mobil bleiben Blattaktionen neben statt über dem Inhalt', async ({ page }
   for (const [lang, width] of [['de', 320], ['fr', 390]] as const) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
     await page.locator('#language-switch').selectOption(lang);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await page.locator('.a4-add-block').click();
     const picker = page.getByRole('dialog');
     await picker.locator('.a4-block-type-choices button').first().click();
-    const firstCategoryTitle = await page.evaluate(async () => {
-      const response = await fetch(`/content/${document.documentElement.lang}/categories.json`);
+    const firstCategoryTitle = await page.evaluate(async (language) => {
+      const response = await fetch(`/content/${language}/categories.json`);
       const categories = await response.json();
       return categories[0].title as string;
-    });
+    }, lang);
     await picker.getByRole('button', { name: firstCategoryTitle, exact: true }).click();
     await picker.getByRole('checkbox').first().check();
     await picker.locator('.a4-block-done').click();

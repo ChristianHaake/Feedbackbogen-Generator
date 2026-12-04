@@ -8,6 +8,7 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [Unreleased]
 
+- Die KI-Hinweise auf übersetzten Rechtstexten verlinken direkt auf die jeweilige deutsche Fassung und bleiben beim Drucken sichtbar.
 - Öffentliche Seiten werden für fünf Sprachen als direkt lesbares HTML gebaut; jede Route hat eigene Metadaten, Canonical und Sprachverweise. Sitemap und `robots.txt` ergänzen die Auslieferung, unbekannte Pfade liefern 404 und Vorschau-Builds `noindex`.
 - Die Startseite erklärt den Generator mit direktem Editor-Einstieg. Präsentations-, Podcast- und Projektbeispiele sind fachlich ausgearbeitet und öffnen jeweils einen eigenen editierbaren Startbogen.
 - Vier verwundbare Entwicklungsabhängigkeiten (`cross-spawn`, `glob`, `minimatch`, `terser`) im Lockfile aktualisiert.

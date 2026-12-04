@@ -1,6 +1,6 @@
 # Toelichting bij het gebruik
 
-Deze Nederlandse vertaling is door AI gemaakt. Alleen de Duitse versie is juridisch bindend.
+Deze Nederlandse vertaling is door AI gemaakt. Alleen de [Duitse versie](https://fbg.haak3.de/agb) is juridisch bindend.
 
 Met de generator kun je gratis beoordelingsformulieren maken zonder een account aan te maken. Financiële steun is vrijwillig.
 

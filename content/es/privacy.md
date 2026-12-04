@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Esta traducción al español se ha generado con inteligencia artificial. Solo la versión alemana es jurídicamente vinculante.
+Esta traducción al español se ha generado con inteligencia artificial. Solo la [versión alemana](https://fbg.haak3.de/privacy) es jurídicamente vinculante.
 
 ## Responsable y alojamiento
 

@@ -1,0 +1,18 @@
+# Prüfstand der offenen Issues am 4. Dezember 2026
+
+Ausgangspunkt ist `master` bei `32f0ee3`. Die folgenden automatisierten Prüfungen betreffen den lokalen Build dieses Änderungsstands. Sie ersetzen weder eine Prüfung auf der Stage-URL noch die persönliche Abnahme.
+
+## Technische Prüfung
+
+- `npm run verify`: Content, fünf Sprachkataloge, Lint, Typprüfung, 140 Unit- und Integrationstests sowie Produktionsbuild bestanden.
+- `npm run test:e2e`: 65 Browserfälle in Chromium bestanden. Dazu gehören der JSON-Datei-Rückweg, Dokumentexporte, die 0–15-Punkte-Skala als Standard nach einem Reload und die fünf Sprachabläufe.
+- Der Footer-Test öffnet „Weitere Apps“ bei 320 und 360 CSS-Pixeln in einem neuen Tab, kehrt zum unveränderten Arbeitstitel zurück und prüft ihn nach einem Reload. Bei einer 160-CSS-Pixel-Ansicht als Näherung für 200 % Zoom tritt kein horizontaler Dokumentüberlauf auf.
+- Alle zwölf übersetzten Rechtstext-Routen enthalten oben den KI-Hinweis und einen direkten Link zur deutschen Fassung. Der Browserfall prüft die statische HTML-Ausgabe, die sichtbare App-Seite, die Druckdarstellung, 320 CSS-Pixel sowie exemplarisch 360 und 1440 CSS-Pixel. Ein Chromium-Druck-PDF wurde erzeugt.
+
+## Noch erforderliche Abnahme
+
+- **#72 und #68:** Die persönliche Prüfung auf echtem Smartphone und Tablet, mit Screenreader, im PDF-Reader (gespeicherte Radiowerte 0 und 15) und als A4-Papierausdruck ist laut Rückmeldung des Betreibers noch offen. Ergebnisse, Geräte/Browser und der geprüfte Commit müssen protokolliert werden.
+- **#74:** Der Betreiber muss die vier übersetzten Rechtstext-Fassungen gegen die aktuelle deutsche Fassung, die tatsächlichen Datenflüsse und die Kontaktdaten prüfen und freigeben. Die übersetzten Datenschutzhinweise fassen die Abschnitte des deutschen Originals zusammen; eine sprachliche oder rechtliche Freigabe ist nicht belegt. Die Stage-Prüfung bei 320/360 Pixeln, Desktop und tatsächlichem 200-%-Zoom fehlt ebenfalls.
+- **#73:** Der lokale Footer-Ablauf ist geprüft. Der entsprechende Stage-Ablauf auf der veröffentlichten Preview-URL fehlt noch.
+
+Die Issues mit diesen Abnahmeanforderungen bleiben bis zum dokumentierten Ergebnis offen.

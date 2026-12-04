@@ -2105,8 +2105,39 @@ body {
   .mobile-tabs { display: none; }
   .workspace { grid-template-rows: minmax(0, 1fr); }
   .preview-pane-inner { padding-bottom: 0; }
-  .a4-edit-block, .a4-edit-document { right: 0; min-width: 44px; border: 0; }
-  .a4-edit-side { left: auto; right: 0; top: calc(100% + 4px); transform: none; min-width: 44px; }
+  .a4-cat-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .a4-cat-heading > .sheet-inline-text,
+  .a4-cat-heading > .sheet-inline-text input { min-width: 0; overflow-wrap: anywhere; }
+  .a4-cat-heading > .sheet-inline-text input { width: 100%; }
+  .a4-cat-meta { grid-column: 1; }
+  .a4-edit-block {
+    position: static;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    transform: none;
+    min-width: 44px;
+    padding-inline: 8px;
+    background: #fff;
+    border: 1px solid var(--primary);
+  }
+  .a4-edit-document { right: 0; min-width: 44px; border: 0; }
+  .a4-edit-side {
+    position: static;
+    left: auto;
+    right: auto;
+    top: auto;
+    transform: none;
+    min-width: 44px;
+    justify-self: end;
+  }
+  .a4-header-fields { margin-bottom: 12pt; }
+  .a4-footer-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7pt; }
+  .a4-footer-field { min-width: 0; }
 }
 
 @media screen and (max-width: 700px) {
@@ -2118,7 +2149,7 @@ body {
   .preview-category-handle { right: calc(100% - 6px); }
   .app-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .app-header [data-creator-identity], .app-header [data-creator-controls] { grid-column: 1; min-width: 0; }
-  .app-header [data-creator-controls] { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .app-header [data-creator-controls] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .app-header .mode-switch { grid-column: auto; justify-self: auto; }
   .header-identity { justify-content: space-between; gap: 8px; }
   .app-header .brand__logo-wide { height: 52px; }

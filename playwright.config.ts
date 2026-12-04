@@ -15,6 +15,7 @@ const crossBrowserProjects =
     : [];
 const crossBrowserWorkers =
   process.env.PLAYWRIGHT_BROWSERS === 'all' ? 1 : undefined;
+const baseURL = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4173';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -24,7 +25,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : crossBrowserWorkers,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     locale: 'de-DE',
     trace: 'on-first-retry',
   },
@@ -40,7 +41,7 @@ export default defineConfig({
     },
     ...crossBrowserProjects,
   ],
-  webServer: {
+  webServer: process.env.E2E_BASE_URL ? undefined : {
     command: 'npm run build && npm run preview -- --host 127.0.0.1',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,

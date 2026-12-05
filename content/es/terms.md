@@ -1,6 +1,6 @@
 # Indicaciones de uso
 
-Esta traducción al español se ha generado con inteligencia artificial. Solo la versión alemana es jurídicamente vinculante.
+Esta traducción al español se ha generado con inteligencia artificial. Solo la [versión alemana](https://fbg.haak3.de/agb) es jurídicamente vinculante.
 
 Puedes crear fichas de evaluación gratis y sin registrarte. El apoyo económico es voluntario.
 

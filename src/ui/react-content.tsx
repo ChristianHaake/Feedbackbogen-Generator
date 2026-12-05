@@ -30,11 +30,13 @@ function inlineContent(text: string): ReactNode[] {
     const start = match.index!;
     if (start > last) nodes.push(...formattedText(text.slice(last, start)));
     const href = match[2] ?? match[3];
-    const external = href.startsWith('http');
+    const germanLegalPage = /^https:\/\/fbg\.haak3\.de\/(agb|privacy|imprint)$/.exec(href);
+    const targetHref = germanLegalPage ? `/${germanLegalPage[1]}` : href;
+    const external = href.startsWith('http') && !germanLegalPage;
     nodes.push(
       <a
         key={start}
-        href={href === '/agb' ? localizedPath('terms', currentLanguage) : href}
+        href={href === '/agb' ? localizedPath('terms', currentLanguage) : targetHref}
         data-app-route={href === '/agb' ? 'terms' : undefined}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}

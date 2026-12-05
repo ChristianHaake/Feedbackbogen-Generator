@@ -84,3 +84,36 @@ test('German examples render emphasis and a separate action for each example', a
   await expect(page.locator('#content-page [data-example]')).toHaveCount(3);
   await expect(page.locator('#content-page')).not.toContainText('**Körpersprache:**');
 });
+
+test('translated legal notices link to the German original and remain printable', async ({ page, request, browserName }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const language of ['en', 'fr', 'es', 'nl']) {
+    for (const route of ['agb', 'privacy', 'imprint']) {
+      const path = `/${language}/${route}`;
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(await response.text(), path).toContain(`href="/${route}"`);
+
+      await page.goto(path);
+      const notice = page.locator('#content-page h1 + p');
+      await expect(notice).toBeVisible();
+      await expect(notice.locator(`a[href="/${route}"]`)).toBeVisible();
+      await expect(notice.locator(`a[href="/${route}"]`)).toHaveAccessibleName(/.+/);
+      await expect(notice).toContainText(/AI|intelligence artificielle|inteligencia artificial|door AI/i);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path).toBe(true);
+      await page.emulateMedia({ media: 'print' });
+      await expect(notice).toBeVisible();
+      if (browserName === 'chromium' && language === 'en' && route === 'agb') {
+        const pdf = await page.pdf({ preferCSSPageSize: true });
+        expect(pdf.length).toBeGreaterThan(1000);
+      }
+      await page.emulateMedia({ media: 'screen' });
+    }
+  }
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/en/privacy');
+    await expect(page.locator('#content-page h1 + p a[href="/privacy"]')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${width}px`).toBe(true);
+  }
+});

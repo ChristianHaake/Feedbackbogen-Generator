@@ -6,7 +6,7 @@ Die Anwendung läuft vollständig im Browser. Es gibt kein Backend, keine Anmeld
 
 - Clientseitig: Keine Server-Persistenz. Konfiguration wird lokal im Browser gespeichert (`localStorage`) und als JSON importiert/exportiert.
 - Konfiguration via JSON: `content/<sprache>/categories.json` liefert allgemeine Bewertungskriterien, `content/<sprache>/scales.json` die Bewertungsskalen und `content/<sprache>/product-formats.json` die Kriterien der Produktebene. Beim Laden wird validiert; bei Fehlern erfolgt ein Fallback.
-- UI: Das Blatt ist die zentrale Arbeitsfläche. Ein Knopf am Ende der Blöcke öffnet die Wahl zwischen Bewertungsbereich und Produkt. Die Bereichsauswahl zeigt Bereiche, Kriterien und Einstellungen nebeneinander; die Produktauswahl zeigt Gruppen, Formate und Kriterien mit Einstellungen nebeneinander. Mobil stehen die Spalten untereinander. „Hinzufügen“ speichert eine Auswahl und lässt den Dialog für weitere Bereiche oder Formate offen; „Fertig“ speichert und schließt ihn. Dialoge bearbeiten vorhandene Blöcke und Dokumentfelder. Eine untere Leiste bündelt Vorschau, Undo/Redo und Export. Die A4-Vorschau bleibt für Druck und Export maßgeblich.
+- UI: Das Blatt ist die zentrale Arbeitsfläche. Ein Knopf am Ende der Blöcke öffnet die Wahl zwischen Bewertungsbereich und Produkt. Die Bereichsauswahl zeigt Bereiche, Kriterien und Einstellungen nebeneinander; die Produktauswahl zeigt Gruppen, Formate und Kriterien mit Einstellungen nebeneinander. Mobil stehen die Spalten untereinander. „Hinzufügen“ speichert eine Auswahl und lässt den Dialog für weitere Bereiche oder Formate offen; „Fertig“ speichert und schließt ihn. Dialoge bearbeiten vorhandene Blöcke und Dokumentfelder. „Projekt“ im Kopf bündelt Dateiaktionen; dort steht auch der lokale Speicherstatus. Die Bogenart bleibt im Kopf, mobil darunter. Eine untere Leiste bündelt Vorschau, Undo/Redo und Export. Die A4-Vorschau bleibt für Druck und Export maßgeblich.
 - Skalenmodell: Skalen werden pro Kategorie vergeben; alle Kriterien einer Kategorie verwenden diese Skala.
 - Exporte lokal im Browser: PDF/Druck, ausfüllbares PDF, DOCX (`docx`), XLSX (`write-excel-file`), ODT (via ZIP+XML).
 - Barrierefreiheit: Tastaturbedienung, sichtbarer Fokus-Ring, `aria-live`-Status, Alt+S (Config herunterladen), Alt+E (Export-Menü öffnen), Strg/Cmd+Z (Undo), Strg/Cmd+Shift+Z (Redo), respektiert `prefers-reduced-motion`.
@@ -51,7 +51,7 @@ Im Mittelpunkt steht nicht nur die abschließende Bewertung, sondern Feedback al
 
 - Auswahl vorstrukturierter Feedback- und Bewertungskriterien in fünf Sprachen
 - Ergänzung eigener Kriterien und eigener Kategorien
-- Reihenfolge von Kopffeldern, Kategorien und Kriterien per Drag-and-drop oder Pfeiltasten
+- Reihenfolge von Kopffeldern, Kategorien und Kriterien per Drag-and-drop oder Pfeiltasten; Kriterien wechseln an Blockgrenzen mit Pfeil hoch/runter auch in den Nachbarblock
 - Undo, Redo und explizites Zurücksetzen trotz Autospeicherung
 - Auswahl produktspezifischer Kriterien für unterschiedliche Prüfungs- und Arbeitsformate
 - Konfigurierbare Skalen pro Kategorie und Standard-Skala für neue Kategorien

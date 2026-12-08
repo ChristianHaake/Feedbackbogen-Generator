@@ -649,6 +649,10 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
             const { [categoryId]: _removedSettings, ...settingsRest } =
               scaleSettingsByCategory;
             scaleSettingsByCategory = settingsRest;
+            const { [categoryId]: _weight, ...remainingWeights } = categoryWeights;
+            categoryWeights = remainingWeights;
+            const { [categoryId]: _title, ...remainingTitles } = categoryTitleOverrides;
+            categoryTitleOverrides = remainingTitles;
             announce(strings.messages.productFormatRemoved);
           }
         },
@@ -948,6 +952,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       renderA4();
     });
     if (persistTimer) clearTimeout(persistTimer);
+    updatePersistenceStatus('pending');
     persistTimer = setTimeout(autoPersist, 250);
     updateHistoryButtons();
     return true;
@@ -1013,11 +1018,10 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     announce(stored ? strings.messages.resetDone : strings.messages.storageError);
   }
 
-  function openResetConfirm() {
-    resetConfirmReturnFocus =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+  function openResetConfirm(event?: Event) {
+    resetConfirmReturnFocus = event?.currentTarget instanceof HTMLElement
+      ? event.currentTarget
+      : document.activeElement instanceof HTMLElement ? document.activeElement : null;
     renderResetConfirmModal(
       resetConfirmModalEl,
       true,
@@ -1035,6 +1039,8 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       confirmResetConfig
     );
     requestAnimationFrame(() => {
+      const menu = resetConfirmReturnFocus?.closest('details');
+      if (menu) menu.open = true;
       resetConfirmReturnFocus?.focus();
       resetConfirmReturnFocus = null;
     });
@@ -1149,16 +1155,16 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
 
   function flattenedCategoryItems(
     category: Category
-  ): { id: string; label: string }[] {
-    const items: { id: string; label: string }[] = [];
+  ): { id: string; label: string; description?: string }[] {
+    const items: { id: string; label: string; description?: string }[] = [];
     if (Array.isArray(category.items))
       category.items.forEach((item) =>
-        items.push({ id: item.id, label: item.label })
+        items.push({ id: item.id, label: item.label, description: item.description })
       );
     if (Array.isArray(category.groups))
       category.groups.forEach((group) =>
         group.items.forEach((item) =>
-          items.push({ id: item.id, label: item.label })
+          items.push({ id: item.id, label: item.label, description: item.description })
         )
       );
     return orderByIds(items, itemOrderByCategory[category.id] ?? []);
@@ -1261,13 +1267,24 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     };
   }
 
+  function updatePersistenceStatus(state: 'saved' | 'pending' | 'error' | 'recovery') {
+    const status = requireById('persistence-status');
+    const message = { saved: strings.messages.storageSaved, pending: strings.messages.storagePending,
+      error: strings.messages.storageFailed, recovery: strings.messages.storageRecovery }[state];
+    status.dataset.state = state;
+    if (status.textContent !== message) status.textContent = message;
+  }
+
   function autoPersist() {
     if (persistTimer) clearTimeout(persistTimer);
     persistTimer = undefined;
-    if (suppressPersist) return;
-    if (!saveConfig(currentConfig()) && getConfigRecovery() === null) {
-      showConfigMessage(strings.messages.storageError);
+    if (suppressPersist || getConfigRecovery() !== null) {
+      updatePersistenceStatus('recovery');
+      return;
     }
+    const saved = saveConfig(currentConfig());
+    updatePersistenceStatus(saved ? 'saved' : 'error');
+    if (!saved) showConfigMessage(strings.messages.storageError);
   }
 
   function renderEditor(previous?: ReturnType<typeof editorDrafts>) {
@@ -1495,7 +1512,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     const source = product
       ? productFormats.groups.flatMap(group => group.formats.map(format => productFormatToCategory(group, format)))
       : editorCategories();
-    const category = source.find(candidate => candidate.id === categoryId);
+    const category = buildCategoriesWithCustom(source, customItems).find(candidate => candidate.id === categoryId);
     if (!category) return;
     const allowed = new Set(flattenedCategoryItems(category).map(item => item.id));
     const validIds = itemIds.filter(id => allowed.has(id));
@@ -1570,6 +1587,34 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     }, true, strings.history.generic);
   }
 
+  function moveSheetCriterion(categoryId: string, itemId: string, targetItemId: string, destinationCategoryId = categoryId) {
+    if (categoryId === destinationCategoryId) {
+      handlers.onReorderItem(categoryId, itemId, targetItemId, 'preview');
+      return;
+    }
+    const categoriesWithCustom = buildCategoriesWithCustom(allActiveCategories(), customItems);
+    const source = categoriesWithCustom.find(category => category.id === categoryId);
+    const destination = categoriesWithCustom.find(category => category.id === destinationCategoryId);
+    const item = source && flattenedCategoryItems(source).find(candidate => candidate.id === itemId);
+    if (!item || !destination || !selected.some(ref => ref.categoryId === categoryId && ref.itemId === itemId)) return;
+    // Catalog IDs belong to their original category. A moved criterion becomes
+    // a custom criterion so strict imports remain valid in the destination.
+    const movedId = `custom_${destinationCategoryId}_${crypto.randomUUID()}`;
+    const changed = commitConfigChange(() => {
+      customItems = [...customItems, { id: movedId, categoryId: destinationCategoryId, label: item.label, description: item.description, custom: true }];
+      selected = selected.filter(ref => !(ref.categoryId === categoryId && ref.itemId === itemId));
+      selected = [...selected, { categoryId: destinationCategoryId, itemId: movedId }];
+      const targetOrder = [...(itemOrderByCategory[destinationCategoryId] ?? [])];
+      const targetIndex = targetOrder.indexOf(targetItemId);
+      targetOrder.splice(targetIndex < 0 ? targetOrder.length : targetIndex, 0, movedId);
+      itemOrderByCategory = { ...itemOrderByCategory, [destinationCategoryId]: targetOrder };
+    }, true, strings.history.criterionReordered);
+    if (changed) {
+      announce(strings.messages.criterionReordered);
+      focusDragHandle(`.preview-order-handle[data-order-category="${cssEscape(destinationCategoryId)}"][data-order-item="${cssEscape(movedId)}"]`);
+    }
+  }
+
   function renderA4() {
     const editable = mobileView !== 'preview';
     renderPreview(
@@ -1580,9 +1625,9 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       footerFields,
       previewMode,
       editable ? handlers.onRemoveSelected : undefined,
-      editable ? (category, from, to) => handlers.onReorderItem(category, from, to, 'preview') : undefined,
+      editable ? moveSheetCriterion : undefined,
       [
-        ...editorCategories().map(category => ({
+        ...buildCategoriesWithCustom(editorCategories(), customItems).map(category => ({
           id: category.id,
           title: category.title,
           items: flattenedCategoryItems(category),
@@ -1592,7 +1637,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
           weight: categoryWeights[category.id],
         })),
         ...productFormats.groups.flatMap(group => group.formats.map(format => {
-          const category = productFormatToCategory(group, format);
+          const category = buildCategoriesWithCustom([productFormatToCategory(group, format)], customItems)[0];
           return { id: category.id, title: categoryTitleOverrides[category.id] ?? category.title, items: flattenedCategoryItems(category), product: true, group: group.title, scaleId: scaleByCategoryMap[category.id] ?? defaultScaleId, numericSettings: scaleSettingsByCategory[category.id], weight: categoryWeights[category.id] };
         })),
       ],
@@ -1680,7 +1725,9 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     closeSheetContext();
   }, { signal });
   inspectorDialog.addEventListener('click', event => {
-    if (event.target === inspectorDialog) closeSheetContext();
+    if (event.target !== inspectorDialog) return;
+    const bounds = inspectorDialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeSheetContext();
   }, { signal });
   window.addEventListener('pagehide', autoPersist, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) autoPersist(); }, { signal });
@@ -2062,6 +2109,22 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       menu.querySelector<HTMLElement>('summary')?.focus();
     }, { signal });
   }
+  const menus = [projectMenu, infoMenu, exportMenu].filter((menu): menu is HTMLDetailsElement => !!menu);
+  const closeOtherMenus = (except?: HTMLDetailsElement) => {
+    for (const menu of menus) if (menu !== except) menu.open = false;
+  };
+  for (const menu of menus) {
+    menu.querySelector('summary')?.addEventListener('click', () => closeOtherMenus(menu), { signal });
+    menu.addEventListener('toggle', () => { if (menu.open) closeOtherMenus(menu); }, { signal });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.altKey && event.key.toLowerCase() === 'e') closeOtherMenus(exportMenu ?? undefined);
+  }, { signal });
+  const dialogObserver = new MutationObserver(records => {
+    if (records.some(record => record.target instanceof HTMLDialogElement && record.target.open)) closeOtherMenus();
+  });
+  dialogObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  signal.addEventListener('abort', () => dialogObserver.disconnect(), { once: true });
   document.addEventListener('pointerdown', (event) => {
     if (!(event.target instanceof Node)) return;
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;

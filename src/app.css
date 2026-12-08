@@ -1875,7 +1875,10 @@ body {
   position: absolute;
   bottom: calc(100% + 2px);
   right: 0;
-  white-space: nowrap;
+  white-space: normal;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  overflow-wrap: anywhere;
   padding: 5px 10px;
   background: var(--text);
   color: white;
@@ -1968,7 +1971,15 @@ body {
   body { overflow-x: hidden; overflow-y: auto; }
   #app { height: auto; }
   .workspace { position: relative; }
-  .header-identity { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .header-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+  .header-save-status { color: var(--success); background: #edf8f0; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 650; max-width: 100%; overflow-wrap: anywhere; }
+  .header-save-status[data-state="error"], .header-save-status[data-state="recovery"] { color: var(--danger); background: var(--danger-soft, #fff0ee); }
+  .header-save-status[data-state="pending"] { color: var(--text-muted); background: var(--surface-subtle); }
+  .app-header .project-menu { z-index: 31; }
+  .app-header .project-menu > summary { min-height: 44px; }
+  .app-header .project-menu .menu-panel { top: calc(100% + 8px); bottom: auto; width: min(260px, calc(100vw - 24px)); min-width: 0; }
+  .app-header .project-menu .btn-label { display: inline; white-space: normal; }
+  .mode-switch--header { flex-shrink: 0; }
   .brand__logo-wide { height: 72px; border-radius: 0; }
   .brand__mobile-name { display: none; }
   .header-local { color: var(--success); background: #edf8f0; border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 650; white-space: nowrap; }
@@ -2152,6 +2163,12 @@ body {
   .app-header [data-creator-controls] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .app-header .mode-switch { grid-column: auto; justify-self: auto; }
   .header-identity { justify-content: space-between; gap: 8px; }
+  .header-save-status { flex-basis: 100%; font-size: 12px; padding: 5px 8px; }
+  .app-header [data-creator-controls] { flex-wrap: wrap; }
+  .app-header .mode-switch--header { order: 3; flex-basis: 100%; width: 100%; }
+  .app-header .project-menu .menu-panel { left: auto; right: 0; }
+  .app-header .brand { min-width: 0; max-width: calc(100% - 104px); }
+  .app-header .brand__mobile-name { overflow-wrap: anywhere; }
   .app-header .brand__logo-wide { height: 52px; }
   .brand__mobile-name { display: inline; font-size: 14px; font-weight: 750; line-height: 1.2; }
   .header-local { display: none; }

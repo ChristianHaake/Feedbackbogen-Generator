@@ -745,8 +745,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.brand__logo-wide')).toHaveAttribute('src', '/logo-wide.png');
     await expect(page.locator('.brand__logo-wide')).toBeVisible();
     await expect(page.locator('#workspace-guide li')).toHaveCount(3);
-    await expect(page.locator('.action-bar--floating #project-menu')).toHaveCount(1);
-    await expect(page.locator('.app-header #project-menu')).toHaveCount(0);
+    await expect(page.locator('.action-bar--floating #project-menu')).toHaveCount(0);
+    await expect(page.locator('.app-header #project-menu')).toHaveCount(1);
     const order = await page.evaluate(() => {
       const header = document.querySelector('.app-header')!;
       const guide = document.querySelector('#workspace-guide')!;
@@ -756,7 +756,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     });
     expect(order).toBe(true);
     await expect(page.locator('.app-header #header-info-menu')).toHaveCount(1);
-    await expect(page.locator('.app-header .mode-switch')).toHaveCount(0);
+    await expect(page.locator('.app-header .mode-switch')).toHaveCount(1);
     const positions = await page.evaluate(() => {
       const sheet = document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect();
       const actions = document.querySelector<HTMLElement>('.action-bar--floating')!.getBoundingClientRect();

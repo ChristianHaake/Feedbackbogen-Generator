@@ -40,7 +40,7 @@ export function documentTitleText(config: DocumentTitleConfig) {
 
 type Remove = (categoryId: string, itemId: string) => void;
 
-type Move = (categoryId: string, itemId: string, destinationId: string) => void;
+type Move = (categoryId: string, itemId: string, destinationId: string, destinationCategoryId?: string) => void;
 type RowActions = (index: number) => ReactNode;
 
 export type SheetBlock = {
@@ -308,6 +308,7 @@ function SheetBuilder({ blocks, selected, scales, defaultScaleId, beforeCategory
 
 function RowControls({
   rows,
+  allRows,
   index,
   move,
   remove,
@@ -315,6 +316,7 @@ function RowControls({
   endDrag,
 }: {
   rows: ExportRow[];
+  allRows: ExportRow[];
   index: number;
   move?: Move;
   remove?: Remove;
@@ -339,14 +341,16 @@ function RowControls({
   const row = rows[index];
   const removeLabel = strings.labels.removeFromPreview(row.item);
   const handleLabel = strings.labels.dragCriterion(row.item);
+  const globalIndex = allRows.findIndex(candidate => candidate.categoryId === row.categoryId && candidate.itemId === row.itemId);
   const moveBy = (offset: number) => {
-    const target = rows[index + offset];
+    const target = allRows[globalIndex + offset];
     if (!target || !move) return;
     setOpen(false);
-    move(row.categoryId, row.itemId, target.itemId);
+    if (target.categoryId === row.categoryId) move(row.categoryId, row.itemId, target.itemId);
+    else move(row.categoryId, row.itemId, offset < 0 ? '' : target.itemId, target.categoryId);
   };
 
-  if (!move || rows.length < 2) {
+  if (!move || allRows.length < 2) {
     if (!remove) return null;
     return (
       <button
@@ -424,7 +428,7 @@ function RowControls({
         >
           <button
             type="button"
-            disabled={index === 0}
+            disabled={globalIndex === 0}
             aria-label={strings.labels.moveCriterionUp}
             title={strings.labels.moveCriterionUp}
             onClick={() => moveBy(-1)}
@@ -433,7 +437,7 @@ function RowControls({
           </button>
           <button
             type="button"
-            disabled={index === rows.length - 1}
+            disabled={globalIndex === allRows.length - 1}
             aria-label={strings.labels.moveCriterionDown}
             title={strings.labels.moveCriterionDown}
             onClick={() => moveBy(1)}
@@ -585,6 +589,7 @@ function Criteria({
 
 function CategorySection({
   rows,
+  allRows,
   mode,
   categoryIds,
   categoryIndex,
@@ -596,6 +601,7 @@ function CategorySection({
   renameItem,
 }: {
   rows: ExportRow[];
+  allRows: ExportRow[];
   mode: PrintMode;
   categoryIds: string[];
   categoryIndex: number;
@@ -635,13 +641,11 @@ function CategorySection({
           event.currentTarget.classList.add('preview-drop-target');
           return;
         }
-        if (!dragged.current) return;
+        if (!event.dataTransfer.types.includes('application/x-feedback-preview-item')) return;
         const target = targetRow(event);
         highlight(target);
-        if (target) {
-          event.preventDefault();
-          event.dataTransfer.dropEffect = 'move';
-        }
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
       }}
       onDragLeave={(event) => {
         if (
@@ -660,13 +664,18 @@ function CategorySection({
           if (sourceCategory !== rows[0].categoryId) moveBlock?.(sourceCategory, rows[0].categoryId);
           return;
         }
-        const from = dragged.current;
-        const to = targetRow(event)?.dataset.previewItem;
+        const payload = event.dataTransfer.getData('application/x-feedback-preview-item');
+        const to = targetRow(event)?.dataset.previewItem ?? '';
         endDrag();
-        if (from && to && move) {
-          event.preventDefault();
-          move(rows[0].categoryId, from, to);
-        }
+        if (!payload || !move) return;
+        let source: { categoryId?: string; itemId?: string };
+        try { source = JSON.parse(payload); } catch { return; }
+        if (typeof source.categoryId !== 'string' || typeof source.itemId !== 'string') return;
+        if (!allRows.some(row => row.categoryId === source.categoryId && row.itemId === source.itemId)) return;
+        event.preventDefault();
+        if (source.categoryId !== rows[0].categoryId)
+          move(source.categoryId, source.itemId, to, rows[0].categoryId);
+        else if (to && to !== source.itemId) move(source.categoryId, source.itemId, to);
       }}
     >
       {moveBlock && categoryIds.length > 1 && <button
@@ -689,7 +698,7 @@ function CategorySection({
       <h2 className="a4-cat-heading">
         <InlineText value={rows[0].category} onSave={renameBlock ? value => renameBlock(rows[0].categoryId, value) : undefined} />
         <span className="a4-cat-meta">{categoryHeadingText(rows[0].category, rows[0].weight, mode === 'full' ? rows[0].scale : null).slice(rows[0].category.length)}</span>
-        {editBlock && <button type="button" className="a4-edit-block" onClick={() => editBlock(rows[0].categoryId)} aria-label={strings.labels.editBlock + ': ' + rows[0].category} title={strings.labels.editBlock}>{strings.labels.mobileEdit}</button>}
+        {editBlock && <button type="button" className="a4-edit-block" onClick={event => { event.currentTarget.focus({ preventScroll: true }); editBlock(rows[0].categoryId); }} aria-label={strings.labels.editBlock + ': ' + rows[0].category} title={strings.labels.editBlock}>{strings.labels.mobileEdit}</button>}
       </h2>
       <Criteria
         rows={rows}
@@ -697,6 +706,7 @@ function CategorySection({
         rowActions={(index) => (
           <RowControls
             rows={rows}
+            allRows={allRows}
             index={index}
             move={move}
             remove={remove}
@@ -705,7 +715,7 @@ function CategorySection({
               dragged.current = row.itemId;
               event.dataTransfer.setData(
                 'application/x-feedback-preview-item',
-                row.itemId
+                JSON.stringify({ categoryId: row.categoryId, itemId: row.itemId })
               );
               event.dataTransfer.effectAllowed = 'move';
             }}
@@ -749,7 +759,7 @@ export function renderPreview(
   return renderView(
     container,
     <>
-      <h1 className="a4-title"><InlineText value={documentTitleText(title)} onSave={renameDocument} />{editDocument && <button type="button" className="a4-edit-document" onClick={editDocument} aria-label={strings.labels.editBlock + ': ' + documentTitleText(title)} title={strings.labels.editBlock}>{strings.labels.mobileEdit}</button>}</h1>
+      <h1 className="a4-title"><InlineText value={documentTitleText(title)} onSave={renameDocument} />{editDocument && <button type="button" className="a4-edit-document" onClick={event => { event.currentTarget.focus({ preventScroll: true }); editDocument(); }} aria-label={strings.labels.editBlock + ': ' + documentTitleText(title)} title={strings.labels.editBlock}>{strings.labels.mobileEdit}</button>}</h1>
       <div className="a4-header-fields">
         {header.fields.map((field) => (
           <div className="a4-hf-row" key={field.id}>
@@ -759,12 +769,12 @@ export function renderPreview(
             <span className="a4-hf-value">{field.value}</span>
           </div>
         ))}
-        {editDocument && <button type="button" className="a4-edit-header a4-edit-side" onClick={editDocument}>{strings.labels.editHeader}</button>}
+        {editDocument && <button type="button" className="a4-edit-header a4-edit-side" onClick={event => { event.currentTarget.focus({ preventScroll: true }); editDocument(); }}>{strings.labels.editHeader}</button>}
       </div>
       {rows.length === 0 && <p className="a4-empty">{strings.labels.previewEmpty}</p>}
       <div className="a4-body">
         {Array.from(groups, ([id, items], index) => <Fragment key={id}>
-          <CategorySection rows={items} mode={mode} categoryIds={Array.from(groups.keys())} categoryIndex={index} moveBlock={moveBlock} move={move} remove={remove} editBlock={editBlock} renameBlock={renameBlock} renameItem={renameItem} />
+          <CategorySection rows={items} allRows={rows} mode={mode} categoryIds={Array.from(groups.keys())} categoryIndex={index} moveBlock={moveBlock} move={move} remove={remove} editBlock={editBlock} renameBlock={renameBlock} renameItem={renameItem} />
         </Fragment>)}
         {blocks && selected && scales && defaultScaleId && insert && <SheetBuilder blocks={blocks} selected={selected} scales={scales} defaultScaleId={defaultScaleId} beforeCategoryId={null} insert={insert} createArea={createArea} />}
       </div>
@@ -799,7 +809,7 @@ export function renderPreview(
               <span className="a4-footer-line" />
             </div>
           ))}
-        {editDocument && <button type="button" className="a4-edit-footer a4-edit-side" onClick={editDocument}>{strings.labels.editFooter}</button>}
+        {editDocument && <button type="button" className="a4-edit-footer a4-edit-side" onClick={event => { event.currentTarget.focus({ preventScroll: true }); editDocument(); }}>{strings.labels.editFooter}</button>}
       </div>
       <div className="a4-watermark">{strings.watermark}</div>
     </>

@@ -18,6 +18,20 @@ Website: [https://fbg.haak3.de](https://fbg.haak3.de)
 
 Der Editor startet mit dem Blatt. „+ Block hinzufügen“ führt zur Wahl eines Bewertungsbereichs oder Produkts und anschließend zu Kriterien und Einstellungen. Vorhandene Blöcke und Kriterien lassen sich direkt am Blatt bearbeiten und umordnen; eine dauerhafte Seitenleiste gibt es nicht. Unter „Beispiel öffnen“ lässt sich ein Präsentationsbogen laden. Bereits begonnene Arbeit wird erst nach Bestätigung ersetzt. Die feste Skala „Notenpunkte (0–15)“ ist pro Kategorie und als Standard verfügbar. Die Navigation bietet sieben Inhaltsseiten in Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
+## Release 2.2
+
+Version 2.2 stellt das Blatt als zentrale Arbeitsfläche bereit. Bereiche und Produktformate werden direkt dort ergänzt, bearbeitet und umgeordnet. Die wichtigsten Neuerungen seit 2.1:
+
+- Ein gemeinsamer Einfügeknopf für Bewertungsbereiche und Produktformate; Auswahl mit Kriterien, Skala und Gewichtung im Dialog
+- Direktes Bearbeiten von Titel, Kopfdaten, Fußzeile, Blöcken und Kriterien am Blatt; Verschieben innerhalb und zwischen Blöcken per Ziehen oder Tastatur
+- Projektmenü mit Öffnen, Config-Download und bestätigtem Zurücksetzen sowie sichtbarer Status der lokalen Speicherung
+- Leiste unter dem Blatt für Undo/Redo, Bearbeiten/Vorschau und die fünf Exportwege; mobil ab 320 px bedienbar
+- Fünfsprachige Inhaltsseiten mit ausgearbeiteten Beispielen und direktem Einstieg in einen editierbaren Bogen
+- Direkt lesbare HTML-Seiten mit Canonical, Sprachverweisen und Sitemap; übersetzte Rechtstexte kennzeichnen die KI-Übersetzung und verlinken auf das deutsche Original
+- Korrekturen für Datenverlust bei erneuter Bereichsauswahl und Produktentfernung, Dialogfokus, Tastaturmenüs und Verschieben zwischen Blöcken
+
+Die Eingaben bleiben im Browser. Das JSON-Config-Format bleibt Version 5. Vollständige Änderungen stehen im [Changelog](CHANGELOG.md).
+
 ## Release 2.1
 
 Release 2.1 ergänzt den Generator um einen dokumentierten Workflow für KI-erzeugte Config-Dateien und bündelt die Stabilitätskorrekturen seit 2.0. Die wichtigsten Release-Funktionen:

@@ -8,6 +8,8 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-08
+
 - Projektaktionen und Bogenart stehen entsprechend dem Blattentwurf im Kopf; der Speicherstatus zeigt lokale Sicherung und Fehler sichtbar an.
 - Produktentfernung bereinigt Titel und Gewichtung. Erneute Bereichsauswahl erhält eigene und umbenannte Kriterien.
 - Kriterien lassen sich per Ziehen und Pfeiltasten zwischen Blöcken verschieben; Undo/Redo und versionierte Projektdateien erhalten den neuen Stand.
@@ -138,7 +140,8 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 - Lokale Speicherung sowie Import und Export der Konfiguration.
 - Erste Dokumentexporte und GitHub-Pages-Deployment.
 
-[Unreleased]: https://github.com/ChristianHaake/Feedbackbogen-Generator/compare/2.1.0...master
+[Unreleased]: https://github.com/ChristianHaake/Feedbackbogen-Generator/compare/2.2.0...master
+[2.2.0]: https://github.com/ChristianHaake/Feedbackbogen-Generator/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/ChristianHaake/Feedbackbogen-Generator/compare/2.0...2.1.0
 [2.0.0]: https://github.com/ChristianHaake/Feedbackbogen-Generator/compare/afb47c5...2.0
 [1.0.0]: https://github.com/ChristianHaake/Feedbackbogen-Generator/tree/afb47c5

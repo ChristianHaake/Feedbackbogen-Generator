@@ -15,10 +15,9 @@ Grundlage ist der Standard `haak3-webapps` in der Fassung `1.1.0-draft`. Der Sta
 - `npm run test:e2e`: 77 Browserfälle in Chromium bestanden. Der verwaltete Chromium war in diesem Cache nicht installiert, der Lauf nutzte deshalb den System-Chrome (`PLAYWRIGHT_CHANNEL=chrome`).
 - Footer-Messung bei 320, 360 und 1440 CSS-Pixeln: alle elf Links sichtbar, je 44 Pixel hoch, kein horizontaler Überlauf.
 - Stage-Vorschau `https://76542970.feedbackbogen-generator.pages.dev` (Commit `3f26245`) bestand `LIVE_URL=… npm run verify:live`: aktuelle Assets, alle 45 statischen Seiten, Sprachmetadaten, Sitemap, Preview-`noindex` und 404. 18 gezielte E2E-Fälle bestanden direkt auf dieser Vorschau.
-- Produktion `https://fbg.haak3.de` ist unverändert auf `f15e187`; `/kontakt` liefert dort weiterhin 404. Der Produktionsmerge steht aus.
+- **Produktion:** Der Merge `stage` → `master` erfolgte mit PR #88 (Merge-Commit `e22f88b`). Die CI auf `master` bestand. `npm run verify:live` gegen `https://fbg.haak3.de` ist grün: aktuelle Assets, alle 45 statischen Seiten, Sprachmetadaten, Sitemap, `robots.txt` und 404. `/kontakt`, `/en/kontakt` und `/fr/kontakt` liefern 200; die Metadaten der Kontaktseite stimmen.
 
 ## Offen
 
-- Produktionsmerge `stage` → `master` und anschließende Live-Verifikation.
 - Persönliche Abnahme auf Smartphone, Screenreader, 200-%-Zoom und als A4-Ausdruck; der Betreiber prüft die Kontakt- und Rechtstextseiten.
 - Der Rechtstext heißt weiterhin „Hinweise zur Nutzung“ statt „AGB“; die Umbenennung ist eine Betreiberentscheidung.

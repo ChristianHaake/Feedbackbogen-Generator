@@ -175,6 +175,7 @@ export const fr = {
     footerNav: 'Informations légales et sur le projet',
   },
   contentLinks: {
+    contact: 'Contact',
     examples: 'Exemples',
     terms: 'Conseils d’utilisation',
     openExample: 'Ouvrir l’exemple',

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('all public routes return crawlable HTML with reciprocal language links', async ({ request }) => {
   const languages = ['de', 'en', 'fr', 'es', 'nl'];
-  const routes = ['', 'help', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
+  const routes = ['', 'help', 'kontakt', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
   const routePath = (language: string, route: string) =>
     `${language === 'de' ? '' : `/${language}`}${route ? `/${route}` : ''}` || '/';
 

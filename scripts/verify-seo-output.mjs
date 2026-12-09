@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const languages = ['de', 'en', 'fr', 'es', 'nl'];
-const routes = ['', 'help', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
+const routes = ['', 'help', 'kontakt', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
 const host = 'https://fbg.haak3.de';
 const branch = process.env.CF_PAGES_BRANCH;
 const noindex = process.env.SEO_NOINDEX === '1' || Boolean(branch && !['main', 'master'].includes(branch));

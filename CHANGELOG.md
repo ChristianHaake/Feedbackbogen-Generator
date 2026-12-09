@@ -8,6 +8,11 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [Unreleased]
 
+- Footer-Navigation entspricht dem Familien-Standard: Hilfe, Kontakt, Beispiele, Über das Projekt, Hinweise zur Nutzung, Datenschutz und Impressum sind sichtbar verlinkt, der Link „Weitere Apps“ steht bei der informativen Navigation, und Rechtstexte liegen nicht mehr nur im Kopfmenü.
+- Neue Kontaktseite unter `/kontakt` in fünf Sprachen mit Feedback-Formularen, `apps@haak3.de` und Creator-Profilen inklusive lokaler Icons und 44×44-px-Touch-Zielen.
+- Das Sprachmenü zeigt Flaggen; jede Auswahl behält den vollständigen Sprachnamen als zugänglichen Namen, damit Screenreader weiterhin die Sprache vorlesen.
+- Statische Seiten für Crawler erhalten Kopf- und Fußzeile mit vollständiger Navigation, Kontaktseite, Canonicals und Sprachverweisen; 45 statt 40 Seiten in Sitemap und Live-Prüfung.
+
 ## [2.2.0] - 2026-12-08
 
 - Projektaktionen und Bogenart stehen entsprechend dem Blattentwurf im Kopf; der Speicherstatus zeigt lokale Sicherung und Fehler sichtbar an.

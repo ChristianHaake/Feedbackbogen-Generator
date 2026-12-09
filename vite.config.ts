@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Minimal plugin to serve/copy /content alongside /public
 function contentPlugin() {
   const contentDir = path.resolve(__dirname, 'content');
-  const publicRoutes = new Set(['/', '/help', '/examples', '/about', '/support', '/agb', '/privacy', '/imprint']);
+  const publicRoutes = new Set(['/', '/help', '/kontakt', '/examples', '/about', '/support', '/agb', '/privacy', '/imprint']);
   return {
     name: 'content-static',
     configurePreviewServer(server: any) {
@@ -120,7 +120,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         globIgnores: ['favicon.svg', 'icons.svg', '**/FeedbackSans-*'],
         navigateFallback: '/index.html',
-        navigateFallbackAllowlist: [/^\/(?:(?:en|fr|es|nl)(?:\/(?:help|examples|about|support|agb|privacy|imprint))?|(?:help|examples|about|support|agb|privacy|imprint))?\/?$/],
+        navigateFallbackAllowlist: [/^\/(?:(?:en|fr|es|nl)(?:\/(?:help|kontakt|examples|about|support|agb|privacy|imprint))?|(?:help|kontakt|examples|about|support|agb|privacy|imprint))?\/?$/],
         runtimeCaching: [
           {
             urlPattern: /\/assets\/FeedbackSans-.*\.(?:ttf|woff2)$/,

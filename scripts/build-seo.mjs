@@ -7,21 +7,21 @@ const dist = path.join(root, 'dist');
 const origin = 'https://fbg.haak3.de';
 const languages = ['de', 'en', 'fr', 'es', 'nl'];
 const pages = {
-  help: '/help', examples: '/examples', about: '/about', support: '/support',
+  help: '/help', contact: '/kontakt', examples: '/examples', about: '/about', support: '/support',
   terms: '/agb', privacy: '/privacy', imprint: '/imprint',
 };
 const files = {
-  help: 'help.md', examples: 'examples.md', about: 'about.md', support: 'support.md',
+  help: 'help.md', contact: 'contact.md', examples: 'examples.md', about: 'about.md', support: 'support.md',
   terms: 'terms.md', privacy: 'privacy.md', imprint: 'imprint.md',
 };
 const home = JSON.parse(await fs.readFile(path.join(root, 'src/seo-home.json'), 'utf8'));
 const fixedDescriptions = JSON.parse(await fs.readFile(path.join(root, 'src/seo-descriptions.json'), 'utf8'));
-const navLabels = {
-  de: ['Generator', 'Hilfe', 'Beispiele', 'Projekt', 'Unterstützen'],
-  en: ['Generator', 'Help', 'Examples', 'About', 'Support'],
-  fr: ['Générateur', 'Aide', 'Exemples', 'Projet', 'Soutenir'],
-  es: ['Generador', 'Ayuda', 'Ejemplos', 'Proyecto', 'Apoyar'],
-  nl: ['Generator', 'Hulp', 'Voorbeelden', 'Project', 'Steunen'],
+const footerLabels = {
+  de: { help: 'Hilfe', contact: 'Kontakt', examples: 'Beispiele', about: 'Über das Projekt', support: 'Unterstützen', terms: 'Hinweise zur Nutzung', privacy: 'Datenschutz', imprint: 'Impressum', moreApps: 'Weitere Apps', legal: 'Rechtliches', information: 'Information' },
+  en: { help: 'Help', contact: 'Contact', examples: 'Examples', about: 'About the project', support: 'Support', terms: 'Usage notes', privacy: 'Privacy', imprint: 'Legal notice', moreApps: 'More apps', legal: 'Legal', information: 'Information' },
+  fr: { help: 'Aide', contact: 'Contact', examples: 'Exemples', about: 'À propos du projet', support: 'Soutenir', terms: 'Conseils d’utilisation', privacy: 'Confidentialité', imprint: 'Mentions légales', moreApps: 'Autres applications', legal: 'Mentions légales', information: 'Informations' },
+  es: { help: 'Ayuda', contact: 'Contacto', examples: 'Ejemplos', about: 'Sobre el proyecto', support: 'Apoyar', terms: 'Indicaciones de uso', privacy: 'Privacidad', imprint: 'Aviso legal', moreApps: 'Más aplicaciones', legal: 'Información legal', information: 'Información' },
+  nl: { help: 'Help', contact: 'Contact', examples: 'Voorbeelden', about: 'Over het project', support: 'Ondersteunen', terms: 'Toelichting bij het gebruik', privacy: 'Privacy', imprint: 'Colofon', moreApps: 'Meer apps', legal: 'Juridisch', information: 'Informatie' },
 };
 const template = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
 const branch = process.env.CF_PAGES_BRANCH;
@@ -43,7 +43,7 @@ function renderPlain(text) {
 }
 
 function renderInline(text, language) {
-  const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:apps@haak3\.de\?subject=Feedbackbogen-Generator%20Feedback|\/agb)\)|(https?:\/\/[^\s]+)/g;
+  const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:apps@haak3\.de(?:\?subject=[^\s)]*)?|\/agb)\)|(https?:\/\/[^\s]+)/g;
   let html = '';
   let last = 0;
   for (const match of text.matchAll(linkPattern)) {
@@ -133,10 +133,16 @@ async function writePage(page, language) {
     description = fixedDescriptions[language][page] ?? (summary(markdown) || title);
     main = renderMarkdown(markdown, language);
   }
-  const nav = ['home', 'help', 'examples', 'about', 'support'].map((id, index) => {
-    return `<a href="${routePath(id, language)}">${escapeHtml(navLabels[language][index])}</a>`;
-  }).join('');
-  const body = `<div id="app"><main class="seo-shell"><nav aria-label="Navigation">${nav}</nav>${main}</main></div>`;
+  const labels = footerLabels[language];
+  const infoPages = ['help', 'contact', 'examples', 'about'];
+  const legalPages = ['terms', 'privacy', 'imprint'];
+  const infoLinks = infoPages.map(id => `<a href="${routePath(id, language)}">${escapeHtml(labels[id])}</a>`).join('');
+  const legalLinks = legalPages.map(id => `<a href="${routePath(id, language)}">${escapeHtml(labels[id])}</a>`).join('');
+  const body = `<div id="app">
+<header class="seo-header"><a class="seo-brand" href="${routePath('home', language)}"><img src="/logo-wide.png" alt="Feedbackbogen-Generator" width="160" height="40" /><span class="seo-brand-name">Feedbackbogen-Generator</span></a></header>
+<main class="seo-shell">${main}</main>
+<footer class="seo-footer"><nav class="seo-footer-nav" aria-label="${escapeHtml(labels.information)}">${infoLinks}</nav><a class="seo-footer-support" href="${routePath('support', language)}">${escapeHtml(labels.support)}</a><a class="seo-footer-more-apps" href="https://haak3.de/apps-fur-die-schule/" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.moreApps)}</a><div class="seo-footer-legal">${legalLinks}</div><a class="seo-footer-github" href="https://github.com/ChristianHaake/Feedbackbogen-Generator" target="_blank" rel="noopener noreferrer">GitHub</a><p class="seo-footer-attribution"><a href="https://haak3.de/">haak3</a></p></footer>
+</div>`;
   const html = renderHead(template, { title, description, language, page }).replace('<div id="app"></div>', body);
   const output = route === '/' ? path.join(dist, 'index.html') : path.join(dist, `${route.slice(1)}.html`);
   await fs.mkdir(path.dirname(output), { recursive: true });

@@ -47,7 +47,12 @@ selector, and compact footer”) sowie `ui-patterns.md` und `component-contracts
 - `npx playwright test tests/e2e/app.spec.ts`: 46 Tests grün, darunter Kopfmenü-Gruppen,
   Escape mit Fokusrückgabe, kompakte Fußzeile bei 320 px und die Reihenfolge und Zielflächen
   der Projekt-Werkzeugleiste.
-- Screenshots der geprüften Zustände: `screenshots/shell-desktop.png`,
-  `screenshots/shell-menu-open.png`, `screenshots/shell-project-menu.png`,
-  `screenshots/shell-export-menu.png`.
+- Screenshots der geprüften Zustände wurden lokal erstellt und nicht versioniert (Prüfbilder, keine Produktdateien).
 - Live-Verifikation nach dem Merge dokumentiert in diesem Protokoll.
+
+## Merge und Live-Verifikation
+
+- PR #92 (`codex/compact-shell-actionbar`, Commit `3d397a5`) nach `master` gemergt (Merge `60c69d2`). Beide CI-Läufe grün.
+- Vorschau `https://e1b93ee8.feedbackbogen-generator.pages.dev`: `npm run verify:live` bestanden, 46 Playwright-Tests in `tests/e2e/app.spec.ts` grün.
+- Produktion: Deployment `5e4656d3` aus `60c69d2`. `npm run verify:live` gegen `https://fbg.haak3.de` bestanden (45 SEO-Seiten, Sitemap, robots, 404), 46 Playwright-Tests gegen die Produktion grün.
+- Live geprüft: Fußzeile mit `haak3`, „Unterstützen”, „Weitere Apps” und Repository-Icon bei genau einer Navigation; Kopfmenü mit den Gruppen „Information“ und „Rechtliches“; Werkzeugleiste in der Reihenfolge Projekt-Menü, Undo, Redo, Vorschau mit primärem „Exportieren”-Knopf in 44 px Höhe.

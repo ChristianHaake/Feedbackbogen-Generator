@@ -16,4 +16,7 @@ Gebruik PDF om af te drukken, invulbare PDF voor digitale beoordeling, DOCX of O
 
 ## Contact
 
-Meld fouten en ideeën via [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback).
+- [Fout melden](https://haak3.atlassian.net/jira/software/form/69a50efc-0474-445e-8f01-66eb6b747cc1)
+- [Functie voorstellen](https://haak3.atlassian.net/jira/software/form/50d4fc51-bff4-4e21-b46e-8fd987b90d24)
+
+Voor andere vragen en vragen over privacy: [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback).

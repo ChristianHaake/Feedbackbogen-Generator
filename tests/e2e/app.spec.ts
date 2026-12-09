@@ -694,7 +694,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     });
   }
 
-  test('Content links sit in the header menu, the footer keeps support and GitHub', async ({ page }) => {
+  test('Content links sit in the header menu and in the footer, the footer keeps support and GitHub', async ({ page }) => {
     const menu = page.locator('#header-info-menu');
     for (const [route, label] of [
       ['help', 'Hilfe'],
@@ -710,10 +710,52 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       await expect(link).toHaveText(label);
     }
     const footer = page.locator('.app-footer');
-    await expect(footer.locator('[data-app-route="help"]')).toHaveCount(0);
+    for (const [route, label] of [
+      ['help', 'Hilfe'],
+      ['contact', 'Kontakt'],
+      ['examples', 'Beispiele'],
+      ['about', 'Über das Projekt'],
+      ['terms', 'Hinweise zur Nutzung'],
+      ['privacy', 'Datenschutz'],
+      ['imprint', 'Impressum'],
+    ] as const) {
+      await expect(footer.locator(`[data-app-route="${route}"]`)).toHaveText(label);
+    }
     await expect(footer.locator('[data-app-route="support"]')).toHaveText('Unterstützen');
     await expect(footer.locator('a[href*="github.com"]')).toHaveCount(1);
     await expect(footer.getByRole('navigation')).toHaveCount(1);
+    await expect(footer.locator('a[href="https://haak3.de/apps-fur-die-schule/"]')).toHaveText('Weitere Apps');
+  });
+
+  test('Footer keeps the contact link reachable at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/');
+    const contact = page.locator('.app-footer [data-app-route="contact"]');
+    await expect(contact).toBeVisible();
+    expect((await contact.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await contact.click();
+    await expect(page).toHaveURL(/\/kontakt$/);
+    await expect(page.locator('#content-page h1')).toHaveText('Kontakt');
+  });
+
+  test('Help page offers separate error and feature forms', async ({ page }) => {
+    await page.goto('/help');
+    await expect(page.locator('#content-page a[href*="69a50efc-0474-445e-8f01-66eb6b747cc1"]')).toBeVisible();
+    await expect(page.locator('#content-page a[href*="50d4fc51-bff4-4e21-b46e-8fd987b90d24"]')).toBeVisible();
+    await expect(page.locator('#content-page a[href^="mailto:apps@haak3.de"]')).toHaveCount(1);
+  });
+
+  test('Support page shows the coffee action before the feedback forms at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/support');
+    const coffee = page.locator('#content-page a[href="https://www.buymeacoffee.com/Haake"]');
+    const bug = page.locator('#content-page a[href*="69a50efc-0474-445e-8f01-66eb6b747cc1"]');
+    await expect(coffee).toBeVisible();
+    await expect(bug).toBeVisible();
+    const coffeeBox = (await coffee.boundingBox())!;
+    expect(coffeeBox.y + coffeeBox.height).toBeLessThanOrEqual(720);
+    expect((await bug.boundingBox())!.y).toBeGreaterThan(coffeeBox.y);
+    expect(coffeeBox.height).toBeGreaterThanOrEqual(44);
   });
 
   test('Contact page is reachable from the header menu at 320px and lists the creator profiles', async ({ page }) => {

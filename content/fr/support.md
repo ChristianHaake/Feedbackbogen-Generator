@@ -4,7 +4,7 @@ Le générateur de fiches de retour est gratuit. Les contributions financières 
 
 [Offrir un café (Buy Me a Coffee)](https://www.buymeacoffee.com/Haake)
 
-Ce lien ouvre Buy Me a Coffee dans un nouvel onglet. Cette page ne transmet aucune donnée au prestataire avant que vous suiviez le lien. Après l’ouverture, sa [politique de confidentialité](https://www.buymeacoffee.com/privacy-policy) s’applique.
+Ce lien ouvre Buy Me a Coffee dans un nouvel onglet. Cette page ne transmet aucune donnée au prestataire avant que vous suiviez le lien. Après l’ouverture, sa [politique de confidentialité](https://www.buymeacoffee.com/privacy-policy) s’applique. Le prestataire n’est contacté que lorsque vous confirmez le paiement sur son site.
 
 Les contributions soutiennent le fonctionnement, la maintenance et le développement : hébergement, correction des erreurs, tests, accessibilité et mise à jour des contenus.
 

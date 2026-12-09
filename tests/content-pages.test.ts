@@ -41,20 +41,23 @@ describe('help content page', () => {
     expect(localizedPath('contact', 'fr')).toBe('/fr/kontakt');
   });
 
-  it('keeps the content routes in the footer navigation and in the header menu', () => {
+  it('keeps the content routes in the header menu and the footer compact', () => {
     const layout = renderLayout();
     const footer = layout.querySelector('.app-footer')!;
     const footerRoutes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
-    expect(footerRoutes).toEqual(['support', 'help', 'contact', 'examples', 'about', 'terms', 'privacy', 'imprint']);
+    expect(footerRoutes).toEqual(['support']);
     const menuRoutes = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]')).map(link => link.dataset.appRoute);
-    for (const route of ['help', 'contact', 'examples', 'about', 'terms', 'privacy', 'imprint', 'support']) {
-      expect(menuRoutes).toContain(route);
-    }
+    expect(menuRoutes).toEqual(['help', 'contact', 'examples', 'about', 'support', 'terms', 'privacy', 'imprint']);
     expect(footer.querySelectorAll('nav')).toHaveLength(1);
     const moreApps = footer.querySelector<HTMLAnchorElement>('a.creator-more-apps')!;
     expect(moreApps.href).toBe('https://haak3.de/apps-fur-die-schule/');
     expect(moreApps.target).toBe('_blank');
     expect(moreApps.rel).toContain('noopener');
+    const headerGroups = layout.querySelectorAll('#header-info-menu .header-info-group');
+    expect(headerGroups).toHaveLength(2);
+    expect(headerGroups[0].getAttribute('aria-label')).toBeTruthy();
+    expect(headerGroups[1].getAttribute('aria-label')).toBeTruthy();
+    expect(layout.querySelectorAll('#header-info-menu .header-info-separator')).toHaveLength(1);
   });
 
   it('registers and resolves the support route', () => {
@@ -86,11 +89,7 @@ describe('help content page', () => {
       'Datenschutz',
       'Impressum'
     ]);
-    expect(layout.querySelector('.footer-identity .bmc-link')?.textContent).toBe('Unterstützen');
-    const footerNavLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.app-footer .app-footer-nav [data-app-route]'));
-    expect(footerNavLinks.map((link) => link.textContent)).toEqual(['Hilfe', 'Kontakt', 'Beispiele', 'Über das Projekt']);
-    const footerLegalLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.app-footer .app-footer-legal [data-app-route]'));
-    expect(footerLegalLinks.map((link) => link.textContent)).toEqual(['Hinweise zur Nutzung', 'Datenschutz', 'Impressum']);
+    expect(layout.querySelector('.app-footer .app-footer-nav .bmc-link')?.textContent).toBe('Unterstützen');
     expect(menuLinks[0].href).toMatch(/\/help$/);
     expect(menuLinks[0].dataset.appRoute).toBe('help');
 

@@ -174,6 +174,7 @@ export const es = {
     editorPane: 'Editor',
     previewPane: 'Vista previa de impresión',
     footerNav: 'Información legal y del proyecto',
+    headerMenu: 'Información y ajustes',
   },
   contentLinks: {
     contact: 'Contacto',

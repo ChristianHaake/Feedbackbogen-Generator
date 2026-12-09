@@ -5,9 +5,10 @@ Use this checklist before merging changes or publishing a release.
 ## Content
 
 - [ ] `npm run check:content` passes (JSON structure + ID uniqueness).
-- [ ] Inhaltsseiten erreichen Hilfe, Kontakt, Beispiele, Über, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum über die Fußzeile; der Kontaktlink bleibt bei 320/360 px erreichbar. Das Menü im Kopfbereich darf dieselben Ziele zusätzlich anbieten.
+- [ ] Das Menü im Kopfbereich gruppiert die Inhalts- und Unterstützungswege in einer `nav`-Landmarke und die Rechtstexte in einer zweiten, durch einen Trenner abgesetzten Gruppe; `Escape` schließt das Menü und gibt den Fokus an den Auslöser zurück.
+- [ ] Die Fußzeile bleibt kompakt: `haak3`-Attribution, lokale Verarbeitung, der orange „Unterstützen“-Link, „Weitere Apps” und das Repository-Icon. Die Rechtstexte stehen nicht nur im Kopfmenü, sondern bleiben direkt per URL erreichbar.
 - [ ] Die Hilfe bietet getrennte Aktionen für Fehler und Funktionen sowie `apps@haak3.de`; die Unterstützungsseite stellt die Kaffee-Aktion vor die nicht-monetären Rückwege.
-- [ ] Das Sprachmenü zeigt vollständige Sprachnamen ohne Flaggen (Ausnahme siehe „Standard-Ausnahmen“).
+- [ ] Das Sprachmenü zeigt Flaggen mit `lang` und dem vollständigen Sprachnamen als `aria-label` je Option (zulässige kompakte Darstellung nach `ui-patterns.md`).
 - [ ] User-facing strings are in German unless explicitly requested otherwise.
 - [ ] No placeholder syntax (`{{…}}`) remains in source or content files.
 
@@ -18,6 +19,15 @@ Use this checklist before merging changes or publishing a release.
 - [ ] `npm test` passes.
 - [ ] `npm run build` succeeds.
 
+## Shell und Werkzeugleiste
+
+- [ ] Der Kopfbereich zeigt Identität, den Speicherstatus als Live-Region und die Sprachwahl (44×44 px) unmittelbar neben dem Menäuslöser.
+- [ ] Der Menäuslöser ist mindestens 44×44 px, nennt sich lokalisiert und schließt das Panel mit `Escape` (Fokus zurück zum Auslöser), außerhalbem Klick und Fokusverlust.
+- [ ] Die Werkzeugleiste steht als eigener Bereich unter dem Blatt: Projekt-Menü zuerst (Ordner-Symbol plus Label), dann Undo und Redo als reine Symbolschaltfläfchen mit `aria-label`, Tooltip, Tastaturkürzel und ehrlichem Deaktiviert-Zustand, dann die Vorschau als sekundäre Aktion, zuletzt der primäre orangefarbene „Exportieren”-Menüknopf.
+- [ ] Alle Bedienelemente der Werkzeugleiste sind mindestens 44×44 px; die Leiste bricht ohne horizontalen Überlauf bis 320 px um und erscheint nicht im Druckbild.
+- [ ] Das Projekt-Menü bietet „Config öffnen”, „Config herunterladen”, einen Trenner und „Zurücksetzen” als letzte Aktion in Gefahrenfarbe; das Speichern meldet `aria-busy`.
+- [ ] Das Export-Menü bündelt alle Ausgabeformate mit eigenen Symbolen; nach dem Export kehren Fokus und Scrollposition zum Auslöser zurück.
+
 ## Accessibility
 
 - [ ] Keyboard navigation reaches every interactive control.
@@ -27,9 +37,7 @@ Use this checklist before merging changes or publishing a release.
 
 ## Standard-Ausnahmen
 
-- Die Fußzeile führt wieder alle vom Standard verlangten Ziele (Hilfe, Kontakt, Beispiele, Über das Projekt, Unterstützen, Hinweise zur Nutzung, Datenschutz, Impressum). Die zusätzlichen Inhaltslinks im Menü des Kopfbereichs bleiben zulässig, ersetzen die Fußzeile aber nicht.
-
-- Das Sprachmenü zeigt Flaggen statt vollständiger Sprachnamen. Der Standard verlangt volle Namen ohne Flaggen; die App zeigt bewusst Flaggen, behält den vollständigen Sprachnamen aber als zugänglichen Namen jeder Option (`aria-label`), damit Screenreader weiterhin „Deutsch“ und Co. vorlesen. Der abweichende Standard-Text (`ui-patterns.md`, Language selection) bleibt unangetastet.
+- Das Sprachmenü zeigt Flaggen statt vollständiger Sprachnamen. Das entspricht der kompakten Flaggen-Darstellung aus `ui-patterns.md` („Two conformant visual presentations“, Fassung 2026-12-09) und der Schalenentscheidung vom 2026-12-09. Jede Option setzt `lang` und den vollständigen Sprachnamen als `aria-label`; die ältere Checklistenformulierung des Standards („full names, no flags“) ist überholt.
 
 - Der Rechtstext „Hinweise zur Nutzung“ (Route `/agb`) wird in allen Sprachen mit dieser Bezeichnung statt mit „AGB“ ausgewiesen. Die Bezeichnung ist im gesamten Produkt und in den Rechtstexten konsistent; eine Umbenennung berührt rechtstextnahe Formulierungen und ist eine Betreiberentscheidung.
 - Die statischen Seiten ohne JavaScript tragen Kopf- und Fußzeile als schlanke SEO-Variante der Anwendungsschale; der vollständige Editor-Shell entsteht erst mit aktivem JavaScript.

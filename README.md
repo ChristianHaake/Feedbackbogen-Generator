@@ -77,7 +77,7 @@ Im Mittelpunkt steht nicht nur die abschließende Bewertung, sondern Feedback al
 
 Die Seite unter `/agb` heißt in dieser App auf Betreiberwunsch „Hinweise zur Nutzung". Sie enthält praktische Hinweise zur Arbeit mit dem Generator. Das Kopfmenü führt mit „Hilfe" und „Hinweise zur Nutzung" direkt zu beiden Seiten; die Hilfe verlinkt `/agb` zusätzlich in jeder Sprache.
 
-Abweichung vom haak3-Webapp-Standard für diesen lokalen UI-Entwurf: Hilfe, Kontakt, Beispiele, Projektinfo und Rechtstexte liegen im Header-Menü statt als Einzellinks im Footer. Der Footer zeigt Attribution, Unterstützung, Weitere Apps und GitHub. Die Dateiaktionen („Projekt") stehen in der Werkzeugleiste unter dem Blatt. Die Sprachwahl zeigt auf Betreiberwunsch nur Länderflaggen; die Sprachnamen bleiben als zugängliche Beschriftung der Optionen erhalten. Für Englisch dient die britische Flagge als visuelles Kürzel.
+Die Schale folgt der kompakten Creator-Variante des haak3-Webapp-Standards: Hilfe, Kontakt, Beispiele, Projektinfo und Rechtstexte liegen im Header-Menü, der Footer zeigt Attribution, Unterstützung, Weitere Apps und GitHub. Die Dateiaktionen („Projekt”) stehen in der Werkzeugleiste unter dem Blatt. Die Sprachwahl zeigt Länderflaggen mit dem vollständigen Sprachnamen als zugänglicher Beschriftung der Optionen. Für Englisch dient die britische Flagge als visuelles Kürzel.
 
 ## Datenschutz
 

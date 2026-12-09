@@ -175,7 +175,7 @@ async function checkAssets() {
 async function checkSeoRoutes() {
   const preview = liveUrl.hostname !== 'fbg.haak3.de';
   const languages = ['de', 'en', 'fr', 'es', 'nl'];
-  const routes = ['', 'help', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
+  const routes = ['', 'help', 'kontakt', 'examples', 'about', 'support', 'agb', 'privacy', 'imprint'];
   const routePath = (language, route) => `${language === 'de' ? '' : `/${language}`}${route ? `/${route}` : ''}` || '/';
   const origin = 'https://fbg.haak3.de';
   for (const language of languages) {
@@ -195,12 +195,12 @@ async function checkSeoRoutes() {
   const robots = await readText('/robots.txt');
   if (robots.response.status !== 200 || !robots.body.includes('Sitemap: https://fbg.haak3.de/sitemap.xml')) fail('robots.txt missing or incorrect');
   const sitemap = await readText('/sitemap.xml');
-  if (sitemap.response.status !== 200 || (sitemap.body.match(/<url>/g) ?? []).length !== 40) fail('sitemap.xml missing or incomplete');
+  if (sitemap.response.status !== 200 || (sitemap.body.match(/<url>/g) ?? []).length !== 45) fail('sitemap.xml missing or incomplete');
   for (const pathname of ['/actuator/trace', '/server.sh']) {
     const unknown = await readText(pathname);
     if (unknown.response.status !== 404) fail(`Unknown SEO route ${pathname} returned ${unknown.response.status} instead of 404`);
   }
-  if (failures.length === 0) ok('all 40 static SEO pages, language metadata, sitemap, robots, preview noindex and 404');
+  if (failures.length === 0) ok('all 45 static SEO pages, language metadata, sitemap, robots, preview noindex and 404');
 }
 
 async function main() {

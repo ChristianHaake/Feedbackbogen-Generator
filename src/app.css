@@ -410,6 +410,15 @@ body {
   color: var(--primary);
   overflow-wrap: anywhere;
 }
+.content-page-card--contact a.contact-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration: none;
+}
+.content-page-card--contact a.contact-profile-link:hover { text-decoration: underline; }
 .content-page-card a[href="https://www.buymeacoffee.com/Haake"] {
   display: inline-flex;
   align-items: center;
@@ -465,7 +474,14 @@ body {
 .app-footer .app-footer-nav {
   gap: 2px var(--space-1);
 }
+.app-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+}
 .app-footer-nav a,
+.app-footer-legal a,
 .app-footer .creator-more-apps,
 .github-link {
   display: inline-flex;
@@ -480,7 +496,8 @@ body {
   text-underline-offset: 3px;
 }
 .app-footer a:hover,
-.app-footer-nav a[aria-current="page"] {
+.app-footer-nav a[aria-current="page"],
+.app-footer-legal a[aria-current="page"] {
   color: var(--primary);
   text-decoration: underline;
 }

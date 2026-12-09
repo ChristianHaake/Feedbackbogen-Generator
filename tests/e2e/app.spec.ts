@@ -697,6 +697,60 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     });
   }
 
+  test('Footer links contact, help, examples, about and the legal pages', async ({ page }) => {
+    const footer = page.locator('.app-footer');
+    for (const [route, label] of [
+      ['help', 'Hilfe'],
+      ['contact', 'Kontakt'],
+      ['examples', 'Beispiele'],
+      ['about', 'Über das Projekt'],
+      ['terms', 'Hinweise zur Nutzung'],
+      ['privacy', 'Datenschutz'],
+      ['imprint', 'Impressum'],
+    ] as const) {
+      const link = footer.locator(`[data-app-route="${route}"]`);
+      await expect(link).toHaveCount(1);
+      await expect(link).toHaveText(label);
+    }
+    await expect(footer.getByRole('navigation')).toHaveCount(1);
+  });
+
+  test('Contact page is reachable from the footer at 320px and lists the creator profiles', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/');
+    const contact = page.locator('.app-footer [data-app-route="contact"]');
+    await expect(contact).toBeVisible();
+    await contact.click();
+    await expect(page).toHaveURL(/\/kontakt$/);
+    await expect(page.locator('#content-page h1')).toHaveText('Kontakt');
+    await expect(page.locator('#content-page a[href="mailto:apps@haak3.de"]')).toBeVisible();
+    for (const [name, href] of [
+      ['LinkedIn: Christian Haake', 'https://www.linkedin.com/in/christianhaake/'],
+      ['Instagram: @_haake', 'https://www.instagram.com/_haake/'],
+      ['Threads: @_haake', 'https://www.threads.com/@_haake'],
+    ] as const) {
+      const link = page.locator('#content-page').getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.locator('#content-page .contact-profile-link svg')).toHaveCount(3);
+    await expect(page.locator('.workspace')).toBeHidden();
+  });
+
+  test('Contact page keeps the latest editor input when returning', async ({ page }) => {
+    await openDocumentSettings(page);
+    await page.locator('[data-title-mode="custom"]').click();
+    await page.locator('#document-title-custom').fill('Kontakt-Test');
+    await page.locator('#sheet-inspector-close').click();
+    await page.locator('.app-footer [data-app-route="contact"]').click();
+    await expect(page.locator('#content-page h1')).toHaveText('Kontakt');
+    await expect(page.locator('.workspace')).toBeHidden();
+    await page.goBack();
+    await expect(page.locator('#document-title-custom')).toHaveValue('Kontakt-Test');
+  });
+
   test('Content Route Renders Markdown Page', async ({ page }) => {
     await page.goto('/help');
 
@@ -704,8 +758,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.workspace')).toBeHidden();
   });
 
-  test('Header keeps flag-only language choices and menu order', async ({ page }) => {
-    await expect(page.locator('.language-switcher > span')).toHaveClass(/sr-only/);
+  test('Header keeps flag choices with full language names for screen readers', async ({ page }) => {
+    await expect(page.locator('.language-switcher > span')).toHaveText('Sprache');
     await expect(page.locator('#language-switch option')).toHaveText(['🇩🇪', '🇬🇧', '🇫🇷', '🇪🇸', '🇳🇱']);
     await expect(page.locator('#language-switch option').first()).toHaveAttribute('aria-label', 'Deutsch');
     await page.locator('#header-info-menu summary').click();

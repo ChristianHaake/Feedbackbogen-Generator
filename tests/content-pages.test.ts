@@ -33,6 +33,25 @@ describe('help content page', () => {
     expect(routeFromPath('/help/')).toBe('help');
   });
 
+  it('registers and resolves the contact route', () => {
+    expect(contentPages.contact).toEqual({ title: 'Kontakt', file: 'contact.md', path: '/kontakt' });
+    expect(routeFromPath('/kontakt')).toBe('contact');
+    expect(routeFromPath('/en/kontakt/')).toBe('contact');
+    expect(localizedPath('contact', 'de')).toBe('/kontakt');
+    expect(localizedPath('contact', 'fr')).toBe('/fr/kontakt');
+  });
+
+  it('links help, contact, examples, about and the legal pages from the footer', () => {
+    const layout = renderLayout();
+    const footer = layout.querySelector('.app-footer')!;
+    const routes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
+    for (const route of ['help', 'contact', 'examples', 'about', 'terms', 'privacy', 'imprint', 'support']) {
+      expect(routes).toContain(route);
+    }
+    expect(footer.querySelectorAll('nav')).toHaveLength(1);
+    expect(footer.querySelector('.app-footer-legal a[data-app-route="terms"]')?.textContent).toBe('Hinweise zur Nutzung');
+  });
+
   it('registers and resolves the support route', () => {
     expect(contentPages.support).toEqual({ title: 'Unterstützen', file: 'support.md', path: '/support' });
     expect(routeFromPath('/support')).toBe('support');

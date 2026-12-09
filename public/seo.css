@@ -1,4 +1,13 @@
 body:has(.seo-shell) { margin: 0; background: #e9e5e0; color: #24211f; font: 16px/1.6 system-ui, sans-serif; }
+.seo-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ded9d3; }
+.seo-brand { display: inline-flex; align-items: center; gap: 10px; color: #24211f; font-weight: 700; text-decoration: none; }
+.seo-brand img { height: 32px; width: auto; }
+.seo-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px; background: #fff; border-top: 1px solid #ded9d3; font-size: 14px; }
+.seo-footer-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.seo-footer-legal { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.seo-footer-support { padding: 8px 16px; border-radius: 999px; background: #b84a00; color: #fff; font-weight: 700; text-decoration: none; }
+.seo-footer-more-apps { font-weight: 700; }
+.seo-footer-attribution { margin: 0; }
 .seo-shell { box-sizing: border-box; width: min(840px, calc(100% - 32px)); margin: 32px auto; padding: 32px; border: 1px solid #d8d1ca; border-radius: 12px; background: #fff; }
 .seo-shell h1 { margin: 16px 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.2; }
 .seo-shell h2 { margin: 28px 0 8px; font-size: 22px; }

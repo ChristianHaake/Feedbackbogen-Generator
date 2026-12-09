@@ -30,27 +30,21 @@ interface LanguageMenuProps<L extends CreatorLocale> {
   id?: string;
   selectClassName?: string;
   label?: string;
-  showFlags?: boolean;
-  flagsOnly?: boolean;
 }
 
-const languageFlags: Record<CreatorLocale, string> = {
-  de: '🇩🇪', en: '🇬🇧', fr: '🇫🇷', es: '🇪🇸', nl: '🇳🇱',
-};
-
 export function CreatorLanguageMenu<L extends CreatorLocale>({
-  value, languages, onChange, disabled, className, id, selectClassName, label, showFlags = false, flagsOnly = false,
+  value, languages, onChange, disabled, className, id, selectClassName, label,
 }: LanguageMenuProps<L>) {
   if (languages.length < 2) return null;
   return (
     <label data-creator-language="" className={className}>
-      <span className={flagsOnly ? 'sr-only' : undefined}>{label ?? copyFor(value).language}</span>
+      <span>{label ?? copyFor(value).language}</span>
       <select id={id} className={selectClassName} disabled={disabled} value={value} onChange={event => {
         const selected = languages.find(language => language === event.currentTarget.value);
         if (selected) onChange(selected);
       }}>
         {languages.map(language => (
-          <option key={language} value={language} lang={language} aria-label={flagsOnly ? creatorCopy[language].name : undefined}>{flagsOnly ? languageFlags[language] : showFlags ? `${languageFlags[language]} ${creatorCopy[language].name}` : creatorCopy[language].name}</option>
+          <option key={language} value={language} lang={language}>{creatorCopy[language].name}</option>
         ))}
       </select>
     </label>

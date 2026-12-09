@@ -674,15 +674,13 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       for (const [index, route] of ['help', 'examples', 'about', 'terms', 'privacy', 'imprint'].entries()) {
         await page.locator('#header-info-menu summary').click();
-        const link = page.locator(`#header-info-menu [data-app-route="${route === 'terms' ? 'help' : route}"]`);
-        if (route === 'terms') {
-          await expect(link).toContainText(headings[index]);
-        }
+        const link = page.locator(`#header-info-menu [data-app-route="${route}"]`);
         await link.click();
-        if (route === 'terms') {
+        if (route === 'help') {
           const usageLink = page.locator(`#content-page a[href="${lang === 'de' ? '' : `/${lang}`}/agb"]`);
-          await expect(usageLink).toHaveText(headings[index]);
-          await usageLink.click();
+          await expect(usageLink).toHaveText(headings[3]);
+        }
+        if (route === 'terms') {
           await expect(page).toHaveURL(/\/agb$/);
           await expect(page.getByRole('link', { name: 'GPL-3.0-only', exact: true })).toHaveAttribute(
             'href', 'https://github.com/ChristianHaake/Feedbackbogen-Generator/blob/master/LICENSE'
@@ -691,14 +689,13 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
         await expect(page.locator('#content-page h1')).toHaveText(headings[index]);
         await expect(page.locator('#content-page h1')).toBeFocused();
         await page.goBack();
-        if (route === 'terms') await page.goBack();
         await expect(page.locator('#header-info-menu summary')).toBeFocused();
       }
     });
   }
 
-  test('Footer links contact, help, examples, about and the legal pages', async ({ page }) => {
-    const footer = page.locator('.app-footer');
+  test('Content links sit in the header menu, the footer keeps support and GitHub', async ({ page }) => {
+    const menu = page.locator('#header-info-menu');
     for (const [route, label] of [
       ['help', 'Hilfe'],
       ['contact', 'Kontakt'],
@@ -708,17 +705,22 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       ['privacy', 'Datenschutz'],
       ['imprint', 'Impressum'],
     ] as const) {
-      const link = footer.locator(`[data-app-route="${route}"]`);
+      const link = menu.locator(`[data-app-route="${route}"]`);
       await expect(link).toHaveCount(1);
       await expect(link).toHaveText(label);
     }
+    const footer = page.locator('.app-footer');
+    await expect(footer.locator('[data-app-route="help"]')).toHaveCount(0);
+    await expect(footer.locator('[data-app-route="support"]')).toHaveText('Unterstützen');
+    await expect(footer.locator('a[href*="github.com"]')).toHaveCount(1);
     await expect(footer.getByRole('navigation')).toHaveCount(1);
   });
 
-  test('Contact page is reachable from the footer at 320px and lists the creator profiles', async ({ page }) => {
+  test('Contact page is reachable from the header menu at 320px and lists the creator profiles', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/');
-    const contact = page.locator('.app-footer [data-app-route="contact"]');
+    await page.locator('#header-info-menu summary').click();
+    const contact = page.locator('#header-info-menu [data-app-route="contact"]');
     await expect(contact).toBeVisible();
     await contact.click();
     await expect(page).toHaveURL(/\/kontakt$/);
@@ -744,7 +746,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.locator('[data-title-mode="custom"]').click();
     await page.locator('#document-title-custom').fill('Kontakt-Test');
     await page.locator('#sheet-inspector-close').click();
-    await page.locator('.app-footer [data-app-route="contact"]').click();
+    await page.locator('#header-info-menu summary').click();
+    await page.locator('#header-info-menu [data-app-route="contact"]').click();
     await expect(page.locator('#content-page h1')).toHaveText('Kontakt');
     await expect(page.locator('.workspace')).toBeHidden();
     await page.goBack();
@@ -799,8 +802,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.brand__logo-wide')).toHaveAttribute('src', '/logo-wide.png');
     await expect(page.locator('.brand__logo-wide')).toBeVisible();
     await expect(page.locator('#workspace-guide li')).toHaveCount(3);
-    await expect(page.locator('.action-bar--floating #project-menu')).toHaveCount(0);
-    await expect(page.locator('.app-header #project-menu')).toHaveCount(1);
+    await expect(page.locator('.action-bar--floating #project-menu')).toHaveCount(1);
+    await expect(page.locator('.app-header #project-menu')).toHaveCount(0);
     const order = await page.evaluate(() => {
       const header = document.querySelector('.app-header')!;
       const guide = document.querySelector('#workspace-guide')!;

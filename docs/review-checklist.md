@@ -5,7 +5,7 @@ Use this checklist before merging changes or publishing a release.
 ## Content
 
 - [ ] `npm run check:content` passes (JSON structure + ID uniqueness).
-- [ ] Inhaltsseiten erreichen Hilfe, Kontakt, Beispiele, Über, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum über den Footer; der Kontaktlink bleibt bei 320/360 px erreichbar.
+- [ ] Inhaltsseiten erreichen Hilfe, Kontakt, Beispiele, Über, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum über das Menü im Kopfbereich; der Kontaktlink bleibt bei 320/360 px erreichbar.
 - [ ] Das Sprachmenü zeigt vollständige Sprachnamen ohne Flaggen.
 - [ ] User-facing strings are in German unless explicitly requested otherwise.
 - [ ] No placeholder syntax (`{{…}}`) remains in source or content files.
@@ -35,7 +35,7 @@ Use this checklist before merging changes or publishing a release.
 
 - [ ] All processing remains client-side (`localStorage` only).
 - [ ] No new outbound network calls or third-party scripts.
-- [ ] Import, export, reset, and undo/redo all function correctly.
+- [ ] Import, export, reset, and undo/redo all function correctly. Undo und Redo stehen als Symbolschaltflächen (ohne Text) in der Werkzeugleiste und als Tastaturbefehle zur Verfügung.
 
 ## Export
 

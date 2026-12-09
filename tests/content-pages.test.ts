@@ -41,15 +41,16 @@ describe('help content page', () => {
     expect(localizedPath('contact', 'fr')).toBe('/fr/kontakt');
   });
 
-  it('links help, contact, examples, about and the legal pages from the footer', () => {
+  it('keeps the content routes in the header menu and only support in the footer', () => {
     const layout = renderLayout();
     const footer = layout.querySelector('.app-footer')!;
-    const routes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
+    const footerRoutes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
+    expect(footerRoutes).toEqual(['support']);
+    const menuRoutes = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]')).map(link => link.dataset.appRoute);
     for (const route of ['help', 'contact', 'examples', 'about', 'terms', 'privacy', 'imprint', 'support']) {
-      expect(routes).toContain(route);
+      expect(menuRoutes).toContain(route);
     }
     expect(footer.querySelectorAll('nav')).toHaveLength(1);
-    expect(footer.querySelector('.app-footer-legal a[data-app-route="terms"]')?.textContent).toBe('Hinweise zur Nutzung');
   });
 
   it('registers and resolves the support route', () => {
@@ -72,10 +73,12 @@ describe('help content page', () => {
     const menuLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]'));
 
     expect(menuLinks.map((link) => link.textContent)).toEqual([
-      'Hilfe & Hinweise zur Nutzung',
+      'Hilfe',
+      'Kontakt',
       'Beispiele',
       'Über das Projekt',
       'Unterstützen',
+      'Hinweise zur Nutzung',
       'Datenschutz',
       'Impressum'
     ]);
@@ -97,6 +100,10 @@ describe('help content page', () => {
     const actionBar = layout.querySelector('.action-bar');
     expect(actionBar).not.toBeNull();
     expect(layout.querySelector('#project-menu #config-save')).not.toBeNull();
+    expect(layout.querySelector('.action-bar--floating #project-menu')).not.toBeNull();
+    expect(layout.querySelector('.app-header #project-menu')).toBeNull();
+    expect(layout.querySelector('.action-bar--floating #project-menu')).not.toBeNull();
+    expect(layout.querySelector('.app-header #project-menu')).toBeNull();
     expect(actionBar!.querySelector('#sheet-preview-toggle')).not.toBeNull();
     expect(actionBar!.querySelector('#export-menu')).not.toBeNull();
   });

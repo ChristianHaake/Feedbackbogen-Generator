@@ -29,12 +29,14 @@ function ToolbarButton({
   id,
   shortcut,
   small,
+  iconOnly,
 }: {
   icon: string;
   label: string;
   id: string;
   shortcut?: string;
   small?: boolean;
+  iconOnly?: boolean;
 }) {
   return (
     <button
@@ -45,7 +47,7 @@ function ToolbarButton({
       aria-keyshortcuts={shortcut}
     >
       <Icon id={icon} />
-      <span className="btn-label">{label}</span>
+      <span className={iconOnly ? 'sr-only' : 'btn-label'}>{label}</span>
     </button>
   );
 }
@@ -97,9 +99,13 @@ function Toolbar() {
     >
       <div className="action-bar-inner">
         <div className="action-group">
-          <ToolbarButton id="history-undo" icon="undo" label={strings.toolbar.undo} shortcut="Control+Z Meta+Z" />
-          <ToolbarButton id="history-redo" icon="redo" label={strings.toolbar.redo} shortcut="Control+Shift+Z Meta+Shift+Z" />
+          <ToolbarButton iconOnly id="history-undo" icon="undo" label={strings.toolbar.undo} shortcut="Control+Z Meta+Z" />
+          <ToolbarButton iconOnly id="history-redo" icon="redo" label={strings.toolbar.redo} shortcut="Control+Shift+Z Meta+Shift+Z" />
           <button type="button" id="sheet-preview-toggle" className="btn sheet-preview-toggle" aria-pressed="false">{strings.labels.mobilePreview}</button>
+          <details className="action-menu project-menu" id="project-menu">
+            <summary className="btn menu-trigger">{strings.labels.projectMenu}</summary>
+            <div className="menu-panel"><ProjectActions /></div>
+          </details>
         </div>
         <div className="action-group">
           <details className="action-menu" id="export-menu">
@@ -363,10 +369,6 @@ function Header({
             </picture>
             <span className="brand__mobile-name">{strings.kopfdaten.titleFeedbackbogen}</span>
           </a>
-          <details className="action-menu project-menu" id="project-menu">
-            <summary className="btn menu-trigger">{strings.labels.projectMenu}</summary>
-            <div className="menu-panel"><ProjectActions /></div>
-          </details>
           <span id="persistence-status" className="header-save-status" role="status" aria-live="polite" aria-atomic="true" data-state="pending">{strings.messages.storagePending}</span>
         </div>
       }
@@ -388,10 +390,10 @@ function Header({
               <span className="hamburger-icon" aria-hidden="true"><i /><i /><i /></span>
             </summary>
             <div className="menu-panel">
-              {(['help', 'examples', 'about', 'support', 'privacy', 'imprint'] as ContentPageId[]).map(id => (
+              {(['help', 'contact', 'examples', 'about', 'support', 'terms', 'privacy', 'imprint'] as ContentPageId[]).map(id => (
                 <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
                   {id === 'support' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" /></svg>}
-                  {id === 'help' ? `${strings.contentLinks.help} & ${strings.contentLinks.terms}` : strings.contentLinks[id]}
+                  {strings.contentLinks[id]}
                 </a>
               ))}
             </div>
@@ -403,15 +405,13 @@ function Header({
 }
 
 function Footer() {
-  const infoLinks: ContentPageId[] = ['help', 'contact', 'examples', 'about'];
-  const legalLinks: ContentPageId[] = ['terms', 'privacy', 'imprint'];
   return (
     <CreatorFooter
       locale={currentLanguage}
       className="app-footer"
       innerClassName="app-footer-links"
       navClassName="app-footer-nav"
-      navigationLabel={strings.a11y.footerNav}
+      navigationLabel={strings.footer.information}
       identity={
         <div className="footer-identity">
           <div className="footer-identity-copy">
@@ -431,21 +431,8 @@ function Footer() {
           </a>
         </div>
       }
-      links={infoLinks.map(id => (
-        <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
-          {strings.contentLinks[id]}
-        </a>
-      ))}
-      actions={
-        <>
-          <div className="app-footer-legal">
-            {legalLinks.map(id => (
-              <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
-                {strings.contentLinks[id]}
-              </a>
-            ))}
-          </div>
-          <a
+      links={
+        <a
             className="github-link"
             href="https://github.com/ChristianHaake/Feedbackbogen-Generator"
             aria-label={strings.appTitle + ' – ' + strings.footer.githubAria}
@@ -456,8 +443,7 @@ function Footer() {
               <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.5 7.5 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
             </svg>
             <span className="github-link-label">{strings.appTitle + ' – ' + strings.footer.githubAria}</span>
-          </a>
-        </>
+        </a>
       }
     />
   );

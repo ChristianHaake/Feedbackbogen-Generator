@@ -224,6 +224,10 @@ body {
 }
 .action-bar--floating .action-group:first-child .btn:hover { background: var(--surface-subtle); }
 .action-bar--floating .action-group:first-child .btn-label { display: none; }
+/* The project menu keeps its label in the toolbar, next to the preview toggle. */
+.action-bar--floating .action-group:first-child .project-menu summary {
+  width: auto; height: auto; min-height: 44px; padding: 0 12px; border-radius: 8px;
+}
 /* Export → primary pill */
 .action-bar--floating #export-menu-trigger {
   background: var(--primary); color: #fff; border-color: var(--primary);

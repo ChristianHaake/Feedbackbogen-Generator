@@ -1783,10 +1783,13 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       ? trigger
       : null;
     busy?.setAttribute('aria-busy', 'true');
-    exportConfigJSON(currentConfig());
-    showToast(strings.messages.saved, 'success');
-    announce(strings.messages.saved);
-    busy?.removeAttribute('aria-busy');
+    try {
+      exportConfigJSON(currentConfig());
+      showToast(strings.messages.saved, 'success');
+      announce(strings.messages.saved);
+    } finally {
+      busy?.removeAttribute('aria-busy');
+    }
   };
   const applyImport = (result: ConfigImportResult) => {
     if (result.status === 'success') {
@@ -2091,6 +2094,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     );
   };
   exportMenu?.addEventListener('toggle', () => {
+    exportMenuTrigger?.setAttribute('aria-expanded', String(exportMenu.open));
     if (exportMenu.open)
       requestAnimationFrame(() =>
         exportMenu.querySelector<HTMLButtonElement>('.menu-item')?.focus()

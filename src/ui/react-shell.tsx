@@ -42,6 +42,7 @@ function ToolbarButton({
 }) {
   const classes = ['btn'];
   if (small) classes.push('btn-small');
+  if (iconOnly) classes.push('btn-icon-only');
   if (danger) classes.push('danger');
   return (
     <button
@@ -146,11 +147,13 @@ function Toolbar() {
               id="export-menu-trigger"
               aria-label={strings.toolbar.exportNow}
               aria-keyshortcuts="Alt+E"
+              aria-expanded="false"
+              aria-controls="export-menu-panel"
             >
               <Icon id="download" />
               <span className="btn-label">{strings.toolbar.exportNow}</span>
             </summary>
-            <div className="menu-panel">
+            <div className="menu-panel" id="export-menu-panel">
               <ExportActions />
             </div>
           </details>

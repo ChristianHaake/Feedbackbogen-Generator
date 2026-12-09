@@ -44,7 +44,7 @@ nicht in einem Textverarbeitungsprogramm und speichere sie nicht als YAML.
 ## 4. Config in der Webapp öffnen
 
 1. Öffne `https://fbg.haak3.de`.
-2. Wähle „Config öffnen“.
+2. Wähle „Config laden“.
 3. Wähle die erzeugte JSON-Datei aus.
 4. Bestätige das Ersetzen nur, wenn die bisherige Arbeit nicht mehr benötigt
    oder zuvor heruntergeladen wurde.
@@ -69,7 +69,7 @@ ungefragt entfernen.
 ## 6. In der Webapp nacharbeiten und sichern
 
 Prüfe Formulierungen, Auswahl, Reihenfolge, Skalen und Gewichtungen im normalen
-Editor. Lade den aktuellen Stand anschließend über „Config herunterladen“ als
+Editor. Lade den aktuellen Stand anschließend über „Config speichern“ als
 neue Sicherung herunter.
 
 Die Webapp verarbeitet Config und Eingaben lokal im Browser. Ob und wie das

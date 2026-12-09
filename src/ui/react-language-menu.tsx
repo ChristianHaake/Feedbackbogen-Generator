@@ -31,6 +31,7 @@ export function FlagLanguageMenu({
       <select
         id={id}
         disabled={false}
+        aria-label={copyFor(value).language}
         value={value}
         onChange={event => {
           const selected = languages.find(language => language === event.currentTarget.value);

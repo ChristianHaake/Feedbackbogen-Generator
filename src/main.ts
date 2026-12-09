@@ -2118,6 +2118,9 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       menu.open = false;
       menu.querySelector<HTMLElement>('summary')?.focus();
     }, { signal });
+    menu.addEventListener('toggle', () => {
+      menu.querySelector('summary')?.setAttribute('aria-expanded', String(menu.open));
+    }, { signal });
   }
   const menus = [projectMenu, infoMenu, exportMenu].filter((menu): menu is HTMLDetailsElement => !!menu);
   for (const menu of menus) {

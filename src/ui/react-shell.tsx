@@ -421,10 +421,15 @@ function Header({
             onChange={onLanguageChange}
           />
           <details className="header-info action-menu" id="header-info-menu">
-            <summary className="btn" aria-label={strings.a11y.headerMenu}>
+            <summary
+              className="btn"
+              aria-label={strings.a11y.headerMenu}
+              aria-expanded="false"
+              aria-controls="header-info-panel"
+            >
               <span className="hamburger-icon" aria-hidden="true"><i /><i /><i /></span>
             </summary>
-            <div className="menu-panel">
+            <div className="menu-panel" id="header-info-panel">
               <nav className="header-info-group" aria-label={strings.footer.information}>
                 {(['help', 'contact', 'examples', 'about', 'support'] as ContentPageId[]).map(id => (
                   <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>

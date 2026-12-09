@@ -5,7 +5,7 @@ description: Erstellt oder korrigiert JSON-Configs für den Feedbackbogen-Genera
 
 # Feedbackbogen-Config
 
-Erzeuge eine valide Config-Datei, die Nutzende über „Config öffnen“ in den
+Erzeuge eine valide Config-Datei, die Nutzende über „Config laden“ in den
 Feedbackbogen-Generator laden und dort weiterbearbeiten können. Die Webapp
 enthält keine KI-Anbindung; die JSON-Datei ist die einzige Übergabe.
 

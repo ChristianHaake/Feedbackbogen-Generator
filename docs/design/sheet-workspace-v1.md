@@ -17,7 +17,7 @@ Blocktitel und Skala teilen sich eine Kopfzeile. In der Vorschau steht die Fußz
 
 | Bisher im gezeigten Stand | Entwurf |
 | --- | --- |
-| Fünf gleichwertige Symbole oberhalb des Blatts | „Projekt“ bündelt Öffnen, Config herunterladen und Zurücksetzen. Rückgängig und Wiederholen bleiben direkt sichtbar. |
+| Fünf gleichwertige Symbole oberhalb des Blatts | „Projekt” bündelt Öffnen, Config speichern und Zurücksetzen. Rückgängig und Wiederholen bleiben direkt sichtbar. |
 | Export am rechten Rand der oberen Aktionsleiste | „Exportieren“ als einzige orange Aktion in der unteren Leiste. Die Formate öffnen nach oben. |
 | Das sichtbare Blatt enthält immer Bearbeitungselemente | „Vorschau“ blendet Einfüge-, Bearbeiten- und Verschiebeaktionen aus. Der Knopf heißt danach „Bearbeiten“ und führt zum selben Blattzustand zurück. |
 | Titel, Kopfdaten, Fußzeile und Standardskala in einer dauerhaften rechten Leiste | Titel direkt auf dem Blatt. „Kopfdaten bearbeiten“ und „Fußzeile bearbeiten“ stehen auf breiten Ansichten rechts neben der jeweiligen Zeile und öffnen den Dokumentdialog. Die Standardskala liegt dort unter „Vorgabe für neue Bereiche“. |

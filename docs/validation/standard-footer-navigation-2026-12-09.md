@@ -51,3 +51,10 @@ Creator-Komponente, statische SEO-Fußzeile mit vollständiger Navigation, Creat
   Kontaktlink bei 320 px, Hilfeseite mit beiden Formularen und die Kaffee-Aktion auf der
   Unterstützungsseite oberhalb der Formulare.
 - Live-Verifikation nach dem Merge dokumentiert im selben Protokoll.
+
+## Merge und Live-Verifikation
+
+- PR #90 (`codex/standard-footer-navigation`, Commit `c571322`) nach `stage` gemergt (Merge `7db352f`), PR #91 (`stage` → `master`, Merge `eff16de`). Beide CI-Läufe grün.
+- Vorschau des Branches: `https://c7d5902e.feedbackbogen-generator.pages.dev` — `npm run verify:live` bestanden (45 SEO-Seiten, Sitemap, robots, noindex, 404), 44 Playwright-Tests in `tests/e2e/app.spec.ts` grün.
+- Produktion: Deployment `3d6123fe` aus `eff16de` auf `master`. `npm run verify:live` gegen `https://fbg.haak3.de` bestanden, 44 Playwright-Tests gegen die Produktion grün.
+- Live geprüft: Die Fußzeile enthält genau eine Navigation mit „Unterstützen“, Hilfe, Kontakt, Beispiele, Über das Projekt, Weitere Apps, Hinweise zur Nutzung, Datenschutz, Impressum und GitHub. Die Hilfeseite verlinkt beide Formulare (69a50efc, 50d4fc51) und `apps@haak3.de`; die Unterstützungsseite stellt die Kaffee-Aktion vor die Formulare.

@@ -51,6 +51,12 @@ selector, and compact footer”) sowie `ui-patterns.md` und `component-contracts
 - **Nachmessung gegen die Vorgabe:** Undo und Redo maßen 40×44 px (Icon-only verlangt 44×44 px) und sind jetzt 44×44 px; der Export-Knopf hatte weder `aria-expanded` noch `aria-controls` und führt jetzt das Panel `export-menu-panel`; das `aria-busy` des Speicherns wird auch im Fehlerfall zuverlässig aufgehoben. Gemessen bei 1440, 1024 und 901 px: Projekt 115×44 px, Undo/Redo 44×44 px, Vorschau 105×44 px, Exportieren 148×44 px, alle Menüczeilen 44 px, kein horizontaler Überlauf.
 - Live-Verifikation nach dem Merge dokumentiert in diesem Protokoll.
 
+### Nachmessung der Action-Bar gegen die Projekt-Vorgabe (9. Dezember 2026, PR #93)
+
+- Undo und Redo maßen 40×44 px und sind jetzt 44×44 px; der Export-Knopf hatte weder `aria-expanded` noch `aria-controls` und führt jetzt das Panel `export-menu-panel`; das `aria-busy` des Speicherns wird auch im Fehlerfall aufgehoben.
+- Merge PR #93 (`codex/actionbar-contract`, Commit `35eec22`) nach `master` (Merge `52dd3c9`), beide CI-Läufe grün.
+- Produktion (Deployment `1e5b98e9` aus `52dd3c9`): `npm run verify:live` bestanden, 46 Playwright-Tests gegen `https://fbg.haak3.de` grün. Live gemessen: Undo und Redo 44×44 px, Export-Knopf 148×44 px mit `aria-expanded="false"` und `aria-controls="export-menu-panel"`.
+
 ## Merge und Live-Verifikation
 
 - PR #92 (`codex/compact-shell-actionbar`, Commit `3d397a5`) nach `master` gemergt (Merge `60c69d2`). Beide CI-Läufe grün.

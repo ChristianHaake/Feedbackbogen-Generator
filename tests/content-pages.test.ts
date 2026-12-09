@@ -41,16 +41,20 @@ describe('help content page', () => {
     expect(localizedPath('contact', 'fr')).toBe('/fr/kontakt');
   });
 
-  it('keeps the content routes in the header menu and only support in the footer', () => {
+  it('keeps the content routes in the footer navigation and in the header menu', () => {
     const layout = renderLayout();
     const footer = layout.querySelector('.app-footer')!;
     const footerRoutes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
-    expect(footerRoutes).toEqual(['support']);
+    expect(footerRoutes).toEqual(['support', 'help', 'contact', 'examples', 'about', 'terms', 'privacy', 'imprint']);
     const menuRoutes = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]')).map(link => link.dataset.appRoute);
     for (const route of ['help', 'contact', 'examples', 'about', 'terms', 'privacy', 'imprint', 'support']) {
       expect(menuRoutes).toContain(route);
     }
     expect(footer.querySelectorAll('nav')).toHaveLength(1);
+    const moreApps = footer.querySelector<HTMLAnchorElement>('a.creator-more-apps')!;
+    expect(moreApps.href).toBe('https://haak3.de/apps-fur-die-schule/');
+    expect(moreApps.target).toBe('_blank');
+    expect(moreApps.rel).toContain('noopener');
   });
 
   it('registers and resolves the support route', () => {
@@ -83,6 +87,10 @@ describe('help content page', () => {
       'Impressum'
     ]);
     expect(layout.querySelector('.footer-identity .bmc-link')?.textContent).toBe('Unterstützen');
+    const footerNavLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.app-footer .app-footer-nav [data-app-route]'));
+    expect(footerNavLinks.map((link) => link.textContent)).toEqual(['Hilfe', 'Kontakt', 'Beispiele', 'Über das Projekt']);
+    const footerLegalLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.app-footer .app-footer-legal [data-app-route]'));
+    expect(footerLegalLinks.map((link) => link.textContent)).toEqual(['Hinweise zur Nutzung', 'Datenschutz', 'Impressum']);
     expect(menuLinks[0].href).toMatch(/\/help$/);
     expect(menuLinks[0].dataset.appRoute).toBe('help');
 

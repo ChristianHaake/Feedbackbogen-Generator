@@ -5,8 +5,9 @@ Use this checklist before merging changes or publishing a release.
 ## Content
 
 - [ ] `npm run check:content` passes (JSON structure + ID uniqueness).
-- [ ] Inhaltsseiten erreichen Hilfe, Kontakt, Beispiele, Über, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum über das Menü im Kopfbereich; der Kontaktlink bleibt bei 320/360 px erreichbar.
-- [ ] Das Sprachmenü zeigt vollständige Sprachnamen ohne Flaggen.
+- [ ] Inhaltsseiten erreichen Hilfe, Kontakt, Beispiele, Über, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum über die Fußzeile; der Kontaktlink bleibt bei 320/360 px erreichbar. Das Menü im Kopfbereich darf dieselben Ziele zusätzlich anbieten.
+- [ ] Die Hilfe bietet getrennte Aktionen für Fehler und Funktionen sowie `apps@haak3.de`; die Unterstützungsseite stellt die Kaffee-Aktion vor die nicht-monetären Rückwege.
+- [ ] Das Sprachmenü zeigt vollständige Sprachnamen ohne Flaggen (Ausnahme siehe „Standard-Ausnahmen“).
 - [ ] User-facing strings are in German unless explicitly requested otherwise.
 - [ ] No placeholder syntax (`{{…}}`) remains in source or content files.
 
@@ -25,6 +26,8 @@ Use this checklist before merging changes or publishing a release.
 - [ ] `prefers-reduced-motion` is respected.
 
 ## Standard-Ausnahmen
+
+- Die Fußzeile führt wieder alle vom Standard verlangten Ziele (Hilfe, Kontakt, Beispiele, Über das Projekt, Unterstützen, Hinweise zur Nutzung, Datenschutz, Impressum). Die zusätzlichen Inhaltslinks im Menü des Kopfbereichs bleiben zulässig, ersetzen die Fußzeile aber nicht.
 
 - Das Sprachmenü zeigt Flaggen statt vollständiger Sprachnamen. Der Standard verlangt volle Namen ohne Flaggen; die App zeigt bewusst Flaggen, behält den vollständigen Sprachnamen aber als zugänglichen Namen jeder Option (`aria-label`), damit Screenreader weiterhin „Deutsch“ und Co. vorlesen. Der abweichende Standard-Text (`ui-patterns.md`, Language selection) bleibt unangetastet.
 

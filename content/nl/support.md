@@ -4,7 +4,7 @@ De feedbackformuliergenerator is gratis te gebruiken. Financiële bijdragen zijn
 
 [Trakteer op een kop koffie (Buy Me a Coffee)](https://www.buymeacoffee.com/Haake)
 
-Deze link opent Buy Me a Coffee in een nieuw tabblad. De pagina stuurt geen gegevens naar de aanbieder voordat je de link volgt. Daarna geldt het [privacybeleid](https://www.buymeacoffee.com/privacy-policy) van de aanbieder.
+Deze link opent Buy Me a Coffee in een nieuw tabblad. De pagina stuurt geen gegevens naar de aanbieder voordat je de link volgt. Daarna geldt het [privacybeleid](https://www.buymeacoffee.com/privacy-policy) van de aanbieder. De aanbieder wordt pas benaderd wanneer je de betaling op de site van de aanbieder bevestigt.
 
 Bijdragen ondersteunen beheer, onderhoud en ontwikkeling: hosting, foutoplossing, tests, toegankelijkheid en het bijwerken van de inhoud.
 

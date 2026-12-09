@@ -108,10 +108,10 @@ test('Tastatur öffnet immer nur ein Menü und Dialoge schließen Menüs', async
   await expect(page.locator('details[open]')).toHaveCount(0);
 });
 
-test('Dateiaktionen und Bogenart bleiben im Kopf erreichbar, Speichern ist sichtbar', async ({ page }) => {
+test('Dateiaktionen und Bogenart bleiben erreichbar, Speichern ist sichtbar', async ({ page }) => {
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.locator('.app-header #project-menu')).toBeVisible();
+    await expect(page.locator('.action-bar--floating #project-menu')).toBeVisible();
     await expect(page.locator('.app-header .mode-switch')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }

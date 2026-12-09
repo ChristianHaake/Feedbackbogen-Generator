@@ -27,7 +27,7 @@ export function FlagLanguageMenu({
 }: FlagLanguageMenuProps) {
   return (
     <label data-creator-language="" className={className}>
-      <span>{copyFor(value).language}</span>
+      <span className="sr-only">{copyFor(value).language}</span>
       <select
         id={id}
         disabled={false}

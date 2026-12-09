@@ -171,6 +171,7 @@ export const nl = {
     editorPane: 'Editor',
     previewPane: 'Afdrukvoorbeeld',
     footerNav: 'Juridische en projectinformatie',
+    headerMenu: 'Informatie en instellingen',
   },
   contentLinks: {
     contact: 'Contact',

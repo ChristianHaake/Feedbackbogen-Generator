@@ -223,7 +223,6 @@ body {
   border-radius: 50%; border-color: transparent; background: transparent;
 }
 .action-bar--floating .action-group:first-child .btn:hover { background: var(--surface-subtle); }
-.action-bar--floating .action-group:first-child .btn-label { display: none; }
 /* The project menu keeps its label in the toolbar, next to the preview toggle. */
 .action-bar--floating .action-group:first-child .project-menu summary {
   width: auto; height: auto; min-height: 44px; padding: 0 12px; border-radius: 8px;
@@ -231,7 +230,7 @@ body {
 /* Export → primary pill */
 .action-bar--floating #export-menu-trigger {
   background: var(--primary); color: #fff; border-color: var(--primary);
-  border-radius: 999px; min-height: 36px;
+  border-radius: 999px; min-height: 44px;
 }
 .action-bar--floating #export-menu-trigger:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .action-bar--floating #export-menu-trigger::after { border-top-color: #fff; }
@@ -301,6 +300,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   border: none;
   background: transparent;
   color: var(--text);
@@ -310,6 +310,12 @@ body {
   text-align: left;
   font: inherit;
   font-size: 13px;
+}
+.menu-separator {
+  display: block;
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
 }
 .menu-item:hover { background: var(--surface-subtle); }
 
@@ -476,6 +482,8 @@ body {
   text-decoration: none;
 }
 .app-footer .app-footer-nav {
+  display: flex;
+  align-items: center;
   gap: 2px var(--space-1);
 }
 .app-footer-legal {
@@ -2008,6 +2016,8 @@ body {
   .header-info .menu-panel { top: calc(100% + 8px); bottom: auto; left: auto; right: 0; min-width: 240px; }
   .header-info .menu-panel a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; color: var(--text); text-decoration: none; border-radius: 6px; }
   .header-info .menu-panel a:hover, .header-info .menu-panel a:focus-visible { background: var(--surface-subtle); }
+.header-info-group { display: flex; flex-direction: column; }
+.header-info-separator { height: 1px; margin: 6px 4px; background: var(--border); }
   .header-info summary { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
   .hamburger-icon { display: grid; gap: 4px; width: 18px; }
   .hamburger-icon i { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
@@ -2043,6 +2053,19 @@ body {
   .action-bar--floating .menu-panel { top: auto; bottom: calc(100% + 8px); }
   .action-bar--floating .sheet-preview-toggle { min-height: 44px; background: var(--surface-subtle); }
   .action-bar--floating .sheet-preview-toggle[aria-pressed='true'] { background: var(--primary-soft); color: var(--primary); }
+.action-bar--floating .project-menu .menu-panel .btn {
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+}
+.action-bar--floating .project-menu .menu-panel .btn:hover { background: var(--surface-subtle); }
+.action-bar--floating .project-menu .menu-panel .btn.danger { color: var(--danger); background: var(--danger-soft); }
+.action-bar--floating .project-menu .menu-panel .btn-label { display: inline; }
   .preview-pane-inner { flex: 0 0 auto; padding-top: 18px; padding-bottom: 0; }
   .action-bar--floating .action-group:first-child .btn { width: auto; padding: 0 10px; border-radius: 8px; }
   .action-bar--floating .action-group:first-child .btn-label { display: inline; }

@@ -9,7 +9,8 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 ## [Unreleased]
 
 - Footer-Navigation entspricht dem Familien-Standard: Hilfe, Kontakt, Beispiele, Über das Projekt, Hinweise zur Nutzung, Datenschutz und Impressum sind sichtbar verlinkt, der Link „Weitere Apps” steht bei der informativen Navigation, und Rechtstexte liegen nicht mehr nur im Kopfmenü.
-- Die Fußzeile führt die Inhaltslinks wieder selbst; sie bleiben zusätzlich im Menü des Kopfbereichs erreichbar. Der Standard verlangt die Ziele in der Fußzeile und untersagt es, Rechtstexte nur in Menüs zu belassen.
+- Die Fußzeile bleibt kompakt (Attribution, lokale Verarbeitung, „Unterstützen”, „Weitere Apps”, GitHub); die Inhalts- und Rechtstexte liegen im Menü des Kopfbereichs, jetzt getrennt in zwei benannten Gruppen mit Trenner. Das entspricht der kompakten Creator-Schale des Familien-Standards.
+- Die Projekt-Werkzeugleiste folgt der Standardreihenfolge: Projekt-Menü mit Öffnen, Speichern, Trenner und Zurücksetzen, danach Undo/Redo als Symbolschaltfläfchen, Vorschau und der primäre „Exportieren”-Knopf. Alle Bedienelemente sind mindestens 44×44 px.
 - Die Hilfeseite bietet getrennte Formulare für Fehler und Funktionen zusätzlich zu `apps@haak3.de`; die Unterstützungsseite weist darauf hin, dass der Anbieter erst nach der Bestätigung auf der Anbieterseite kontaktiert wird.
 - Neue Kontaktseite unter `/kontakt` in fünf Sprachen mit Feedback-Formularen, `apps@haak3.de` und Creator-Profilen inklusive lokaler Icons und 44×44-px-Touch-Zielen.
 - Das Sprachmenü zeigt Flaggen; jede Auswahl behält den vollständigen Sprachnamen als zugänglichen Namen, damit Screenreader weiterhin die Sprache vorlesen.

@@ -5,7 +5,7 @@
 - „Projekt" (Config herunterladen, Config öffnen, Zurücksetzen) wandert aus dem Kopfbereich in die Werkzeugleiste unter dem Blatt, direkt neben „Vorschau".
 - „Rückgändig" und „Wiederholen" bleiben als reine Symbolschaltflächen in der Werkzeugleiste erhalten; die sichtbare Beschriftung entfällt. Der zugängliche Name und die Tastaturbefehle (Strg/Cmd+Z, Strg/Cmd+Shift+Z) bleiben unverändert.
 - Die sichtbare Beschriftung „Sprache" vor der Flaggen-Auswahl entfällt. Die Auswahl behält den vollständigen Sprachnamen als zugänglichen Namen jeder Option.
-- Hilfe, Kontakt, Beispiele, Über das Projekt, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum liegen im Hamburger-Menü des Kopfs. Der Footer zeigt nur Attribution, Unterstützen, Weitere Apps und GitHub. **Überholt am selben Tag:** Der aktuelle Standard verlangt die Inhaltslinks in der Fußzeile; die Fußzeile führt sie wieder, das Kopfmenü behält sie zusätzlich (Stand: `docs/validation/standard-footer-navigation-2026-12-09.md`).
+- Hilfe, Kontakt, Beispiele, Über das Projekt, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum liegen im Hamburger-Menü des Kopfs. Der Footer zeigt nur Attribution, Unterstützen, Weitere Apps und GitHub. Diese kompakte Schale entspricht der Default Creator / editor shell des aktuellen Standards (Stand: `docs/validation/compact-shell-actionbar-2026-12-09.md`).
 
 ## Begründung
 

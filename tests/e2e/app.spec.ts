@@ -694,8 +694,10 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     });
   }
 
-  test('Content links sit in the header menu and in the footer, the footer keeps support and GitHub', async ({ page }) => {
+  test('Header menu groups informational and legal routes, the footer stays compact', async ({ page }) => {
+    await page.goto('/');
     const menu = page.locator('#header-info-menu');
+    await menu.locator('summary').click();
     for (const [route, label] of [
       ['help', 'Hilfe'],
       ['contact', 'Kontakt'],
@@ -705,37 +707,69 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       ['privacy', 'Datenschutz'],
       ['imprint', 'Impressum'],
     ] as const) {
-      const link = menu.locator(`[data-app-route="${route}"]`);
-      await expect(link).toHaveCount(1);
-      await expect(link).toHaveText(label);
+      await expect(menu.locator(`[data-app-route="${route}"]`)).toHaveCount(1);
+      await expect(menu.locator(`[data-app-route="${route}"]`)).toHaveText(label);
     }
+    await expect(menu.locator('nav')).toHaveCount(2);
+    await expect(menu.locator('nav').first().locator('[data-app-route="support"]')).toHaveCount(1);
+    await expect(menu.locator('nav').last().locator('[data-app-route="terms"]')).toHaveCount(1);
+    await expect(menu.locator('.header-info-separator')).toHaveCount(1);
     const footer = page.locator('.app-footer');
-    for (const [route, label] of [
-      ['help', 'Hilfe'],
-      ['contact', 'Kontakt'],
-      ['examples', 'Beispiele'],
-      ['about', 'Über das Projekt'],
-      ['terms', 'Hinweise zur Nutzung'],
-      ['privacy', 'Datenschutz'],
-      ['imprint', 'Impressum'],
-    ] as const) {
-      await expect(footer.locator(`[data-app-route="${route}"]`)).toHaveText(label);
-    }
+    await expect(footer.locator('[data-app-route]')).toHaveCount(1);
     await expect(footer.locator('[data-app-route="support"]')).toHaveText('Unterstützen');
     await expect(footer.locator('a[href*="github.com"]')).toHaveCount(1);
     await expect(footer.getByRole('navigation')).toHaveCount(1);
     await expect(footer.locator('a[href="https://haak3.de/apps-fur-die-schule/"]')).toHaveText('Weitere Apps');
   });
 
-  test('Footer keeps the contact link reachable at 320px', async ({ page }) => {
+  test('Header menu closes on Escape and returns focus to the trigger', async ({ page }) => {
+    await page.goto('/');
+    const summary = page.locator('#header-info-menu summary');
+    await summary.click();
+    await expect(page.locator('#header-info-menu')).toHaveAttribute('open', '');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#header-info-menu')).not.toHaveAttribute('open', '');
+    await expect(summary).toBeFocused();
+  });
+
+  test('Footer keeps support, Weitere Apps and GitHub reachable at 320px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/');
-    const contact = page.locator('.app-footer [data-app-route="contact"]');
-    await expect(contact).toBeVisible();
-    expect((await contact.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    await contact.click();
-    await expect(page).toHaveURL(/\/kontakt$/);
-    await expect(page.locator('#content-page h1')).toHaveText('Kontakt');
+    const footer = page.locator('.app-footer');
+    const support = footer.locator('[data-app-route="support"]');
+    await expect(support).toBeVisible();
+    await expect(support).toHaveText('Unterstützen');
+    expect((await support.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const moreApps = footer.locator('a[href="https://haak3.de/apps-fur-die-schule/"]');
+    await expect(moreApps).toBeVisible();
+    expect((await moreApps.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(footer.locator('a[href*="github.com"]')).toHaveCount(1);
+  });
+
+  test('Project action bar follows the standard order and keeps 44px targets', async ({ page }) => {
+    await page.goto('/');
+    const bar = page.locator('.action-bar--floating');
+    const order = await bar.evaluate(element =>
+      Array.from(element.querySelectorAll('.action-group')[0].children).map(child => child.id || child.tagName.toLowerCase()));
+    expect(order).toEqual(['project-menu', 'history-undo', 'history-redo', 'sheet-preview-toggle']);
+    const undo = bar.locator('#history-undo');
+    await expect(undo).toHaveAttribute('aria-label', 'Rückgängig');
+    await expect(undo).toHaveAttribute('title', 'Rückgängig');
+    await expect(undo).toBeDisabled();
+    await expect(bar.locator('#history-redo')).toBeDisabled();
+    const project = bar.locator('#project-menu');
+    await project.locator('summary').click();
+    const items = await project.locator('.menu-panel > *').evaluateAll(nodes =>
+      nodes.map(node => node.id || node.getAttribute('role') || node.tagName.toLowerCase()));
+    expect(items).toEqual(['config-load', 'config-save', 'separator', 'config-reset']);
+    await expect(project.locator('#config-reset')).toHaveClass(/danger/);
+    await page.keyboard.press('Escape');
+    const trigger = bar.locator('#export-menu-trigger');
+    expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await trigger.click();
+    const exportItem = bar.locator('#export-menu .menu-item').first();
+    expect((await exportItem.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(exportItem.locator('svg')).toHaveCount(1);
   });
 
   test('Help page offers separate error and feature forms', async ({ page }) => {

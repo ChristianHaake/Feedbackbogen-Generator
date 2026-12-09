@@ -1777,10 +1777,16 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   }
 
   // Toolbar
-  const exportJson = () => {
+  const exportJson = (event?: Event) => {
+    const trigger = event?.currentTarget;
+    const busy = trigger instanceof HTMLElement && trigger.id.startsWith('config-save')
+      ? trigger
+      : null;
+    busy?.setAttribute('aria-busy', 'true');
     exportConfigJSON(currentConfig());
     showToast(strings.messages.saved, 'success');
     announce(strings.messages.saved);
+    busy?.removeAttribute('aria-busy');
   };
   const applyImport = (result: ConfigImportResult) => {
     if (result.status === 'success') {
@@ -2075,7 +2081,7 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   const infoMenu = requireById<HTMLDetailsElement>('header-info-menu');
   const closeExportMenu = (restoreFocus = false) => {
     exportMenu?.removeAttribute('open');
-    if (restoreFocus) exportMenuTrigger?.focus();
+    if (restoreFocus) exportMenuTrigger?.focus({ preventScroll: true });
   };
   const openExportMenu = () => {
     if (!exportMenu) return;
@@ -2110,6 +2116,13 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     }, { signal });
   }
   const menus = [projectMenu, infoMenu, exportMenu].filter((menu): menu is HTMLDetailsElement => !!menu);
+  for (const menu of menus) {
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && menu.contains(next)) return;
+      menu.open = false;
+    }, { signal });
+  }
   const closeOtherMenus = (except?: HTMLDetailsElement) => {
     for (const menu of menus) if (menu !== except) menu.open = false;
   };
@@ -2138,8 +2151,15 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     .querySelectorAll<HTMLButtonElement>('[data-export-format]')
     .forEach((btn) => {
       btn.addEventListener('click', () => {
+        const scrollY = window.scrollY;
+        const pane = document.querySelector<HTMLElement>('.preview-pane');
+        const paneTop = pane?.scrollTop ?? 0;
         closeExportMenu(true);
         exportFormat(btn.dataset.exportFormat as ExportFormat);
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: scrollY });
+          if (pane) pane.scrollTop = paneTop;
+        });
       });
     });
 

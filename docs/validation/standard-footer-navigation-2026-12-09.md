@@ -1,5 +1,10 @@
 # Standard-Abgleich Fußzeile, Hilfe und Unterstützung (9. Dezember 2026)
 
+> **Überholt am selben Tag.** Die hier beschriebene Voll-Link-Fußzeile widerspricht der
+> kompakten Creator-Schale des aktuellen Standards. Der gültige Stand steht in
+> `docs/validation/compact-shell-actionbar-2026-12-09.md`. Die Hilfeseiten und die
+> Unterstützungsseiten aus diesem Protokoll bleiben unberührt.
+
 ## Grundlage
 
 Geprüft wurde der aktuelle Stand des Standards `haak3-webapps` im Repository Agent-Memory

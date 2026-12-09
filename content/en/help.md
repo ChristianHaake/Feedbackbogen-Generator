@@ -16,4 +16,7 @@ Choose “Printable PDF” for printing, “Fillable PDF” for electronic ratin
 
 ## Contact
 
-Report errors and suggest improvements at [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback).
+- [Report a bug](https://haak3.atlassian.net/jira/software/form/69a50efc-0474-445e-8f01-66eb6b747cc1)
+- [Suggest a feature](https://haak3.atlassian.net/jira/software/form/50d4fc51-bff4-4e21-b46e-8fd987b90d24)
+
+For other questions and privacy enquiries, email [apps@haak3.de](mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback).

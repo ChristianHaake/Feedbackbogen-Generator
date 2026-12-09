@@ -4,7 +4,7 @@ El generador de formularios de evaluación es gratuito. Las aportaciones económ
 
 [Invitar a un café (Buy Me a Coffee)](https://www.buymeacoffee.com/Haake)
 
-Este enlace abre Buy Me a Coffee en una pestaña nueva. La página no envía datos al proveedor antes de que abras el enlace. Después se aplica la [política de privacidad](https://www.buymeacoffee.com/privacy-policy) del proveedor.
+Este enlace abre Buy Me a Coffee en una pestaña nueva. La página no envía datos al proveedor antes de que abras el enlace. Después se aplica la [política de privacidad](https://www.buymeacoffee.com/privacy-policy) del proveedor. El proveedor solo se contacta cuando confirmas el pago en su sitio.
 
 Las aportaciones apoyan el funcionamiento, el mantenimiento y el desarrollo: alojamiento, corrección de errores, pruebas, accesibilidad y actualización de contenidos.
 

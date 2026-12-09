@@ -16,7 +16,7 @@ Website: [https://fbg.haak3.de](https://fbg.haak3.de)
 
 ## Aktueller Entwicklungsstand
 
-Der Editor startet mit dem Blatt. „+ Block hinzufügen“ führt zur Wahl eines Bewertungsbereichs oder Produkts und anschließend zu Kriterien und Einstellungen. Vorhandene Blöcke und Kriterien lassen sich direkt am Blatt bearbeiten und umordnen; eine dauerhafte Seitenleiste gibt es nicht. Unter „Beispiel öffnen“ lässt sich ein Präsentationsbogen laden. Bereits begonnene Arbeit wird erst nach Bestätigung ersetzt. Die feste Skala „Notenpunkte (0–15)“ ist pro Kategorie und als Standard verfügbar. Die Navigation bietet sieben Inhaltsseiten in Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
+Der Editor startet mit dem Blatt. „+ Block hinzufügen“ führt zur Wahl eines Bewertungsbereichs oder Produkts und anschließend zu Kriterien und Einstellungen. Vorhandene Blöcke und Kriterien lassen sich direkt am Blatt bearbeiten und umordnen; eine dauerhafte Seitenleiste gibt es nicht. Unter „Beispiel öffnen“ lässt sich ein Präsentationsbogen laden. Bereits begonnene Arbeit wird erst nach Bestätigung ersetzt. Die feste Skala „Notenpunkte (0–15)“ ist pro Kategorie und als Standard verfügbar. Die Navigation bietet acht Inhaltsseiten in Deutsch, Englisch, Französisch, Spanisch und Niederländisch.
 
 ## Release 2.2
 

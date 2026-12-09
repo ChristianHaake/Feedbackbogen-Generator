@@ -1,6 +1,6 @@
 import { currentLanguage, type LanguageCode } from './strings';
 
-export type ContentPageId = 'help' | 'examples' | 'terms' | 'support' | 'about' | 'imprint' | 'privacy';
+export type ContentPageId = 'help' | 'examples' | 'terms' | 'support' | 'contact' | 'about' | 'imprint' | 'privacy';
 export type AppRoute = 'generator' | ContentPageId;
 
 export const contentPages: Record<ContentPageId, { title: string; file: string; path: string }> = {
@@ -8,6 +8,7 @@ export const contentPages: Record<ContentPageId, { title: string; file: string; 
   terms: { title: 'Hinweise zur Nutzung', file: 'terms.md', path: '/agb' },
   help: { title: 'Hilfe', file: 'help.md', path: '/help' },
   support: { title: 'Unterstützen', file: 'support.md', path: '/support' },
+  contact: { title: 'Kontakt', file: 'contact.md', path: '/kontakt' },
   about: { title: 'Über das Projekt', file: 'about.md', path: '/about' },
   imprint: { title: 'Impressum', file: 'imprint.md', path: '/imprint' },
   privacy: { title: 'Datenschutz', file: 'privacy.md', path: '/privacy' }

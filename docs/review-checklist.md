@@ -5,6 +5,8 @@ Use this checklist before merging changes or publishing a release.
 ## Content
 
 - [ ] `npm run check:content` passes (JSON structure + ID uniqueness).
+- [ ] Inhaltsseiten erreichen Hilfe, Kontakt, Beispiele, Über, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum über den Footer; der Kontaktlink bleibt bei 320/360 px erreichbar.
+- [ ] Das Sprachmenü zeigt vollständige Sprachnamen ohne Flaggen.
 - [ ] User-facing strings are in German unless explicitly requested otherwise.
 - [ ] No placeholder syntax (`{{…}}`) remains in source or content files.
 
@@ -21,6 +23,13 @@ Use this checklist before merging changes or publishing a release.
 - [ ] Focus ring is visible on all focusable elements.
 - [ ] `aria-live` regions announce dynamic status changes.
 - [ ] `prefers-reduced-motion` is respected.
+
+## Standard-Ausnahmen
+
+- Das Sprachmenü zeigt Flaggen statt vollständiger Sprachnamen. Der Standard verlangt volle Namen ohne Flaggen; die App zeigt bewusst Flaggen, behält den vollständigen Sprachnamen aber als zugänglichen Namen jeder Option (`aria-label`), damit Screenreader weiterhin „Deutsch“ und Co. vorlesen. Der abweichende Standard-Text (`ui-patterns.md`, Language selection) bleibt unangetastet.
+
+- Der Rechtstext „Hinweise zur Nutzung“ (Route `/agb`) wird in allen Sprachen mit dieser Bezeichnung statt mit „AGB“ ausgewiesen. Die Bezeichnung ist im gesamten Produkt und in den Rechtstexten konsistent; eine Umbenennung berührt rechtstextnahe Formulierungen und ist eine Betreiberentscheidung.
+- Die statischen Seiten ohne JavaScript tragen Kopf- und Fußzeile als schlanke SEO-Variante der Anwendungsschale; der vollständige Editor-Shell entsteht erst mit aktivem JavaScript.
 
 ## Data & privacy
 

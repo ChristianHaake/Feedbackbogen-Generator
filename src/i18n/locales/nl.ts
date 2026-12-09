@@ -173,6 +173,7 @@ export const nl = {
     footerNav: 'Juridische en projectinformatie',
   },
   contentLinks: {
+    contact: 'Contact',
     examples: 'Voorbeelden',
     terms: 'Toelichting bij het gebruik',
     openExample: 'Voorbeeld openen',

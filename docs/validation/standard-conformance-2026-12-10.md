@@ -58,10 +58,17 @@ lokal nach: `aria-expanded`/`aria-controls` am Kopfmenü und am Export-Knopf, Es
 Fokusrückgabe, Schließen bei Außenklick und Fokusverlust, Familienbeschriftungen für
 Speichern/Laden/Drucken.
 
+## Merge und Live-Verifikation
+
+- PR #94 (`codex/standard-labels-conformance`, Commit `af71612`) nach `master` gemergt (Merge `b3a5ead`), beide CI-Läufe grün.
+- Vorschau `https://8650c375.feedbackbogen-generator.pages.dev`: `npm run verify:live` bestanden, 46 Playwright-Tests grün.
+- Produktion (Deployment `3cc0ecf1` aus `b3a5ead`): `npm run verify:live` gegen `https://fbg.haak3.de` bestanden, 46 Playwright-Tests gegen die Produktion grün.
+- Live geprüft: Projekt-Menü mit „Config laden“, „Config speichern“, Trenner und „Zurücksetzen”; Export-Menü mit „PDF drucken“, „Ausfüllbares PDF”, DOCX, XLSX, ODT; Sprachfeld mit `aria-label="Sprache"`; Kopfmenü-Auslöser mit `aria-expanded` und `aria-controls="header-info-panel"`.
+
 ## Rückweg
 
 - Letzter freigegebener Produktionsstand vor diesem Release: Cloudflare Pages Deployment
-  `1e5b98e9` (Quelle `52dd3c9`) → `https://1e5b98e9.feedbackbogen-generator.pages.dev`.
+  `01afc4f8` (Quelle `4b39992`) → `https://01afc4f8.feedbackbogen-generator.pages.dev`.
 - Rücksetzung: `npx wrangler rollback` gegen das Projekt `feedbackbogen-generator`.
 - Kompatibler Datenpfad: Die Speicherschlüssel `bbk:config` (Schema v5), `bbk:lang` und
   `bbk:sections` bleiben unverändert; es gibt keine Datenmigration. Ältere Builds lesen

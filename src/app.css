@@ -2068,6 +2068,7 @@ body {
 .action-bar--floating .project-menu .menu-panel .btn-label { display: inline; }
   .preview-pane-inner { flex: 0 0 auto; padding-top: 18px; padding-bottom: 0; }
   .action-bar--floating .action-group:first-child .btn { width: auto; padding: 0 10px; border-radius: 8px; }
+  .action-bar--floating .action-group:first-child .btn-icon-only { width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; }
   .action-bar--floating .action-group:first-child .btn-label { display: inline; }
   .workspace-guide { width: 100%; margin: 0; padding: 12px 16px; border: 0; border-radius: 0; background: var(--preview-bg); }
   .workspace-guide-inner { width: min(850px, 100%); margin: 0 auto; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }

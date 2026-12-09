@@ -757,6 +757,12 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(undo).toHaveAttribute('title', 'Rückgängig');
     await expect(undo).toBeDisabled();
     await expect(bar.locator('#history-redo')).toBeDisabled();
+    for (const id of ['#history-undo', '#history-redo']) {
+      const historyBox = (await bar.locator(id).boundingBox())!;
+      expect(historyBox.width).toBeGreaterThanOrEqual(44);
+      expect(historyBox.height).toBeGreaterThanOrEqual(44);
+      await expect(bar.locator(id + ' span')).toHaveClass(/sr-only/);
+    }
     const project = bar.locator('#project-menu');
     await project.locator('summary').click();
     const items = await project.locator('.menu-panel > *').evaluateAll(nodes =>
@@ -766,7 +772,10 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.keyboard.press('Escape');
     const trigger = bar.locator('#export-menu-trigger');
     expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toHaveAttribute('aria-controls', 'export-menu-panel');
     await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     const exportItem = bar.locator('#export-menu .menu-item').first();
     expect((await exportItem.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(exportItem.locator('svg')).toHaveCount(1);

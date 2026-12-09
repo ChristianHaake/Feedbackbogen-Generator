@@ -48,6 +48,7 @@ selector, and compact footer”) sowie `ui-patterns.md` und `component-contracts
   Escape mit Fokusrückgabe, kompakte Fußzeile bei 320 px und die Reihenfolge und Zielflächen
   der Projekt-Werkzeugleiste.
 - Screenshots der geprüften Zustände wurden lokal erstellt und nicht versioniert (Prüfbilder, keine Produktdateien).
+- **Nachmessung gegen die Vorgabe:** Undo und Redo maßen 40×44 px (Icon-only verlangt 44×44 px) und sind jetzt 44×44 px; der Export-Knopf hatte weder `aria-expanded` noch `aria-controls` und führt jetzt das Panel `export-menu-panel`; das `aria-busy` des Speicherns wird auch im Fehlerfall zuverlässig aufgehoben. Gemessen bei 1440, 1024 und 901 px: Projekt 115×44 px, Undo/Redo 44×44 px, Vorschau 105×44 px, Exportieren 148×44 px, alle Menüczeilen 44 px, kein horizontaler Überlauf.
 - Live-Verifikation nach dem Merge dokumentiert in diesem Protokoll.
 
 ## Merge und Live-Verifikation

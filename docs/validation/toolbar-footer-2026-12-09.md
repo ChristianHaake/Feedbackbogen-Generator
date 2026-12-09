@@ -22,3 +22,9 @@ Die Bedienelemente des Bogens gehören an das Blatt; der Kopfbereich bleibt eine
 - Tastatur-Undo manuell geprüft: Fokus im Formularfeld lässt Strg+Z die Browser-interne Textkorrektur tun (App-Undo greift nicht hinein); nach Verlassen des Feldes macht Strg+Z die Änderung rückgängig und Strg+Shift+Z stellt sie wieder her. Kriterien hinzufügen → Strg+Z entfernt sie → Strg+Shift+Z stellt sie wieder her.
 - Die statischen SEO-Seiten behalten ihre vollständige Fußzeile mit allen Links (Krawlbarkeit vor Layout); sie unterscheiden sich bewusst von der App-Fußzeile.
 - Testanpassungen: die Navigation zu den Inhaltsseiten läuft über das Kopfmenü, „Hinweise zur Nutzung" hat einen eigenen Menüeintrag; Undo/Redo bleiben über die ursprünglichen Schaltflächen-Tests abgedeckt.
+
+## Produktionsmerge und Live-Verifikation
+
+- PR #89 (`codex/toolbar-undo-icons`, Commit `e8dc72d`) nach `master` gemerged (Merge `4fe331f`); Cloudflare Workers Builds hat ausgeliefert.
+- Produktion liefert `assets/index-CB_RhYcW.js`; MD5 identisch zum lokalen Build (`39be277da4f31a9c6caf950379980c19`). `npm run verify:live` bestanden (45 SEO-Seiten, SW, Manifest, Sitemap, 404).
+- Live geprüft (https://fbg.haak3.de/, nach Service-Worker-Update): Werkzeugleiste mit Undo/Redo-Icons (40 px, kein Text), Vorschau, Projekt (öffnet mit Config herunterladen/öffnen/Zurücksetzen), Exportieren; Kopf ohne Projektmenü und ohne sichtbares „Sprache“-Label; Fußzeile nur haak3, Unterstützen, Weitere Apps, GitHub; Hamburger-Menü mit allen acht Inhaltslinks; kein horizontaler Überlauf.

@@ -89,7 +89,8 @@ describe('help content page', () => {
       'Datenschutz',
       'Impressum'
     ]);
-    expect(layout.querySelector('.app-footer .app-footer-nav .bmc-link')?.textContent).toBe('Unterstützen');
+    expect(layout.querySelector('.app-footer .bmc-link')?.textContent).toBe('Unterstützen');
+    expect(layout.querySelector('.app-footer .app-footer-nav .creator-more-apps')).not.toBeNull();
     expect(menuLinks[0].href).toMatch(/\/help$/);
     expect(menuLinks[0].dataset.appRoute).toBe('help');
 

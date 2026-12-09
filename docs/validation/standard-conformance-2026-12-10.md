@@ -42,11 +42,10 @@
    App die Reiter „Bearbeiten/Vorschau/Exportieren” mit den projekt- und Exportaktionen; die
    Leiste selbst ist dort ausgeblendet. Die geforderten Aktionen und 44-px-Ziele bleiben
    erreichbar.
-4. **Fußzeilen-Landmarke.** Umfang: `CreatorFooter` aus der mitgeführten Referenz `d6d65ec`.
-   Diese Fassung rendert „Weitere Apps” neben statt in der Navigations-Landmarke; die neuere,
-   noch nicht freigegebene Referenz legt den Link hinein. Sichtbare Reihenfolge und Trennung von
-   Unterstützen und Rechtstexten entsprechen dem Standard; die DOM-Differenz wird mit der
-   nächsten Referenzübernahme erledigt.
+4. **Fußzeilen-Landmarke — erledigt am 10. Dezember 2026.** `CreatorFooter.tsx` wurde aus dem
+   Arbeitsbaum von Agent-Memory übernommen: „Weitere Apps” liegt jetzt in der
+   Navigations-Landmarke (`aria-label="Information"`), Unterstützen und das Repository-Icon stehen
+   daneben. Gemessen bei 320 px: „Weitere Apps” 97×44 px, „Unterstützen” 135×44 px, kein Überlauf.
 
 ## Offene Übernahme
 
@@ -57,6 +56,13 @@ einen freigegebenen Commit voraus, deshalb bleibt die App bei `d6d65ec` und bild
 lokal nach: `aria-expanded`/`aria-controls` am Kopfmenü und am Export-Knopf, Escape mit
 Fokusrückgabe, Schließen bei Außenklick und Fokusverlust, Familienbeschriftungen für
 Speichern/Laden/Drucken.
+
+Einzige Ausnahme: `src/creator/CreatorFooter.tsx` wurde am 10. Dezember 2026 aus dem Arbeitsbaum
+übernommen, weil die Verlegung von „Weitere Apps” in die Footer-Navigations-Landmarke
+explizit verlangt wurde. `creator-source.lock.json` enthält die neue Prüfsumme unter
+`pending`; der Quellcommit bleibt `d6d65ec`. Der nächste Sync gegen einen freigegebenen Commit
+meldet die geänderte Datei und wird manuell abgeglichen — der Ablauf ist in
+`synchronisation.md` beschrieben. Die übrigen sieben verwalteten Dateien sind unverändert.
 
 ## Merge und Live-Verifikation
 

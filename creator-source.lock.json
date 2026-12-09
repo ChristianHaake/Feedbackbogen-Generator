@@ -1,10 +1,13 @@
 {
   "version": 1,
   "commit": "d6d65ec5191edf233e68509419dbc42289eadfc2",
+  "pending": {
+    "src/creator/CreatorFooter.tsx": "Uebernommen aus dem Arbeitsbaum von Agent-Memory (Referenz `reference/creator/src/CreatorFooter.tsx`, Stand 10. Dezember 2026, noch nicht committet). Weitere Apps liegt jetzt in der Footer-Navigations-Landmarke. Der naechste Sync gegen einen freigegebenen Commit meldet eine veraenderte Datei und wird manuell abgeglichen."
+  },
   "files": {
     "docs/creator/abnahme.md": "25091dfa421d11a0021d04ba1e5f1b1892348962edcf34f1b83abdc47a715a86",
     "scripts/sync-creator.mjs": "da12f492a5307ceeff9a601c6f26d42e454aa1454bb1d65c844df3a3e81c7923",
-    "src/creator/CreatorFooter.tsx": "94b09a13798aaac667c52e1f9218c3201a8cc1a7639da604c3b2b878cb5e4967",
+    "src/creator/CreatorFooter.tsx": "c974aea0431a7201b116621404a3b0ad3ae3c68591ad0b2d9e329620e386fe8f",
     "src/creator/CreatorShell.tsx": "f28cb5b933f47958fc09cdf82e3a7a72e6e568ef158428b8e1b218808227c997",
     "src/creator/creator-copy.ts": "abd9dabd0336d6e1d3dcf50eb3fa604f8a2100dae958552f202a3995d2a79e13",
     "src/creator/creator.css": "f7dffceb85948e158a9ad253ede174b4169ea9e9a047a489b505dd163032d02d",

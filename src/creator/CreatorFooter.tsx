@@ -14,7 +14,7 @@ export interface CreatorFooterProps {
   locale: string;
   navigationLabel: string;
   identity: ReactNode;
-  links: ReactNode;
+  links?: ReactNode;
   actions?: ReactNode;
   className?: string;
   innerClassName?: string;
@@ -28,8 +28,10 @@ export function CreatorFooter({
     <footer className={className} data-creator-footer="">
       <div className={innerClassName} data-creator-footer-inner="">
         {identity}
-        <nav aria-label={navigationLabel} className={navClassName}>{links}</nav>
-        <MoreAppsLink locale={locale} />
+        <nav aria-label={navigationLabel} className={navClassName}>
+          {links}
+          <MoreAppsLink locale={locale} />
+        </nav>
         {actions}
       </div>
     </footer>

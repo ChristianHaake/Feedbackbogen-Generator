@@ -1897,8 +1897,6 @@ body {
   letter-spacing: normal;
   text-transform: none;
 }
-.app-footer-nav .bmc-link { color: white; }
-.app-footer-nav .bmc-link:hover { color: white; background: var(--primary-hover); }
 .github-link-label {
   display: none;
   position: absolute;

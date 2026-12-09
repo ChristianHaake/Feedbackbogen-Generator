@@ -32,7 +32,7 @@ selector, and compact footer”) sowie `ui-patterns.md` und `component-contracts
 - **Projekt-Werkzeugleiste:** Reihenfolge Projekt-Menü (Ordner-Symbol, Label „Projekt”) →
   Undo/Redo als reine Symbolschaltfläfchen mit `aria-label`, Tooltip, Tastaturkürzel und ehrlichem
   Deaktiviert-Zustand → Vorschau mit Auge-Symbol → primärer orangefarbener „Exportieren”-Knopf.
-  Das Projekt-Menü enthält „Config öffnen”, „Config herunterladen”, einen Trenner und
+  Das Projekt-Menü enthält „Config laden”, „Config speichern”, einen Trenner und
   „Zurücksetzen” als letzte Aktion in Gefahrenfarbe; das Speichern meldet `aria-busy`.
 - **Menü:** Alle Zeilen mindestens 44×44 px; `Escape`, Außenklick und Fokusverlust schließen das
   Panel, `Escape` gibt den Fokus an den Auslöser zurück; nach dem Export kehren Fokus und

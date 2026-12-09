@@ -42,13 +42,13 @@ Die Vorschau zeigt den fertigen Bogen. Für den Export stehen mehrere Formate be
 - XLSX für tabellarische Auswertung
 - ODT zur weiteren Bearbeitung
 
-## Konfiguration herunterladen und öffnen
+## Konfiguration speichern und laden
 
 Deine Änderungen werden automatisch lokal im Browser gespeichert. Es werden keine eingegebenen Inhalte an den Betreiber übertragen.
 
-Mit „Config herunterladen“ lädst du deine Konfiguration als JSON-Datei herunter. Über „Config öffnen“ kannst du diese später wiederverwenden, weitergeben oder im normalen Editor weiterbearbeiten.
+Mit „Config speichern“ legst du deine Konfiguration als JSON-Datei ab. Über „Config laden“ kannst du sie später wiederverwenden, weitergeben oder im normalen Editor weiterbearbeiten.
 
-Auch ein externes KI-Werkzeug kann eine passende Config-Datei erzeugen. Lade diese anschließend über „Config öffnen“. Die Webapp prüft die Datei vollständig, bevor sie den aktuellen Arbeitsstand ersetzt. Eigene Inhalte müssen in der Datei ausdrücklich als `customItems` beziehungsweise `customCategories` definiert sein. Bei Fehlern bleibt die aktuelle Arbeit erhalten; über „Fehler kopieren“ kannst du die Diagnose zurück in das KI-Werkzeug übernehmen.
+Auch ein externes KI-Werkzeug kann eine passende Config-Datei erzeugen. Lade diese anschließend über „Config laden“. Die Webapp prüft die Datei vollständig, bevor sie den aktuellen Arbeitsstand ersetzt. Eigene Inhalte müssen in der Datei ausdrücklich als `customItems` beziehungsweise `customCategories` definiert sein. Bei Fehlern bleibt die aktuelle Arbeit erhalten; über „Fehler kopieren“ kannst du die Diagnose zurück in das KI-Werkzeug übernehmen.
 
 Enthält die Config eine andere Sprache, wechselt die Webapp beim Öffnen die Sprache und lädt neu. Eine dadurch ersetzte bestehende Konfiguration kann nicht über Undo wiederhergestellt werden; die Webapp weist vor der Übernahme ausdrücklich darauf hin.
 

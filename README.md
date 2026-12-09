@@ -9,7 +9,7 @@ Die Anwendung läuft vollständig im Browser. Es gibt kein Backend, keine Anmeld
 - UI: Das Blatt ist die zentrale Arbeitsfläche. Ein Knopf am Ende der Blöcke öffnet die Wahl zwischen Bewertungsbereich und Produkt. Die Bereichsauswahl zeigt Bereiche, Kriterien und Einstellungen nebeneinander; die Produktauswahl zeigt Gruppen, Formate und Kriterien mit Einstellungen nebeneinander. Mobil stehen die Spalten untereinander. „Hinzufügen“ speichert eine Auswahl und lässt den Dialog für weitere Bereiche oder Formate offen; „Fertig“ speichert und schließt ihn. Dialoge bearbeiten vorhandene Blöcke und Dokumentfelder. „Projekt“ im Kopf bündelt Dateiaktionen; dort steht auch der lokale Speicherstatus. Die Bogenart bleibt im Kopf, mobil darunter. Eine untere Leiste bündelt Vorschau, Undo/Redo und Export. Die A4-Vorschau bleibt für Druck und Export maßgeblich.
 - Skalenmodell: Skalen werden pro Kategorie vergeben; alle Kriterien einer Kategorie verwenden diese Skala.
 - Exporte lokal im Browser: PDF/Druck, ausfüllbares PDF, DOCX (`docx`), XLSX (`write-excel-file`), ODT (via ZIP+XML).
-- Barrierefreiheit: Tastaturbedienung, sichtbarer Fokus-Ring, `aria-live`-Status, Alt+S (Config herunterladen), Alt+E (Export-Menü öffnen), Strg/Cmd+Z (Undo), Strg/Cmd+Shift+Z (Redo), respektiert `prefers-reduced-motion`.
+- Barrierefreiheit: Tastaturbedienung, sichtbarer Fokus-Ring, `aria-live`-Status, Alt+S (Config speichern), Alt+E (Export-Menü öffnen), Strg/Cmd+Z (Undo), Strg/Cmd+Shift+Z (Redo), respektiert `prefers-reduced-motion`.
 - Build: Vite + React + TypeScript, ES Modules. App-Assets lokal gebundled; Cloudflare Web Analytics ist für fbg.haak3.de deaktiviert.
 
 Website: [https://fbg.haak3.de](https://fbg.haak3.de)
@@ -134,9 +134,9 @@ Wichtige Skripte:
 
 ### Bearbeitbare Projekt-Config und KI-Werkzeuge
 
-„Config herunterladen“ speichert den aktuellen Arbeitsstand als versionierte
+„Config speichern“ legt den aktuellen Arbeitsstand als versionierte
 JSON-Datei. Dieselbe Datei kann von einem externen KI-Werkzeug erzeugt und über
-„Config öffnen“ direkt in den Editor geladen werden. Die Webapp überträgt dabei
+„Config laden“ direkt in den Editor geladen werden. Die Webapp überträgt dabei
 keine Inhalte an einen KI-Dienst oder an den Betreiber.
 
 Version 5 benötigt mindestens `format`, `schemaVersion`, `language` und

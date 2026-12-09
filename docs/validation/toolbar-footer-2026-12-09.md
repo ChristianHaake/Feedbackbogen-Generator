@@ -2,7 +2,7 @@
 
 ## Betreiberentscheidung
 
-- „Projekt" (Config herunterladen, Config öffnen, Zurücksetzen) wandert aus dem Kopfbereich in die Werkzeugleiste unter dem Blatt, direkt neben „Vorschau".
+- „Projekt" (Config speichern, Config laden, Zurücksetzen) wandert aus dem Kopfbereich in die Werkzeugleiste unter dem Blatt, direkt neben „Vorschau".
 - „Rückgändig" und „Wiederholen" bleiben als reine Symbolschaltflächen in der Werkzeugleiste erhalten; die sichtbare Beschriftung entfällt. Der zugängliche Name und die Tastaturbefehle (Strg/Cmd+Z, Strg/Cmd+Shift+Z) bleiben unverändert.
 - Die sichtbare Beschriftung „Sprache" vor der Flaggen-Auswahl entfällt. Die Auswahl behält den vollständigen Sprachnamen als zugänglichen Namen jeder Option.
 - Hilfe, Kontakt, Beispiele, Über das Projekt, Unterstützen, Hinweise zur Nutzung, Datenschutz und Impressum liegen im Hamburger-Menü des Kopfs. Der Footer zeigt nur Attribution, Unterstützen, Weitere Apps und GitHub. Diese kompakte Schale entspricht der Default Creator / editor shell des aktuellen Standards (Stand: `docs/validation/compact-shell-actionbar-2026-12-09.md`).
@@ -27,4 +27,4 @@ Die Bedienelemente des Bogens gehören an das Blatt; der Kopfbereich bleibt eine
 
 - PR #89 (`codex/toolbar-undo-icons`, Commit `e8dc72d`) nach `master` gemerged (Merge `4fe331f`); Cloudflare Workers Builds hat ausgeliefert.
 - Produktion liefert `assets/index-CB_RhYcW.js`; MD5 identisch zum lokalen Build (`39be277da4f31a9c6caf950379980c19`). `npm run verify:live` bestanden (45 SEO-Seiten, SW, Manifest, Sitemap, 404).
-- Live geprüft (https://fbg.haak3.de/, nach Service-Worker-Update): Werkzeugleiste mit Undo/Redo-Icons (40 px, kein Text), Vorschau, Projekt (öffnet mit Config herunterladen/öffnen/Zurücksetzen), Exportieren; Kopf ohne Projektmenü und ohne sichtbares „Sprache“-Label; Fußzeile nur haak3, Unterstützen, Weitere Apps, GitHub; Hamburger-Menü mit allen acht Inhaltslinks; kein horizontaler Überlauf.
+- Live geprüft (https://fbg.haak3.de/, nach Service-Worker-Update): Werkzeugleiste mit Undo/Redo-Icons (40 px, kein Text), Vorschau, Projekt (öffnet mit Config speichern/laden/Zurücksetzen), Exportieren; Kopf ohne Projektmenü und ohne sichtbares „Sprache“-Label; Fußzeile nur haak3, Unterstützen, Weitere Apps, GitHub; Hamburger-Menü mit allen acht Inhaltslinks; kein horizontaler Überlauf.

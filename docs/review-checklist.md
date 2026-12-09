@@ -25,7 +25,8 @@ Use this checklist before merging changes or publishing a release.
 - [ ] Der Menäuslöser ist mindestens 44×44 px, nennt sich lokalisiert und schließt das Panel mit `Escape` (Fokus zurück zum Auslöser), außerhalbem Klick und Fokusverlust.
 - [ ] Die Werkzeugleiste steht als eigener Bereich unter dem Blatt: Projekt-Menü zuerst (Ordner-Symbol plus Label), dann Undo und Redo als reine Symbolschaltfläfchen mit `aria-label`, Tooltip, Tastaturkürzel und ehrlichem Deaktiviert-Zustand, dann die Vorschau als sekundäre Aktion, zuletzt der primäre orangefarbene „Exportieren”-Menüknopf.
 - [ ] Alle Bedienelemente der Werkzeugleiste sind mindestens 44×44 px; die Leiste bricht ohne horizontalen Überlauf bis 320 px um und erscheint nicht im Druckbild.
-- [ ] Das Projekt-Menü bietet „Config öffnen”, „Config herunterladen”, einen Trenner und „Zurücksetzen” als letzte Aktion in Gefahrenfarbe; das Speichern meldet `aria-busy`.
+- [ ] Das Projekt-Menü bietet „Config laden”, „Config speichern”, einen Trenner und „Zurücksetzen” als letzte Aktion in Gefahrenfarbe; das Speichern meldet `aria-busy`.
+- [ ] Standardversion, Ausnahmen mit Umfang, mitgeführte Creator-Referenz und Rückweg mit kompatiblem Datenpfad stehen in `docs/validation/standard-conformance-2026-12-10.md`.
 - [ ] Das Export-Menü bündelt alle Ausgabeformate mit eigenen Symbolen; nach dem Export kehren Fokus und Scrollposition zum Auslöser zurück.
 
 ## Accessibility

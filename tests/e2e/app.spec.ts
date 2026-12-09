@@ -536,7 +536,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await loadPromise;
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('#config-load')).toContainText('Open config');
+    await expect(page.locator('#config-load')).toContainText('Load config');
     await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText('AI feedback form');
     await expect(page.locator('#config-message')).toContainText(
       'Config opened:'
@@ -711,6 +711,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       await expect(menu.locator(`[data-app-route="${route}"]`)).toHaveText(label);
     }
     await expect(menu.locator('nav')).toHaveCount(2);
+    await expect(menu.locator('summary')).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu.locator('summary')).toHaveAttribute('aria-controls', 'header-info-panel');
     await expect(menu.locator('nav').first().locator('[data-app-route="support"]')).toHaveCount(1);
     await expect(menu.locator('nav').last().locator('[data-app-route="terms"]')).toHaveCount(1);
     await expect(menu.locator('.header-info-separator')).toHaveCount(1);
@@ -729,6 +731,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('#header-info-menu')).toHaveAttribute('open', '');
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-info-menu')).not.toHaveAttribute('open', '');
+    await expect(summary).toHaveAttribute('aria-expanded', 'false');
     await expect(summary).toBeFocused();
   });
 
@@ -768,6 +771,9 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     const items = await project.locator('.menu-panel > *').evaluateAll(nodes =>
       nodes.map(node => node.id || node.getAttribute('role') || node.tagName.toLowerCase()));
     expect(items).toEqual(['config-load', 'config-save', 'separator', 'config-reset']);
+    await expect(project.locator('#config-load')).toContainText('Config laden');
+    await expect(project.locator('#config-save')).toContainText('Config speichern');
+    await expect(project.locator('#config-reset')).toContainText('Zurücksetzen');
     await expect(project.locator('#config-reset')).toHaveClass(/danger/);
     await page.keyboard.press('Escape');
     const trigger = bar.locator('#export-menu-trigger');
@@ -848,6 +854,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
   test('Header keeps flag choices with full language names for screen readers', async ({ page }) => {
     await expect(page.locator('.language-switcher > span')).toHaveText('Sprache');
+    await expect(page.locator('#language-switch')).toHaveAttribute('aria-label', 'Sprache');
     await expect(page.locator('#language-switch option')).toHaveText(['🇩🇪', '🇬🇧', '🇫🇷', '🇪🇸', '🇳🇱']);
     await expect(page.locator('#language-switch option').first()).toHaveAttribute('aria-label', 'Deutsch');
     await page.locator('#header-info-menu summary').click();

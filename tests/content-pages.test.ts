@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 
@@ -155,6 +158,56 @@ describe('Markdown rendering', () => {
     expect(container.querySelector('script, img, [onerror]')).toBeNull();
     expect(container.textContent).toContain('<script>alert(1)</script>');
     expect(container.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+
+  it('renders the canonical Support hero and non-financial section across all 5 locales', () => {
+    const localeFiles = [
+      'content/support.md',
+      'content/en/support.md',
+      'content/fr/support.md',
+      'content/es/support.md',
+      'content/nl/support.md',
+    ];
+    for (const file of localeFiles) {
+      const markdown = readFileSync(resolve(process.cwd(), file), 'utf8');
+      const container = document.createElement('div');
+      renderContentPage(container, 'support', markdown);
+
+      expect(container.querySelector('.support-page__article')).not.toBeNull();
+      const hero = container.querySelector('.support-page__hero');
+      expect(hero).not.toBeNull();
+      expect(hero!.querySelector('svg.support-page__icon[aria-hidden="true"]')).not.toBeNull();
+      expect(hero!.querySelector('h1#content-page-title')).not.toBeNull();
+      expect(hero!.querySelector('h2')).not.toBeNull();
+
+      const action = hero!.querySelector<HTMLAnchorElement>('a.support-page__action');
+      expect(action).not.toBeNull();
+      expect(action!.href).toBe('https://www.buymeacoffee.com/Haake');
+      expect(action!.target).toBe('_blank');
+      expect(action!.rel).toBe('noopener noreferrer');
+      expect(hero!.querySelector('.support-page__external')).not.toBeNull();
+
+      const other = container.querySelector('.support-page__other');
+      expect(other).not.toBeNull();
+      const links = other!.querySelectorAll<HTMLAnchorElement>('.support-page__links a');
+      expect(links).toHaveLength(2);
+      expect(links[0].href).toContain('69a50efc-0474-445e-8f01-66eb6b747cc1');
+      expect(links[1].href).toContain('50d4fc51-bff4-4e21-b46e-8fd987b90d24');
+      const mailLink = other!.querySelector<HTMLAnchorElement>('.support-page__contact a[href="mailto:apps@haak3.de"]');
+      expect(mailLink).not.toBeNull();
+    }
+  });
+
+  it('renders Contact feedback and profile pill links with local icons', () => {
+    const markdown = readFileSync(resolve(process.cwd(), 'content/contact.md'), 'utf8');
+    const container = document.createElement('div');
+    renderContentPage(container, 'contact', markdown);
+
+    expect(container.querySelector('.content-page-card--contact')).not.toBeNull();
+    expect(container.querySelectorAll('.contact-feedback-link')).toHaveLength(2);
+    expect(container.querySelectorAll('.contact-profile-link')).toHaveLength(3);
+    expect(container.querySelectorAll('.contact-profile-link svg[aria-hidden="true"]')).toHaveLength(3);
+    expect(container.querySelector('a[href="mailto:apps@haak3.de"]')).not.toBeNull();
   });
 });
 

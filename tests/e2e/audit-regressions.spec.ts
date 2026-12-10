@@ -148,7 +148,27 @@ for (const method of ['keyboard', 'drag'] as const) {
     const destination = page.locator('.a4-cat-section').filter({ has: page.locator('.a4-cat-heading', { hasText: 'Sachebene' }) });
     const label = (await source.locator('.a4-item-text .sheet-inline-edit').innerText()).trim();
     if (method === 'keyboard') await source.locator('.preview-order-handle').press('ArrowDown');
-    else await source.locator('.preview-order-handle').dragTo(destination.locator('[data-preview-item]').first());
+    else {
+      const handle = source.locator('.preview-order-handle');
+      const target = destination.locator('[data-preview-item]').first();
+      // Reveal the destination first: scrolling the sheet changes the source
+      // coordinates and can otherwise start a different block's category drag.
+      await target.scrollIntoViewIfNeeded();
+      const from = await handle.boundingBox();
+      const to = await target.boundingBox();
+      expect(from).not.toBeNull();
+      expect(to).not.toBeNull();
+      const start = { x: from!.x + from!.width / 2, y: from!.y + from!.height / 2 };
+      const end = { x: to!.x + to!.width / 2, y: to!.y + to!.height / 2 };
+      expect(await handle.evaluate((element, point) => element.contains(document.elementFromPoint(point.x, point.y)), start)).toBe(true);
+      expect(await target.evaluate((element, point) => element.contains(document.elementFromPoint(point.x, point.y)), end)).toBe(true);
+      await page.mouse.move(start.x, start.y);
+      await page.mouse.down();
+      await page.mouse.move(end.x, end.y, { steps: 12 });
+      // Native HTML dragover follows dragenter, including in Firefox.
+      await page.mouse.move(end.x, end.y);
+      await page.mouse.up();
+    }
     await expect(destination.locator('.a4-item-text')).toHaveCount(2);
     await expect(destination).toContainText(label);
     await expect(destination.locator('.preview-order-handle').first()).toBeFocused();

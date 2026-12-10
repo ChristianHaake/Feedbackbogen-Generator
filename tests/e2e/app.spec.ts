@@ -591,28 +591,30 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   test('Support route opens directly and keeps its footer link localized', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/support');
-    await expect(page.locator('#content-page-title')).toHaveText('Hilf mit, Feedbackbögen für den Unterricht zu verbessern');
     const support = page.locator('.app-footer [data-app-route="support"]');
-    await expect(support).toHaveText('Unterstützen');
-    await expect(support).toHaveAttribute('aria-current', 'page');
-    const coffee = page.locator('#content-page a[href="https://www.buymeacoffee.com/Haake"]');
-    await expect(coffee).toHaveAttribute('target', '_blank');
-    await expect(coffee).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(coffee).toBeInViewport({ ratio: 1 });
-    expect((await coffee.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    await expect(page.locator('a[href="mailto:apps@haak3.de?subject=Feedbackbogen-Generator%20Feedback"]')).toBeVisible();
-    await expect(page.locator('a[href="https://www.buymeacoffee.com/privacy-policy"]')).toBeVisible();
+    const coffee = page.locator('#content-page .support-page__action');
 
-    for (const [locale, report, suggest] of [
-      ['de', 'Fehler melden', 'Funktion vorschlagen'],
-      ['en', 'Report a bug', 'Suggest a feature'],
-      ['es', 'Notificar un error', 'Sugerir una función'],
-      ['fr', 'Signaler un problème', 'Proposer une fonctionnalité'],
-      ['nl', 'Een fout melden', 'Een functie voorstellen'],
+    for (const [locale, title, supportLabel, invitation, report, suggest] of [
+      ['de', 'Unterstützen', 'Unterstützen', 'Wenn dir die App hilft, spendier mir einen Kaffee', 'Fehler melden', 'Funktion vorschlagen'],
+      ['en', 'Support', 'Support', 'If the app helps you, buy me a coffee', 'Report a bug', 'Suggest a feature'],
+      ['es', 'Apoyar', 'Apoyar', 'Si la aplicación te ayuda, invítame a un café', 'Notificar un error', 'Sugerir una función'],
+      ['fr', 'Soutenir', 'Soutenir', 'Si l’application vous aide, offrez-moi un café', 'Signaler un problème', 'Proposer une fonctionnalité'],
+      ['nl', 'Ondersteunen', 'Ondersteunen', 'Als de app je helpt, trakteer me op een koffie', 'Een fout melden', 'Een functie voorstellen'],
     ] as const) {
-      if (locale !== 'de') {
-        await page.locator('#language-switch').selectOption(locale);
-      }
+      if (locale !== 'de') await page.locator('#language-switch').selectOption(locale);
+      await expect(page.locator('#content-page-title')).toHaveText(title);
+      await expect(page.locator('.support-page__hero h2')).toHaveText(invitation);
+      await expect(support).toHaveText(supportLabel);
+      await expect(support).toHaveAttribute('aria-current', 'page');
+      await expect(coffee).toHaveAttribute('href', 'https://www.buymeacoffee.com/Haake');
+      await expect(coffee).toHaveAttribute('target', '_blank');
+      await expect(coffee).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(coffee).toBeInViewport({ ratio: 1 });
+      expect((await coffee.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator('.support-page__external')).toContainText('Buy Me a Coffee');
+      await expect(page.locator('#content-page a[href="mailto:apps@haak3.de"]')).toBeVisible();
+      await expect(page.locator('#content-page a[href^="mailto:"]')).toHaveCount(1);
+      await expect(page.locator('#content-page iframe, #content-page script')).toHaveCount(0);
       for (const [name, href] of [
         [report, 'https://haak3.atlassian.net/jira/software/form/69a50efc-0474-445e-8f01-66eb6b747cc1'],
         [suggest, 'https://haak3.atlassian.net/jira/software/form/50d4fc51-bff4-4e21-b46e-8fd987b90d24'],
@@ -621,10 +623,6 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
         await expect(form).toHaveAttribute('href', href);
         await expect(form).toHaveAttribute('target', '_blank');
         await expect(form).toHaveAttribute('rel', 'noopener noreferrer');
-      }
-      if (locale === 'en') {
-        await expect(support).toHaveText(/Support/i);
-        await expect(page.locator('#content-page-title')).toHaveText('Help improve feedback forms for teaching');
       }
     }
     await expect(page.locator('.workspace')).toBeHidden();
@@ -884,10 +882,6 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.reload();
     await expect(page.locator('.a4-page')).toBeVisible();
     await expect(page.locator('.workspace-guide-inner')).toBeVisible();
-    const guideGap = await page.evaluate(() =>
-      document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect().top -
-      document.querySelector<HTMLElement>('.workspace-guide-inner')!.getBoundingClientRect().bottom
-    );
     await page.locator('.project-menu [data-creator-action-trigger]').click();
     await expect(page.locator('.project-menu [data-creator-action-panel]')).toBeVisible();
     await page.locator('.a4-feedback-line').first().click();
@@ -912,13 +906,14 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     });
     expect(order).toBe(true);
     await expect(page.locator('.app-header .header-info')).toHaveCount(1);
-    await expect(page.locator('.app-header .mode-switch')).toHaveCount(1);
+    await expect(page.locator('.workspace-controls .mode-switch')).toHaveCount(1);
     const positions = await page.evaluate(() => {
       const sheet = document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect();
       const actions = document.querySelector<HTMLElement>('.action-bar--floating')!.getBoundingClientRect();
       return { gap: actions.top - sheet.bottom, sheetCenter: sheet.left + sheet.width / 2, actionsCenter: actions.left + actions.width / 2 };
     });
-    expect(Math.abs(positions.gap - guideGap)).toBeLessThanOrEqual(4);
+    expect(positions.gap).toBeGreaterThanOrEqual(16);
+    expect(positions.gap).toBeLessThanOrEqual(40);
     expect(Math.abs(positions.sheetCenter - positions.actionsCenter)).toBeLessThan(2);
 
     await page.setViewportSize({ width: 390, height: 844 });

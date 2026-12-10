@@ -69,12 +69,18 @@ meldet die geänderte Datei und wird manuell abgeglichen — der Ablauf ist in
 - PR #94 (`codex/standard-labels-conformance`, Commit `af71612`) nach `master` gemergt (Merge `b3a5ead`), beide CI-Läufe grün.
 - Vorschau `https://8650c375.feedbackbogen-generator.pages.dev`: `npm run verify:live` bestanden, 46 Playwright-Tests grün.
 - Produktion (Deployment `3cc0ecf1` aus `b3a5ead`): `npm run verify:live` gegen `https://fbg.haak3.de` bestanden, 46 Playwright-Tests gegen die Produktion grün.
+- PR #95 (`codex/footer-nav-weitere-apps`, Commit `02efc97`) nach `master` gemergt (Merge `f8f0846`),
+  beide CI-Läufe grün. Vorschau `cb3e2993` mit `verify:live` und 57 Playwright-Tests grün.
+- Produktion (Deployment `801efcb2` aus `f8f0846`): `npm run verify:live` bestanden, 57 Playwright-Tests
+  gegen `https://fbg.haak3.de` grün. Live geprüft: Die Footer-Navigations-Landmarke
+  (`aria-label="Information"`) enthält genau „Weitere Apps", „Unterstützen" liegt außerhalb der
+  Landmarke, kein horizontaler Überlauf bei 320 px.
 - Live geprüft: Projekt-Menü mit „Config laden“, „Config speichern“, Trenner und „Zurücksetzen”; Export-Menü mit „PDF drucken“, „Ausfüllbares PDF”, DOCX, XLSX, ODT; Sprachfeld mit `aria-label="Sprache"`; Kopfmenü-Auslöser mit `aria-expanded` und `aria-controls="header-info-panel"`.
 
 ## Rückweg
 
 - Letzter freigegebener Produktionsstand vor diesem Release: Cloudflare Pages Deployment
-  `01afc4f8` (Quelle `4b39992`) → `https://01afc4f8.feedbackbogen-generator.pages.dev`.
+  `d41ef97c` (Quelle `6125201`) → `https://d41ef97c.feedbackbogen-generator.pages.dev`.
 - Rücksetzung: `npx wrangler rollback` gegen das Projekt `feedbackbogen-generator`.
 - Kompatibler Datenpfad: Die Speicherschlüssel `bbk:config` (Schema v5), `bbk:lang` und
   `bbk:sections` bleiben unverändert; es gibt keine Datenmigration. Ältere Builds lesen

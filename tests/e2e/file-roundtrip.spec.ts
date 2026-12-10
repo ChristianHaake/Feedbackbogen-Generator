@@ -27,7 +27,7 @@ test('exported project imports again and document downloads contain its criterio
   await page.locator('#kd-value-name').fill('Erika Mustermann');
   await page.locator('#sheet-inspector-close').click();
 
-  await page.locator('#project-menu summary').click();
+  await page.locator('.project-menu [data-creator-action-trigger]').click();
   const projectDownload = page.waitForEvent('download');
   await page.locator('#config-save').click();
   const project = await projectDownload;
@@ -42,7 +42,7 @@ test('exported project imports again and document downloads contain its criterio
   // Import the actual browser download in a fresh document, not a hand-built fixture.
   await page.goto('/');
   const chooserPromise = page.waitForEvent('filechooser');
-  await page.locator('#project-menu summary').click();
+  await page.locator('.project-menu [data-creator-action-trigger]').click();
   await page.locator('#config-load').click();
   const chooser = await chooserPromise;
   await chooser.setFiles(projectPath!);
@@ -55,7 +55,7 @@ test('exported project imports again and document downloads contain its criterio
     ['pdf-print', 'pdf'], ['pdf-fillable', 'pdf'], ['docx', 'docx'],
     ['xlsx', 'xlsx'], ['odt', 'odt'],
   ] as const) {
-    await page.locator('#export-menu-trigger').click();
+    await page.locator('.export-menu [data-creator-action-trigger]').click();
     const downloadPromise = page.waitForEvent('download');
     await page.locator(`[data-export-format="${format}"]:visible`).click();
     const download = await downloadPromise;

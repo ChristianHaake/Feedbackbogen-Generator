@@ -187,7 +187,7 @@ body {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.action-bar-inner {
+[data-creator-action-bar-inner] {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--space-3); flex-wrap: wrap;
   padding: 8px clamp(16px, 4vw, 64px);
@@ -205,7 +205,7 @@ body {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.action-bar--floating .action-bar-inner {
+.action-bar--floating [data-creator-action-bar-inner] {
   padding: 6px 16px;
   gap: 8px;
   flex-wrap: nowrap;
@@ -223,18 +223,27 @@ body {
   border-radius: 50%; border-color: transparent; background: transparent;
 }
 .action-bar--floating .action-group:first-child .btn:hover { background: var(--surface-subtle); }
+/* The shared creator menus use plain buttons as triggers. */
+.action-bar--floating .action-menu [data-creator-action-trigger] {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  background: #fff; color: var(--text);
+  font: inherit; font-size: 0.8rem; font-weight: 650; white-space: nowrap;
+  cursor: pointer;
+}
+.action-bar--floating .action-menu [data-creator-action-trigger]:hover { background: var(--surface-subtle); }
 /* The project menu keeps its label in the toolbar, next to the preview toggle. */
-.action-bar--floating .action-group:first-child .project-menu summary {
+.action-bar--floating .project-menu [data-creator-action-trigger] {
   width: auto; height: auto; min-height: 44px; padding: 0 12px; border-radius: 8px;
 }
 /* Export → primary pill */
-.action-bar--floating #export-menu-trigger {
+.action-bar--floating .export-menu [data-creator-action-trigger] {
   background: var(--primary); color: #fff; border-color: var(--primary);
   border-radius: 999px; min-height: 44px;
 }
-.action-bar--floating #export-menu-trigger:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-.action-bar--floating #export-menu-trigger::after { border-top-color: #fff; }
-.action-bar--floating .menu-panel { top: calc(100% + 6px); bottom: auto; }
+.action-bar--floating .export-menu [data-creator-action-trigger]:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.action-bar--floating .menu-panel { top: auto; bottom: calc(100% + 6px); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -1780,7 +1789,7 @@ body {
   .app-header { min-height: 0; padding: var(--space-3); gap: var(--space-2); }
   .brand__logo-wide { height: 48px; }
 
-  .action-bar-inner { padding: var(--space-2) var(--space-3); }
+  [data-creator-action-bar-inner] { padding: var(--space-2) var(--space-3); }
   .action-bar--floating { display: none; } /* mobile uses the export tab's action buttons */
   .divider { display: none; }
   .content-page { padding: var(--space-3); }
@@ -2014,9 +2023,13 @@ body {
   .header-info .menu-panel { top: calc(100% + 8px); bottom: auto; left: auto; right: 0; min-width: 240px; }
   .header-info .menu-panel a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 12px; color: var(--text); text-decoration: none; border-radius: 6px; }
   .header-info .menu-panel a:hover, .header-info .menu-panel a:focus-visible { background: var(--surface-subtle); }
-.header-info-group { display: flex; flex-direction: column; }
+.header-info-group,
+.header-info [data-creator-menu-panel] nav { display: flex; flex-direction: column; }
 .header-info-separator { height: 1px; margin: 6px 4px; background: var(--border); }
-  .header-info summary { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+  .header-info [data-creator-menu-trigger] {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; background: transparent; color: inherit; cursor: pointer;
+  }
   .hamburger-icon { display: grid; gap: 4px; width: 18px; }
   .hamburger-icon i { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
   .project-menu { position: relative; }
@@ -2038,16 +2051,16 @@ body {
     border-radius: 14px;
     box-shadow: var(--shadow);
   }
-  .action-bar--floating .action-bar-inner { border-radius: inherit; gap: 10px; padding: 6px; display: flex; flex-wrap: wrap; justify-content: center; }
+  .action-bar--floating [data-creator-action-bar-inner] { border-radius: inherit; gap: 10px; padding: 6px; display: flex; flex-wrap: wrap; justify-content: center; }
   .action-bar--floating .action-group { display: flex; align-items: center; gap: 4px; }
-  .action-bar--floating .project-menu summary { min-height: 44px; }
+  .action-bar--floating .project-menu [data-creator-action-trigger] { min-height: 44px; }
   .action-bar--floating .mode-menu summary { min-height: 44px; background: var(--surface-subtle); }
   .mode-switch--toolbar { display: inline-flex; align-items: stretch; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface-subtle); }
   .mode-switch--toolbar .mode-tab { min-height: 44px; padding: 6px 12px; border: 0; border-radius: 0; background: transparent; color: var(--text); font-weight: 650; white-space: nowrap; }
   .mode-switch--toolbar .mode-tab + .mode-tab { border-left: 1px solid var(--border); }
   .mode-switch--toolbar .mode-tab.active { background: var(--primary); color: #fff; }
   .mode-switch--toolbar .mode-tab:focus-visible { position: relative; z-index: 1; outline: 3px solid var(--focus); outline-offset: -3px; }
-  .action-bar--floating #export-menu-trigger { min-height: 44px; }
+  .action-bar--floating .export-menu [data-creator-action-trigger] { min-height: 44px; }
   .action-bar--floating .menu-panel { top: auto; bottom: calc(100% + 8px); }
   .action-bar--floating .sheet-preview-toggle { min-height: 44px; background: var(--surface-subtle); }
   .action-bar--floating .sheet-preview-toggle[aria-pressed='true'] { background: var(--primary-soft); color: var(--primary); }
@@ -2217,7 +2230,7 @@ body {
   .header-local { display: none; }
   .action-bar--floating .action-group:first-child .btn-label { display: none; }
   .action-bar--floating .action-group:first-child .btn { width: 44px; height: 44px; padding: 0; }
-  .action-bar--floating .action-bar-inner { gap: 4px; }
+  .action-bar--floating [data-creator-action-bar-inner] { gap: 4px; }
   .action-bar--floating .action-group:last-child { flex-wrap: wrap; justify-content: center; }
   .header-info .menu-panel { left: auto; right: 0; min-width: min(260px, calc(100vw - 24px)); }
   .mode-switch--toolbar .mode-tab { padding-inline: 8px; font-size: 12px; }

@@ -42,6 +42,9 @@ Use this checklist before merging changes or publishing a release.
 
 - Der Rechtstext „Hinweise zur Nutzung“ (Route `/agb`) wird in allen Sprachen mit dieser Bezeichnung statt mit „AGB“ ausgewiesen. Die Bezeichnung ist im gesamten Produkt und in den Rechtstexten konsistent; eine Umbenennung berührt rechtstextnahe Formulierungen und ist eine Betreiberentscheidung.
 - Die statischen Seiten ohne JavaScript tragen Kopf- und Fußzeile als schlanke SEO-Variante der Anwendungsschale; der vollständige Editor-Shell entsteht erst mit aktivem JavaScript.
+- Kopf, Werkzeugleiste, Dialog und Fußzeile verwenden die gemeinsamen Creator-Bausteine des Familien-Standards; die Referenzdateien `creator.css`, `creator-copy.ts`, `CreatorShell.tsx`, `CreatorFooter.tsx` und `creator-abnahme.md` stammen bytegetreu aus Agent-Memory und sind im `creator-source.lock.json` mit Prüfsumme vermerkt. Die fünf Dateien stammen aus dem Arbeitsbaum, weil der Standard-Commit noch nicht freigegeben ist.
+
+- Die gemeinsamen Menüs hängen ihre Einträge erst beim Öffnen ein. Deshalb bindet die App die Projekt- und Exportaktionen per Ereignisdelegation am Dokument. Nach dem Abbrechen des Zurücksetzen-Dialogs kehrt der Fokus an den Menüauslöser zurück, weil die geklickte Menüzeile mit dem Panel verschwindet. Die Inhalts- und Rechtstexte stehen im geöffneten Kopfmenü; die statischen Seiten tragen ihre eigene vollständige Navigation.
 
 ## Data & privacy
 

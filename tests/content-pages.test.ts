@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 
 import { contentPages, languageFromPath, localizedPath, routeFromPath, type ContentPageId } from '@/content-pages';
@@ -8,6 +8,18 @@ import { renderView } from '@/ui/react-view';
 function renderLayout() {
   const host = document.createElement('div');
   renderView(host, createElement(GeneratorShell, { onLanguageChange: () => undefined }));
+  return host;
+}
+
+// The shared information menu mounts its panel only while it is open.
+async function renderOpenHeaderMenu() {
+  const host = renderLayout();
+  const trigger = host.querySelector<HTMLButtonElement>('.header-info [data-creator-menu-trigger]');
+  expect(trigger).not.toBeNull();
+  trigger!.click();
+  await vi.waitFor(() =>
+    expect(host.querySelector('[data-creator-menu-panel]')).not.toBeNull()
+  );
   return host;
 }
 
@@ -41,23 +53,23 @@ describe('help content page', () => {
     expect(localizedPath('contact', 'fr')).toBe('/fr/kontakt');
   });
 
-  it('keeps the content routes in the header menu and the footer compact', () => {
-    const layout = renderLayout();
+  it('keeps the content routes in the header menu and the footer compact', async () => {
+    const layout = await renderOpenHeaderMenu();
     const footer = layout.querySelector('.app-footer')!;
     const footerRoutes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
     expect(footerRoutes).toEqual(['support']);
-    const menuRoutes = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]')).map(link => link.dataset.appRoute);
+    const menuRoutes = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.header-info [data-app-route]')).map(link => link.dataset.appRoute);
     expect(menuRoutes).toEqual(['help', 'contact', 'examples', 'about', 'support', 'terms', 'privacy', 'imprint']);
     expect(footer.querySelectorAll('nav')).toHaveLength(1);
     const moreApps = footer.querySelector<HTMLAnchorElement>('a.creator-more-apps')!;
     expect(moreApps.href).toBe('https://haak3.de/apps-fur-die-schule/');
     expect(moreApps.target).toBe('_blank');
     expect(moreApps.rel).toContain('noopener');
-    const headerGroups = layout.querySelectorAll('#header-info-menu .header-info-group');
+    const headerGroups = layout.querySelectorAll('.header-info [data-creator-menu-panel] nav');
     expect(headerGroups).toHaveLength(2);
     expect(headerGroups[0].getAttribute('aria-label')).toBeTruthy();
     expect(headerGroups[1].getAttribute('aria-label')).toBeTruthy();
-    expect(layout.querySelectorAll('#header-info-menu .header-info-separator')).toHaveLength(1);
+    expect(layout.querySelectorAll('.header-info .header-info-separator')).toHaveLength(1);
   });
 
   it('registers and resolves the support route', () => {
@@ -75,9 +87,9 @@ describe('help content page', () => {
     expect(routeFromPath('/fr/help/')).toBe('help');
   });
 
-  it('renders content links in the header menu and support in the footer', () => {
-    const layout = renderLayout();
-    const menuLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('#header-info-menu [data-app-route]'));
+  it('renders content links in the header menu and support in the footer', async () => {
+    const layout = await renderOpenHeaderMenu();
+    const menuLinks = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.header-info [data-app-route]'));
 
     expect(menuLinks.map((link) => link.textContent)).toEqual([
       'Hilfe',
@@ -107,13 +119,13 @@ describe('help content page', () => {
     const layout = renderLayout();
     const actionBar = layout.querySelector('.action-bar');
     expect(actionBar).not.toBeNull();
-    expect(layout.querySelector('#project-menu #config-save')).not.toBeNull();
-    expect(layout.querySelector('.action-bar--floating #project-menu')).not.toBeNull();
-    expect(layout.querySelector('.app-header #project-menu')).toBeNull();
-    expect(layout.querySelector('.action-bar--floating #project-menu')).not.toBeNull();
-    expect(layout.querySelector('.app-header #project-menu')).toBeNull();
+    expect(actionBar!.querySelector('[data-creator-action-bar-inner]')).not.toBeNull();
+    expect(actionBar!.querySelector('.project-menu [data-creator-action-trigger]')).not.toBeNull();
+    expect(actionBar!.querySelector('.export-menu [data-creator-action-trigger]')).not.toBeNull();
+    expect(layout.querySelector('.app-header .action-bar')).toBeNull();
     expect(actionBar!.querySelector('#sheet-preview-toggle')).not.toBeNull();
-    expect(actionBar!.querySelector('#export-menu')).not.toBeNull();
+    // The project actions stay reachable through the always mounted mobile pane.
+    expect(layout.querySelector('#config-save-mobile')).not.toBeNull();
   });
 
   it('links the header brand back to the generator route', () => {

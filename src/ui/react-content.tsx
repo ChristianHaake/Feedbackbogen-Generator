@@ -50,12 +50,57 @@ const platformIcons: { host: string; icon: ReactNode }[] = [
   },
 ];
 
+function coffeeIcon(size: number, className?: string): ReactNode {
+  return (
+    <svg
+      className={className}
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
+    >
+      <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" />
+    </svg>
+  );
+}
+
+function externalLinkIcon(size = 16): ReactNode {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
+    >
+      <path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </svg>
+  );
+}
+
 function platformIcon(href: string): ReactNode | null {
   const match = platformIcons.find(entry => href.includes(entry.host));
   return match ? match.icon : null;
 }
 
-function inlineContent(text: string): ReactNode[] {
+function isFeedbackFormLink(href: string): boolean {
+  return href.includes('haak3.atlassian.net/jira/software/form/');
+}
+
+function inlineContent(text: string, pageId?: ContentPageId): ReactNode[] {
   const nodes: ReactNode[] = [];
   // Only the site's feedback address and explicit web links are linkified.
   const links =
@@ -69,10 +114,16 @@ function inlineContent(text: string): ReactNode[] {
     const targetHref = germanLegalPage ? `/${germanLegalPage[1]}` : href;
     const external = href.startsWith('http') && !germanLegalPage;
     const icon = platformIcon(href);
+    const feedbackLink = pageId === 'contact' && isFeedbackFormLink(href);
+    const className = icon
+      ? 'contact-profile-link'
+      : feedbackLink
+        ? 'contact-feedback-link'
+        : undefined;
     nodes.push(
       <a
         key={start}
-        className={icon ? 'contact-profile-link' : undefined}
+        className={className}
         href={href === '/agb' ? localizedPath('terms', currentLanguage) : targetHref}
         data-app-route={href === '/agb' ? 'terms' : undefined}
         target={external ? '_blank' : undefined}
@@ -80,6 +131,7 @@ function inlineContent(text: string): ReactNode[] {
       >
         {icon}
         {formattedText(match[1] ?? href)}
+        {feedbackLink && externalLinkIcon(16)}
       </a>
     );
     last = start + match[0].length;
@@ -88,7 +140,12 @@ function inlineContent(text: string): ReactNode[] {
   return nodes;
 }
 
-function markdownBlocks(markdown: string, fallbackTitle: string, includeTitleId = true): ReactNode[] {
+function markdownBlocks(
+  markdown: string,
+  fallbackTitle: string,
+  includeTitleId = true,
+  pageId?: ContentPageId
+): ReactNode[] {
   const blocks: ReactNode[] = [];
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   let hasTitle = false;
@@ -108,7 +165,7 @@ function markdownBlocks(markdown: string, fallbackTitle: string, includeTitleId 
       hasTitle = true;
       blocks.push(
         <Heading key={start} id={id}>
-          {inlineContent(heading[2].trim())}
+          {inlineContent(heading[2].trim(), pageId)}
         </Heading>
       );
       line++;
@@ -122,7 +179,7 @@ function markdownBlocks(markdown: string, fallbackTitle: string, includeTitleId 
       ) {
         items.push(
           <li key={line}>
-            {inlineContent(lines[line].trimStart().replace(bulletPattern, ''))}
+            {inlineContent(lines[line].trimStart().replace(bulletPattern, ''), pageId)}
           </li>
         );
         line++;
@@ -140,7 +197,7 @@ function markdownBlocks(markdown: string, fallbackTitle: string, includeTitleId 
       paragraph.push(
         <Fragment key={line}>
           {line > start && <br />}
-          {inlineContent(lines[line].trimEnd())}
+          {inlineContent(lines[line].trimEnd(), pageId)}
         </Fragment>
       );
       line++;
@@ -154,6 +211,59 @@ function markdownBlocks(markdown: string, fallbackTitle: string, includeTitleId 
       </h1>
     );
   return blocks;
+}
+
+interface SupportPageData {
+  title: string;
+  heroHeading: string;
+  coffeeLabel: string;
+  coffeeHref: string;
+  externalNote: string;
+  description: string;
+  otherHeading: string;
+  otherDescription: string;
+  otherLinks: { label: string; href: string }[];
+  contactLine: string;
+}
+
+function parseSupportMarkdown(markdown: string): SupportPageData | null {
+  const sections = markdown.replace(/\r\n/g, '\n').split(/(?=^##\s+)/m);
+  if (sections.length !== 3) return null;
+
+  const titleMatch = /^#\s+(.+)$/m.exec(sections[0]);
+  const heroLines = sections[1].trim().split('\n').map(line => line.trim()).filter(Boolean);
+  const otherLines = sections[2].trim().split('\n').map(line => line.trim()).filter(Boolean);
+  if (!titleMatch || heroLines.length < 4 || otherLines.length < 4) return null;
+
+  const heroHeadingMatch = /^##\s+(.+)$/.exec(heroLines[0]);
+  const coffeeMatch = /^\[([^\]]+)\]\((https:\/\/www\.buymeacoffee\.com\/Haake)\)$/.exec(heroLines[1]);
+  const otherHeadingMatch = /^##\s+(.+)$/.exec(otherLines[0]);
+  if (!heroHeadingMatch || !coffeeMatch || !otherHeadingMatch) return null;
+
+  const otherLinks: { label: string; href: string }[] = [];
+  let contactLine = '';
+  for (const line of otherLines.slice(2)) {
+    const bulletMatch = /^-\s+\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(line);
+    if (bulletMatch) {
+      otherLinks.push({ label: bulletMatch[1], href: bulletMatch[2] });
+    } else if (line.includes('mailto:apps@haak3.de')) {
+      contactLine = line;
+    }
+  }
+  if (otherLinks.length === 0 || !contactLine) return null;
+
+  return {
+    title: titleMatch[1].trim(),
+    heroHeading: heroHeadingMatch[1].trim(),
+    coffeeLabel: coffeeMatch[1].trim(),
+    coffeeHref: coffeeMatch[2],
+    externalNote: heroLines[2],
+    description: heroLines.slice(3).join(' '),
+    otherHeading: otherHeadingMatch[1].trim(),
+    otherDescription: otherLines[1],
+    otherLinks,
+    contactLine,
+  };
 }
 
 function BackLink() {
@@ -171,6 +281,55 @@ export function ContentPage({
   pageId: ContentPageId;
   markdown: string;
 }) {
+  const supportData = pageId === 'support' ? parseSupportMarkdown(markdown) : null;
+  if (supportData) {
+    return (
+      <article
+        className="content-page-card support-page__article"
+        aria-labelledby="content-page-title"
+      >
+        <div className="support-page__hero">
+          <BackLink />
+          {coffeeIcon(28, 'support-page__icon')}
+          <h1 id="content-page-title" tabIndex={-1}>
+            {supportData.title}
+          </h1>
+          <h2>{supportData.heroHeading}</h2>
+          <a
+            className="support-page__action"
+            href={supportData.coffeeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {coffeeIcon(20)}
+            <span>{supportData.coffeeLabel}</span>
+            {externalLinkIcon(16)}
+          </a>
+          <p className="support-page__external">{inlineContent(supportData.externalNote)}</p>
+          <p>{inlineContent(supportData.description)}</p>
+        </div>
+        <section className="support-page__other" aria-labelledby="support-other-title">
+          <h2 id="support-other-title">{supportData.otherHeading}</h2>
+          <p>{inlineContent(supportData.otherDescription)}</p>
+          <div className="support-page__links">
+            {supportData.otherLinks.map(link => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{link.label}</span>
+                {externalLinkIcon(16)}
+              </a>
+            ))}
+          </div>
+          <p className="support-page__contact">{inlineContent(supportData.contactLine)}</p>
+        </section>
+      </article>
+    );
+  }
+
   const exampleSections = pageId === 'examples' ? markdown.split(/(?=^##\s+)/m) : [];
   const exampleIds = ['presentation', 'podcast', 'project'] as const;
   const exampleSeparator = currentLanguage === 'fr' ? ' : ' : ': ';
@@ -182,7 +341,7 @@ export function ContentPage({
       <BackLink />
       {pageId === 'examples' ? exampleSections.map((section, index) => (
         <Fragment key={index}>
-          {markdownBlocks(section, strings.contentLinks[pageId], index === 0)}
+          {markdownBlocks(section, strings.contentLinks[pageId], index === 0, pageId)}
           {index > 0 && index <= exampleIds.length && (
             <button
               type="button"
@@ -194,7 +353,7 @@ export function ContentPage({
             </button>
           )}
         </Fragment>
-      )) : markdownBlocks(markdown, strings.contentLinks[pageId])}
+      )) : markdownBlocks(markdown, strings.contentLinks[pageId], true, pageId)}
     </article>
   );
 }

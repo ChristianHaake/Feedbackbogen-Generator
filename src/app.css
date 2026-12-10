@@ -429,16 +429,174 @@ body {
   color: var(--primary);
   overflow-wrap: anywhere;
 }
-.content-page-card--contact a.contact-profile-link {
+.content-page-card--contact ul {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.content-page-card--contact li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.content-page-card--contact a.contact-profile-link,
+.content-page-card--contact a.contact-feedback-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   min-width: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
   text-decoration: none;
 }
-.content-page-card--contact a.contact-profile-link:hover { text-decoration: underline; }
-.content-page-card a[href="https://www.buymeacoffee.com/Haake"] {
+.content-page-card--contact a.contact-profile-link:hover,
+.content-page-card--contact a.contact-feedback-link:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+  text-decoration: none;
+}
+.content-page-card--contact a.contact-profile-link:focus-visible,
+.content-page-card--contact a.contact-feedback-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.content-page-card.support-page__article {
+  padding: 0;
+  overflow: hidden;
+}
+.support-page__hero {
+  padding: clamp(28px, 5vw, 52px);
+  background: #fff8ef;
+}
+.support-page__hero .content-back-link {
+  margin-bottom: var(--space-4);
+}
+.support-page__icon {
+  display: block;
+  margin-bottom: 24px;
+  color: #a4430a;
+}
+.content-page-card .support-page__hero h1 {
+  margin: 0 0 12px;
+  color: #8d3907;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.content-page-card .support-page__hero h2 {
+  max-width: 650px;
+  margin: 0 0 20px;
+  color: var(--text);
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.support-page__hero > p {
+  max-width: 650px;
+  margin: 0;
+}
+.support-page__hero .support-page__action {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 52px;
+  max-width: 100%;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  background: #9a3c05;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.support-page__hero .support-page__action:hover {
+  background: #7f2f03;
+}
+.support-page__hero .support-page__action:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.support-page__hero > .support-page__external {
+  max-width: 620px;
+  margin-top: 16px;
+  color: #63584d;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.support-page__hero > .support-page__external + p {
+  margin-top: 16px;
+}
+.support-page__other {
+  padding: 32px clamp(28px, 5vw, 52px) 40px;
+}
+.content-page-card .support-page__other h2 {
+  margin: 0 0 8px;
+}
+.support-page__other > p {
+  margin: 0;
+}
+.support-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+.support-page__links a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.support-page__links a:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+.support-page__links a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.support-page__other > .support-page__contact {
+  margin-top: 20px;
+}
+@media (max-width: 480px) {
+  .support-page__icon {
+    margin-bottom: 20px;
+  }
+  .content-page-card .support-page__hero h2 {
+    font-size: clamp(1.75rem, 8vw, 2.2rem);
+  }
+  .support-page__hero .support-page__action {
+    width: 100%;
+  }
+  .support-page__links {
+    flex-direction: column;
+  }
+}
+.content-page-card a[href="https://www.buymeacoffee.com/Haake"]:not(.support-page__action) {
   display: inline-flex;
   align-items: center;
   min-width: 44px;
@@ -453,7 +611,7 @@ body {
   text-decoration: none;
 }
 
-.content-page-card a[href="https://www.buymeacoffee.com/Haake"]:hover {
+.content-page-card a[href="https://www.buymeacoffee.com/Haake"]:not(.support-page__action):hover {
   background: var(--primary-hover);
 }
 

@@ -284,12 +284,13 @@ export function ContentPage({
   const supportData = pageId === 'support' ? parseSupportMarkdown(markdown) : null;
   if (supportData) {
     return (
+      <>
+      <BackLink />
       <article
         className="content-page-card support-page__article"
         aria-labelledby="content-page-title"
       >
         <div className="support-page__hero">
-          <BackLink />
           {coffeeIcon(28, 'support-page__icon')}
           <h1 id="content-page-title" tabIndex={-1}>
             {supportData.title}
@@ -327,6 +328,7 @@ export function ContentPage({
           <p className="support-page__contact">{inlineContent(supportData.contactLine)}</p>
         </section>
       </article>
+      </>
     );
   }
 
@@ -334,11 +336,12 @@ export function ContentPage({
   const exampleIds = ['presentation', 'podcast', 'project'] as const;
   const exampleSeparator = currentLanguage === 'fr' ? ' : ' : ': ';
   return (
+    <>
+    <BackLink />
     <article
       className={pageId === 'contact' ? 'content-page-card content-page-card--contact' : 'content-page-card'}
       aria-labelledby="content-page-title"
     >
-      <BackLink />
       {pageId === 'examples' ? exampleSections.map((section, index) => (
         <Fragment key={index}>
           {markdownBlocks(section, strings.contentLinks[pageId], index === 0, pageId)}
@@ -355,6 +358,7 @@ export function ContentPage({
         </Fragment>
       )) : markdownBlocks(markdown, strings.contentLinks[pageId], true, pageId)}
     </article>
+    </>
   );
 }
 

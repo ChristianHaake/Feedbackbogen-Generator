@@ -103,3 +103,23 @@ für die eigenen Texte.
 - Kompatibler Datenpfad: Die Speicherschlüssel `bbk:config` (Schema v5), `bbk:lang` und
   `bbk:sections` bleiben unverändert; es gibt keine Datenmigration. Ältere Builds lesen
   dieselben Dateien, der Wechsel ist in beide Richtungen möglich.
+
+
+## Shell alignment — 2026-12-10
+
+Header, footer, information-menu order, contact and support layouts now follow
+SocialMediaCreator's rendered support-page reference. The header measures 92px
+on desktop and 65px on mobile. Reading cards are 800px wide on desktop with
+16px outer gutters at 320px. Contact headings use 32px/20px; the support page
+preserves the operator-selected 32px title, large invitation, warm hero,
+coffee action and separate non-financial feedback section. This visible title
+size intentionally follows the requested live reference over the draft's
+small-title example. App logos, existing routes and product-specific text remain.
+
+Information routes are ordered Help, Examples where available, About,
+Educator guidance where applicable, Contact, Support, followed by separated
+legal routes and secondary tools. The compact footer groups haak3/local
+processing, Support, More apps, then the existing public-repository link.
+
+These are local implementation and browser-verification changes, not a
+production deployment or a claim of full accessibility conformance.

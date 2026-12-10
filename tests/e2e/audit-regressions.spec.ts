@@ -112,7 +112,7 @@ test('Dateiaktionen und Bogenart bleiben erreichbar, Speichern ist sichtbar', as
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.action-bar--floating .project-menu')).toBeVisible();
-    await expect(page.locator('.app-header .mode-switch')).toBeVisible();
+    await expect(page.locator('.workspace-controls .mode-switch')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
   await add(page, 'Allgemein');

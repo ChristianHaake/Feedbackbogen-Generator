@@ -62,7 +62,7 @@ describe('help content page', () => {
     const footerRoutes = Array.from(footer.querySelectorAll<HTMLAnchorElement>('[data-app-route]')).map(link => link.dataset.appRoute);
     expect(footerRoutes).toEqual(['support']);
     const menuRoutes = Array.from(layout.querySelectorAll<HTMLAnchorElement>('.header-info [data-app-route]')).map(link => link.dataset.appRoute);
-    expect(menuRoutes).toEqual(['help', 'contact', 'examples', 'about', 'support', 'terms', 'privacy', 'imprint']);
+    expect(menuRoutes).toEqual(['help', 'examples', 'about', 'contact', 'support', 'terms', 'privacy', 'imprint']);
     expect(footer.querySelectorAll('nav')).toHaveLength(1);
     const moreApps = footer.querySelector<HTMLAnchorElement>('a.creator-more-apps')!;
     expect(moreApps.href).toBe('https://haak3.de/apps-fur-die-schule/');
@@ -96,9 +96,9 @@ describe('help content page', () => {
 
     expect(menuLinks.map((link) => link.textContent)).toEqual([
       'Hilfe',
-      'Kontakt',
       'Beispiele',
       'Über das Projekt',
+      'Kontakt',
       'Unterstützen',
       'Hinweise zur Nutzung',
       'Datenschutz',

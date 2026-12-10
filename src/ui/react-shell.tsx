@@ -321,6 +321,13 @@ function Workspace() {
         data-mobile-panel="preview"
         aria-label={strings.a11y.previewPane}
       >
+        <div className="workspace-controls">
+          <div className="mode-switch mode-switch--toolbar" role="group" aria-label={strings.labels.formType}>
+            <button type="button" className="mode-tab active" aria-pressed="true" data-mode="full">{strings.modes.full}</button>
+            <button type="button" className="mode-tab" aria-pressed="false" data-mode="checklist">{strings.modes.checklist}</button>
+          </div>
+          <span id="persistence-status" className="header-save-status" role="status" aria-live="polite" aria-atomic="true" data-state="pending">{strings.messages.storagePending}</span>
+        </div>
         <div className="preview-pane-inner">
           <div id="a4-page" className="a4-page" />
         </div>
@@ -395,15 +402,10 @@ function Header({
             </picture>
             <span className="brand__mobile-name">{strings.kopfdaten.titleFeedbackbogen}</span>
           </a>
-          <span id="persistence-status" className="header-save-status" role="status" aria-live="polite" aria-atomic="true" data-state="pending">{strings.messages.storagePending}</span>
         </div>
       }
       controls={
         <>
-          <div className="mode-switch mode-switch--toolbar mode-switch--header" role="group" aria-label={strings.labels.formType}>
-            <button type="button" className="mode-tab active" aria-pressed="true" data-mode="full">{strings.modes.full}</button>
-            <button type="button" className="mode-tab" aria-pressed="false" data-mode="checklist">{strings.modes.checklist}</button>
-          </div>
           <CreatorLanguageMenu
             value={currentLanguage}
             languages={LANGUAGE_CODES}
@@ -419,7 +421,7 @@ function Header({
             triggerContent={<span className="hamburger-icon" aria-hidden="true"><i /><i /><i /></span>}
             className="header-info action-menu"
             panelClassName="menu-panel"
-            links={(['help', 'contact', 'examples', 'about', 'support'] as ContentPageId[]).map(id => (
+            links={(['help', 'examples', 'about', 'contact', 'support'] as ContentPageId[]).map(id => (
               <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
                 {id === 'support' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" /></svg>}
                 {strings.contentLinks[id]}
@@ -457,8 +459,7 @@ function Footer() {
           </div>
         </div>
       }
-      actions={
-        <>
+      links={
           <a
             href={localizedPath('support', currentLanguage)}
             className="bmc-link"
@@ -470,6 +471,8 @@ function Footer() {
             </svg>
             <span className="bmc-link-label">{strings.contentLinks.support}</span>
           </a>
+      }
+      actions={
           <a
             className="github-link"
             href="https://github.com/ChristianHaake/Feedbackbogen-Generator"
@@ -482,7 +485,6 @@ function Footer() {
             </svg>
             <span className="github-link-label">{strings.appTitle + ' – ' + strings.footer.githubAria}</span>
           </a>
-        </>
       }
     />
   );

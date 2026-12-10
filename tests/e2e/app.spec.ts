@@ -884,10 +884,6 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.reload();
     await expect(page.locator('.a4-page')).toBeVisible();
     await expect(page.locator('.workspace-guide-inner')).toBeVisible();
-    const guideGap = await page.evaluate(() =>
-      document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect().top -
-      document.querySelector<HTMLElement>('.workspace-guide-inner')!.getBoundingClientRect().bottom
-    );
     await page.locator('.project-menu [data-creator-action-trigger]').click();
     await expect(page.locator('.project-menu [data-creator-action-panel]')).toBeVisible();
     await page.locator('.a4-feedback-line').first().click();
@@ -912,13 +908,14 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     });
     expect(order).toBe(true);
     await expect(page.locator('.app-header .header-info')).toHaveCount(1);
-    await expect(page.locator('.app-header .mode-switch')).toHaveCount(1);
+    await expect(page.locator('.workspace-controls .mode-switch')).toHaveCount(1);
     const positions = await page.evaluate(() => {
       const sheet = document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect();
       const actions = document.querySelector<HTMLElement>('.action-bar--floating')!.getBoundingClientRect();
       return { gap: actions.top - sheet.bottom, sheetCenter: sheet.left + sheet.width / 2, actionsCenter: actions.left + actions.width / 2 };
     });
-    expect(Math.abs(positions.gap - guideGap)).toBeLessThanOrEqual(4);
+    expect(positions.gap).toBeGreaterThanOrEqual(16);
+    expect(positions.gap).toBeLessThanOrEqual(40);
     expect(Math.abs(positions.sheetCenter - positions.actionsCenter)).toBeLessThan(2);
 
     await page.setViewportSize({ width: 390, height: 844 });

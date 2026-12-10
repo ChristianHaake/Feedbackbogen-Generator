@@ -48,8 +48,8 @@ test('language choice changes the content URL and client metadata', async ({ pag
   await page.goto('/');
   await page.locator('#language-switch').selectOption('en');
   await expect(page).toHaveURL(/\/en$/);
-  await page.locator('#header-info-menu summary').click();
-  await page.locator('#header-info-menu [data-app-route="help"]').click();
+  await page.locator('.header-info [data-creator-menu-trigger]').click();
+  await page.locator('.header-info [data-app-route="help"]').click();
   await expect(page).toHaveURL(/\/en\/help$/);
   await expect(page.locator('#content-page h1')).toHaveText('Help');
   await expect(page).toHaveTitle('Help – Feedbackbogen-Generator');

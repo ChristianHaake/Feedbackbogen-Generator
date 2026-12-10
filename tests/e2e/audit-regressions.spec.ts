@@ -42,7 +42,7 @@ test('Produktentfernung bleibt nach Reload und echtem JSON-Rückimport gültig',
   await expect(page.locator('.recovery-notice')).toHaveCount(0);
   await expect(page.locator('.a4-cat-heading')).toHaveCount(1);
   await expect(page.locator('.a4-cat-heading')).toContainText('Allgemein');
-  await page.locator('#project-menu summary').click();
+  await page.locator('.project-menu [data-creator-action-trigger]').click();
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#config-save').click();
   const download = await downloadPromise;
@@ -56,7 +56,7 @@ test('Produktentfernung bleibt nach Reload und echtem JSON-Rückimport gültig',
   await page.locator('.a4-title input').fill('Anderer Stand');
   await page.locator('.a4-title input').press('Enter');
   page.once('dialog', dialog => dialog.accept());
-  await page.locator('#project-menu summary').click();
+  await page.locator('.project-menu [data-creator-action-trigger]').click();
   const chooserPromise = page.waitForEvent('filechooser');
   await page.locator('#config-load').click();
   await (await chooserPromise).setFiles(file!);
@@ -92,26 +92,26 @@ test('Dialoginnenraum bleibt offen, echter Hintergrund schließt mit Fokusrückk
 });
 
 test('Tastatur öffnet immer nur ein Menü und Dialoge schließen Menüs', async ({ page }) => {
-  const info = page.locator('#header-info-menu summary');
-  const project = page.locator('#project-menu summary');
-  const exports = page.locator('#export-menu summary');
+  const info = page.locator('.header-info [data-creator-menu-trigger]');
+  const project = page.locator('.project-menu [data-creator-action-trigger]');
+  const exports = page.locator('.export-menu [data-creator-action-trigger]');
   await info.focus();
   await info.press('Enter');
-  await expect(page.locator('#header-info-menu')).toHaveAttribute('open', '');
+  await expect(page.locator('.header-info [data-creator-menu-panel]')).toBeVisible();
   await project.focus();
   await project.press('Enter');
-  await expect(page.locator('#header-info-menu')).not.toHaveAttribute('open', '');
+  await expect(page.locator('.header-info [data-creator-menu-panel]')).toHaveCount(0);
   await exports.focus();
   await exports.press('Enter');
-  await expect(page.locator('#project-menu')).not.toHaveAttribute('open', '');
+  await expect(page.locator('.project-menu [data-creator-action-panel]')).toHaveCount(0);
   await page.locator('.a4-edit-document').click();
-  await expect(page.locator('details[open]')).toHaveCount(0);
+  await expect(page.locator('[data-creator-menu-panel], [data-creator-action-panel]')).toHaveCount(0);
 });
 
 test('Dateiaktionen und Bogenart bleiben erreichbar, Speichern ist sichtbar', async ({ page }) => {
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.locator('.action-bar--floating #project-menu')).toBeVisible();
+    await expect(page.locator('.action-bar--floating .project-menu')).toBeVisible();
     await expect(page.locator('.app-header .mode-switch')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
@@ -119,7 +119,7 @@ test('Dateiaktionen und Bogenart bleiben erreichbar, Speichern ist sichtbar', as
   await saved(page);
   await expect(page.locator('#persistence-status')).toHaveText('Lokal gespeichert');
   await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('#project-menu')).toBeHidden();
+  await expect(page.locator('.project-menu')).toBeHidden();
   await expect(page.locator('#persistence-status')).toBeHidden();
 });
 

@@ -8,8 +8,9 @@ async function showSheet(page: import('@playwright/test').Page) {
 }
 
 async function clickProjectAction(page: import('@playwright/test').Page, selector: string) {
-  const menu = page.locator('#project-menu');
-  if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
+  const menu = page.locator('.project-menu');
+  const trigger = menu.locator('[data-creator-action-trigger]');
+  if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
   await menu.locator(selector).click();
 }
 
@@ -304,7 +305,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.a4-item')).toHaveCount(1);
 
     // Click Reset button in action bar
-    await page.locator('#project-menu summary').click();
+    await page.locator('.project-menu [data-creator-action-trigger]').click();
     const resetBtn = page.locator('#config-reset');
     await resetBtn.click();
 
@@ -321,6 +322,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('.a4-item')).toHaveCount(1);
 
     // Click Reset again and confirm
+    await page.locator('.project-menu [data-creator-action-trigger]').click();
     await resetBtn.click();
     await expect(page.locator('.reset-confirm-modal')).toBeVisible();
     const confirmBtn = page.locator('button.reset-confirm-action');
@@ -343,7 +345,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     ] as const;
 
     for (const [format, extension] of expectedDownloads) {
-      await page.locator('#export-menu-trigger').click();
+      await page.locator('.export-menu [data-creator-action-trigger]').click();
       const downloadPromise = page.waitForEvent('download');
       await page.locator(`.menu-item[data-export-format="${format}"]`).click();
       const download = await downloadPromise;
@@ -411,7 +413,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.locator('#sheet-inspector input[id^="inspector-weight-"]').blur();
 
     await page.locator('#sheet-inspector-close').click();
-    await page.locator('#export-menu-trigger').click();
+    await page.locator('.export-menu [data-creator-action-trigger]').click();
     const dialogPromise = new Promise<{ type: string; message: string }>(
       (resolve) => {
         page.once('dialog', async (dialog) => {
@@ -536,6 +538,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await loadPromise;
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.locator('.project-menu [data-creator-action-trigger]').click();
     await expect(page.locator('#config-load')).toContainText('Load config');
     await expect(page.locator('.a4-title .sheet-inline-edit')).toHaveText('AI feedback form');
     await expect(page.locator('#config-message')).toContainText(
@@ -632,8 +635,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.locator('[data-title-mode="custom"]').click();
     await page.locator('#document-title-custom').fill('Bestehende Arbeit');
     await page.locator('#sheet-inspector-close').click();
-    await page.locator('#header-info-menu summary').click();
-    await page.locator('#header-info-menu a[href="/examples"]').click();
+    await page.locator('.header-info [data-creator-menu-trigger]').click();
+    await page.locator('.header-info a[href="/examples"]').click();
     await expect(page.locator('#content-page-title')).toBeFocused();
     page.once('dialog', (dialog) => dialog.dismiss());
     await page.locator('#open-example').click();
@@ -673,8 +676,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       await page.locator('#language-switch').selectOption(lang);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       for (const [index, route] of ['help', 'examples', 'about', 'terms', 'privacy', 'imprint'].entries()) {
-        await page.locator('#header-info-menu summary').click();
-        const link = page.locator(`#header-info-menu [data-app-route="${route}"]`);
+        await page.locator('.header-info [data-creator-menu-trigger]').click();
+        const link = page.locator(`.header-info [data-app-route="${route}"]`);
         await link.click();
         if (route === 'help') {
           const usageLink = page.locator(`#content-page a[href="${lang === 'de' ? '' : `/${lang}`}/agb"]`);
@@ -689,15 +692,15 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
         await expect(page.locator('#content-page h1')).toHaveText(headings[index]);
         await expect(page.locator('#content-page h1')).toBeFocused();
         await page.goBack();
-        await expect(page.locator('#header-info-menu summary')).toBeFocused();
+        await expect(page.locator('.header-info [data-creator-menu-trigger]')).toBeFocused();
       }
     });
   }
 
   test('Header menu groups informational and legal routes, the footer stays compact', async ({ page }) => {
     await page.goto('/');
-    const menu = page.locator('#header-info-menu');
-    await menu.locator('summary').click();
+    const menu = page.locator('.header-info');
+    await menu.locator('[data-creator-menu-trigger]').click();
     for (const [route, label] of [
       ['help', 'Hilfe'],
       ['contact', 'Kontakt'],
@@ -711,8 +714,10 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       await expect(menu.locator(`[data-app-route="${route}"]`)).toHaveText(label);
     }
     await expect(menu.locator('nav')).toHaveCount(2);
-    await expect(menu.locator('summary')).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu.locator('summary')).toHaveAttribute('aria-controls', 'header-info-panel');
+    await expect(menu.locator('[data-creator-menu-trigger]')).toHaveAttribute('aria-expanded', 'true');
+    const infoPanelId = await menu.locator('[data-creator-menu-trigger]').getAttribute('aria-controls');
+    expect(infoPanelId).toBeTruthy();
+    await expect(page.locator(`#${infoPanelId}`)).toHaveCount(1);
     await expect(menu.locator('nav').first().locator('[data-app-route="support"]')).toHaveCount(1);
     await expect(menu.locator('nav').last().locator('[data-app-route="terms"]')).toHaveCount(1);
     await expect(menu.locator('.header-info-separator')).toHaveCount(1);
@@ -726,13 +731,13 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
 
   test('Header menu closes on Escape and returns focus to the trigger', async ({ page }) => {
     await page.goto('/');
-    const summary = page.locator('#header-info-menu summary');
-    await summary.click();
-    await expect(page.locator('#header-info-menu')).toHaveAttribute('open', '');
+    const trigger = page.locator('.header-info [data-creator-menu-trigger]');
+    await trigger.click();
+    await expect(page.locator('.header-info [data-creator-menu-panel]')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#header-info-menu')).not.toHaveAttribute('open', '');
-    await expect(summary).toHaveAttribute('aria-expanded', 'false');
-    await expect(summary).toBeFocused();
+    await expect(page.locator('.header-info [data-creator-menu-panel]')).toHaveCount(0);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
   });
 
   test('Footer keeps support, Weitere Apps and GitHub reachable at 320px', async ({ page }) => {
@@ -753,8 +758,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.goto('/');
     const bar = page.locator('.action-bar--floating');
     const order = await bar.evaluate(element =>
-      Array.from(element.querySelectorAll('.action-group')[0].children).map(child => child.id || child.tagName.toLowerCase()));
-    expect(order).toEqual(['project-menu', 'history-undo', 'history-redo', 'sheet-preview-toggle']);
+      Array.from(element.querySelectorAll('.action-group')[0].children).map(child => child.id || child.getAttribute('class') || child.tagName.toLowerCase()));
+    expect(order).toEqual(['action-menu project-menu', 'history-undo', 'history-redo', 'sheet-preview-toggle']);
     const undo = bar.locator('#history-undo');
     await expect(undo).toHaveAttribute('aria-label', 'Rückgängig');
     await expect(undo).toHaveAttribute('title', 'Rückgängig');
@@ -766,9 +771,9 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       expect(historyBox.height).toBeGreaterThanOrEqual(44);
       await expect(bar.locator(id + ' span')).toHaveClass(/sr-only/);
     }
-    const project = bar.locator('#project-menu');
-    await project.locator('summary').click();
-    const items = await project.locator('.menu-panel > *').evaluateAll(nodes =>
+    const project = bar.locator('.project-menu');
+    await project.locator('[data-creator-action-trigger]').click();
+    const items = await project.locator('[data-creator-action-panel] > *').evaluateAll(nodes =>
       nodes.map(node => node.id || node.getAttribute('role') || node.tagName.toLowerCase()));
     expect(items).toEqual(['config-load', 'config-save', 'separator', 'config-reset']);
     await expect(project.locator('#config-load')).toContainText('Config laden');
@@ -776,13 +781,15 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(project.locator('#config-reset')).toContainText('Zurücksetzen');
     await expect(project.locator('#config-reset')).toHaveClass(/danger/);
     await page.keyboard.press('Escape');
-    const trigger = bar.locator('#export-menu-trigger');
+    const trigger = bar.locator('.export-menu [data-creator-action-trigger]');
     expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await expect(trigger).toHaveAttribute('aria-controls', 'export-menu-panel');
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const exportItem = bar.locator('#export-menu .menu-item').first();
+    const exportPanelId = await trigger.getAttribute('aria-controls');
+    expect(exportPanelId).toBeTruthy();
+    await expect(bar.locator(`#${exportPanelId}`)).toHaveCount(1);
+    const exportItem = bar.locator('.export-menu [data-creator-action-panel] .menu-item').first();
     expect((await exportItem.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(exportItem.locator('svg')).toHaveCount(1);
   });
@@ -810,8 +817,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   test('Contact page is reachable from the header menu at 320px and lists the creator profiles', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/');
-    await page.locator('#header-info-menu summary').click();
-    const contact = page.locator('#header-info-menu [data-app-route="contact"]');
+    await page.locator('.header-info [data-creator-menu-trigger]').click();
+    const contact = page.locator('.header-info [data-app-route="contact"]');
     await expect(contact).toBeVisible();
     await contact.click();
     await expect(page).toHaveURL(/\/kontakt$/);
@@ -837,8 +844,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.locator('[data-title-mode="custom"]').click();
     await page.locator('#document-title-custom').fill('Kontakt-Test');
     await page.locator('#sheet-inspector-close').click();
-    await page.locator('#header-info-menu summary').click();
-    await page.locator('#header-info-menu [data-app-route="contact"]').click();
+    await page.locator('.header-info [data-creator-menu-trigger]').click();
+    await page.locator('.header-info [data-app-route="contact"]').click();
     await expect(page.locator('#content-page h1')).toHaveText('Kontakt');
     await expect(page.locator('.workspace')).toBeHidden();
     await page.goBack();
@@ -857,9 +864,9 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await expect(page.locator('#language-switch')).toHaveAttribute('aria-label', 'Sprache');
     await expect(page.locator('#language-switch option')).toHaveText(['🇩🇪', '🇬🇧', '🇫🇷', '🇪🇸', '🇳🇱']);
     await expect(page.locator('#language-switch option').first()).toHaveAttribute('aria-label', 'Deutsch');
-    await page.locator('#header-info-menu summary').click();
-    await expect(page.locator('#header-info-menu .menu-panel a').last()).toHaveAttribute('href', '/imprint');
-    await expect(page.locator('#header-info-menu a[href="/support"] svg')).toHaveCount(1);
+    await page.locator('.header-info [data-creator-menu-trigger]').click();
+    await expect(page.locator('.header-info [data-creator-menu-panel] a').last()).toHaveAttribute('href', '/imprint');
+    await expect(page.locator('.header-info a[href="/support"] svg')).toHaveCount(1);
     await expect(page.locator('#workspace-guide .workspace-guide-inner')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   });
 
@@ -868,8 +875,8 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
     await page.locator('#sheet-preview-toggle').click();
     await expect(page.locator('.preview-pane')).toBeVisible();
 
-    await page.locator('#export-menu-trigger').click();
-    await expect(page.locator('#export-menu .menu-panel')).toBeVisible();
+    await page.locator('.export-menu [data-creator-action-trigger]').click();
+    await expect(page.locator('.export-menu [data-creator-action-panel]')).toBeVisible();
   });
 
   test('Workspace menus close outside and the actions follow the sheet', async ({ page }) => {
@@ -881,21 +888,21 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
       document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect().top -
       document.querySelector<HTMLElement>('.workspace-guide-inner')!.getBoundingClientRect().bottom
     );
-    await page.locator('#project-menu summary').click();
-    await expect(page.locator('#project-menu')).toHaveAttribute('open', '');
+    await page.locator('.project-menu [data-creator-action-trigger]').click();
+    await expect(page.locator('.project-menu [data-creator-action-panel]')).toBeVisible();
     await page.locator('.a4-feedback-line').first().click();
-    await expect(page.locator('#project-menu')).not.toHaveAttribute('open', '');
+    await expect(page.locator('.project-menu [data-creator-action-panel]')).toHaveCount(0);
 
-    await page.locator('#export-menu-trigger').click();
-    await expect(page.locator('#export-menu')).toHaveAttribute('open', '');
+    await page.locator('.export-menu [data-creator-action-trigger]').click();
+    await expect(page.locator('.export-menu [data-creator-action-panel]')).toBeVisible();
     await page.locator('.a4-feedback-line').first().click();
-    await expect(page.locator('#export-menu')).not.toHaveAttribute('open', '');
+    await expect(page.locator('.export-menu [data-creator-action-panel]')).toHaveCount(0);
 
     await expect(page.locator('.brand__logo-wide')).toHaveAttribute('src', '/logo-wide.png');
     await expect(page.locator('.brand__logo-wide')).toBeVisible();
     await expect(page.locator('#workspace-guide li')).toHaveCount(3);
-    await expect(page.locator('.action-bar--floating #project-menu')).toHaveCount(1);
-    await expect(page.locator('.app-header #project-menu')).toHaveCount(0);
+    await expect(page.locator('.action-bar--floating .project-menu')).toHaveCount(1);
+    await expect(page.locator('.app-header .project-menu')).toHaveCount(0);
     const order = await page.evaluate(() => {
       const header = document.querySelector('.app-header')!;
       const guide = document.querySelector('#workspace-guide')!;
@@ -904,7 +911,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
         && Boolean(guide.compareDocumentPosition(workspace) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(order).toBe(true);
-    await expect(page.locator('.app-header #header-info-menu')).toHaveCount(1);
+    await expect(page.locator('.app-header .header-info')).toHaveCount(1);
     await expect(page.locator('.app-header .mode-switch')).toHaveCount(1);
     const positions = await page.evaluate(() => {
       const sheet = document.querySelector<HTMLElement>('.a4-page')!.getBoundingClientRect();
@@ -933,12 +940,12 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.reload();
-    await page.locator('#header-info-menu summary').click();
-    const menuBounds = await page.locator('#header-info-menu .menu-panel').boundingBox();
+    await page.locator('.header-info [data-creator-menu-trigger]').click();
+    const menuBounds = await page.locator('.header-info [data-creator-menu-panel]').boundingBox();
     expect(menuBounds).not.toBeNull();
     expect(menuBounds!.x).toBeGreaterThanOrEqual(0);
     expect(menuBounds!.x + menuBounds!.width).toBeLessThanOrEqual(320);
-    await page.locator('#header-info-menu summary').click();
+    await page.locator('.header-info [data-creator-menu-trigger]').click();
     await openDocumentSettings(page);
     await expect(page.locator('.title-segment__opt')).toHaveCount(3);
 
@@ -1040,7 +1047,7 @@ test.describe('Feedbackbogen-Generator E2E Click Test Suite', () => {
         '.btn-small',
         '.btn-icon',
         '.header-field-drag-handle',
-        '#header-info-menu summary',
+        '.header-info [data-creator-menu-trigger]',
         '.bmc-link',
         '.github-link',
       ];

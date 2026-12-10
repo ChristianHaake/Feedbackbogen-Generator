@@ -1018,10 +1018,8 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     announce(stored ? strings.messages.resetDone : strings.messages.storageError);
   }
 
-  function openResetConfirm(event?: Event) {
-    resetConfirmReturnFocus = event?.currentTarget instanceof HTMLElement
-      ? event.currentTarget
-      : document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  function openResetConfirm(trigger?: HTMLElement | null) {
+    resetConfirmReturnFocus = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     renderResetConfirmModal(
       resetConfirmModalEl,
       true,
@@ -1039,9 +1037,8 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       confirmResetConfig
     );
     requestAnimationFrame(() => {
-      const menu = resetConfirmReturnFocus?.closest('details');
-      if (menu) menu.open = true;
-      resetConfirmReturnFocus?.focus();
+      // The shared menu closes while the dialog is open; focus returns to its trigger.
+      (projectMenuTrigger ?? resetConfirmReturnFocus)?.focus();
       resetConfirmReturnFocus = null;
     });
   }
@@ -1777,11 +1774,8 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
   }
 
   // Toolbar
-  const exportJson = (event?: Event) => {
-    const trigger = event?.currentTarget;
-    const busy = trigger instanceof HTMLElement && trigger.id.startsWith('config-save')
-      ? trigger
-      : null;
+  const exportJson = (trigger?: HTMLElement | null) => {
+    const busy = trigger && trigger.id.startsWith('config-save') ? trigger : null;
     busy?.setAttribute('aria-busy', 'true');
     try {
       exportConfigJSON(currentConfig());
@@ -1883,11 +1877,6 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
       document.getElementById('sec-selected-btn')?.focus();
     }
   });
-  document
-    .querySelectorAll<HTMLButtonElement>('#config-save, #config-save-mobile')
-    .forEach((btn) => {
-      btn.addEventListener('click', exportJson);
-    });
   const configFile = requireById<HTMLInputElement>('config-file');
   let importTrigger: HTMLButtonElement;
   let latestFileSelection = 0;
@@ -1905,14 +1894,6 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     }
   }, { signal });
   document
-    .querySelectorAll<HTMLButtonElement>('#config-load, #config-load-mobile, #config-load-start')
-    .forEach((btn) => {
-      btn.addEventListener('click', () => {
-        importTrigger = btn;
-        configFile.click();
-      }, { signal });
-    });
-  document
     .querySelectorAll<HTMLButtonElement>('#history-undo, #history-undo-mobile')
     .forEach((btn) => {
       btn.addEventListener('click', undo);
@@ -1921,11 +1902,6 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     .querySelectorAll<HTMLButtonElement>('#history-redo, #history-redo-mobile')
     .forEach((btn) => {
       btn.addEventListener('click', redo);
-    });
-  document
-    .querySelectorAll<HTMLButtonElement>('#config-reset, #config-reset-mobile')
-    .forEach((btn) => {
-      btn.addEventListener('click', openResetConfirm);
     });
   updateHistoryButtons();
   criteriaSearchEl.addEventListener('input', () =>
@@ -1944,9 +1920,10 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
 
     event.preventDefault();
     if (routeFromPath(location.pathname) === 'generator' && route !== 'generator') {
-      const infoMenu = link.closest<HTMLDetailsElement>('#header-info-menu');
-      editorReturnFocus = infoMenu?.querySelector<HTMLElement>('summary') ?? link;
-      if (infoMenu) infoMenu.open = false;
+      // The shared info menu closes itself when a link is activated, so the
+      // trigger is looked up in the shell: the clicked link is already detached.
+      editorReturnFocus =
+        root.querySelector<HTMLElement>('.header-info [data-creator-menu-trigger]') ?? link;
     }
     if (window.location.pathname !== path)
       window.history.pushState(null, '', path);
@@ -2073,102 +2050,57 @@ async function bootstrap(session?: EditorSession, loadedCatalog?: ConfigCatalog)
     }
   }
 
-  const exportMenu = document.getElementById(
-    'export-menu'
-  ) as HTMLDetailsElement | null;
-  const exportMenuTrigger = document.getElementById(
-    'export-menu-trigger'
-  ) as HTMLElement | null;
-  const projectMenu = requireById<HTMLDetailsElement>('project-menu');
-  const projectMenuTrigger = projectMenu.querySelector<HTMLElement>('summary');
-  const infoMenu = requireById<HTMLDetailsElement>('header-info-menu');
-  const closeExportMenu = (restoreFocus = false) => {
-    exportMenu?.removeAttribute('open');
-    if (restoreFocus) exportMenuTrigger?.focus({ preventScroll: true });
-  };
+  // The shared creator menus own their open state, expanded state and dismissal.
+  // The app only opens the export menu from the keyboard shortcut.
+  const exportMenuTrigger = document.querySelector<HTMLButtonElement>(
+    '.export-menu [data-creator-action-trigger]'
+  );
+  const projectMenuTrigger = document.querySelector<HTMLButtonElement>(
+    '.project-menu [data-creator-action-trigger]'
+  );
   const openExportMenu = () => {
-    if (!exportMenu) return;
-    exportMenu.setAttribute('open', '');
-    requestAnimationFrame(() =>
-      exportMenu.querySelector<HTMLButtonElement>('.menu-item')?.focus()
-    );
+    exportMenuTrigger?.click();
   };
-  exportMenu?.addEventListener('toggle', () => {
-    exportMenuTrigger?.setAttribute('aria-expanded', String(exportMenu.open));
-    if (exportMenu.open)
-      requestAnimationFrame(() =>
-        exportMenu.querySelector<HTMLButtonElement>('.menu-item')?.focus()
-      );
-  });
-  exportMenu?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    closeExportMenu(true);
-  });
-  projectMenu.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    event.preventDefault();
-    projectMenu.open = false;
-    projectMenuTrigger?.focus();
-  }, { signal });
-  for (const menu of [infoMenu]) {
-    menu.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      menu.open = false;
-      menu.querySelector<HTMLElement>('summary')?.focus();
-    }, { signal });
-    menu.addEventListener('toggle', () => {
-      menu.querySelector('summary')?.setAttribute('aria-expanded', String(menu.open));
-    }, { signal });
-  }
-  const menus = [projectMenu, infoMenu, exportMenu].filter((menu): menu is HTMLDetailsElement => !!menu);
-  for (const menu of menus) {
-    menu.addEventListener('focusout', (event) => {
-      const next = event.relatedTarget;
-      if (next instanceof Node && menu.contains(next)) return;
-      menu.open = false;
-    }, { signal });
-  }
-  const closeOtherMenus = (except?: HTMLDetailsElement) => {
-    for (const menu of menus) if (menu !== except) menu.open = false;
-  };
-  for (const menu of menus) {
-    menu.querySelector('summary')?.addEventListener('click', () => closeOtherMenus(menu), { signal });
-    menu.addEventListener('toggle', () => { if (menu.open) closeOtherMenus(menu); }, { signal });
-  }
   document.addEventListener('keydown', event => {
-    if (event.altKey && event.key.toLowerCase() === 'e') closeOtherMenus(exportMenu ?? undefined);
+    if (event.altKey && event.key.toLowerCase() === 'e') openExportMenu();
   }, { signal });
-  const dialogObserver = new MutationObserver(records => {
-    if (records.some(record => record.target instanceof HTMLDialogElement && record.target.open)) closeOtherMenus();
-  });
-  dialogObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
-  signal.addEventListener('abort', () => dialogObserver.disconnect(), { once: true });
   document.addEventListener('pointerdown', (event) => {
     if (!(event.target instanceof Node)) return;
     if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
-    if (!projectMenu.contains(event.target)) projectMenu.open = false;
-    if (!infoMenu.contains(event.target)) infoMenu.open = false;
-    if (exportMenu && !exportMenu.contains(event.target)) closeExportMenu();
     if (!languageSwitch.contains(event.target)) languageSwitch.blur();
   }, { signal });
 
-  document
-    .querySelectorAll<HTMLButtonElement>('[data-export-format]')
-    .forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const scrollY = window.scrollY;
-        const pane = document.querySelector<HTMLElement>('.preview-pane');
-        const paneTop = pane?.scrollTop ?? 0;
-        closeExportMenu(true);
-        exportFormat(btn.dataset.exportFormat as ExportFormat);
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: scrollY });
-          if (pane) pane.scrollTop = paneTop;
-        });
-      });
+  // The shared creator menus mount their panels only while they are open,
+  // so the toolbar actions are bound through the document.
+  document.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>('button');
+    if (!button) return;
+    if (button.matches('#config-save, #config-save-mobile')) {
+      exportJson(button);
+      return;
+    }
+    if (button.matches('#config-load, #config-load-mobile, #config-load-start')) {
+      importTrigger = button;
+      configFile.click();
+      return;
+    }
+    if (button.matches('#config-reset, #config-reset-mobile')) {
+      openResetConfirm(button);
+      return;
+    }
+    const format = button.dataset.exportFormat as ExportFormat | undefined;
+    if (!format) return;
+    const scrollY = window.scrollY;
+    const pane = document.querySelector<HTMLElement>('.preview-pane');
+    const paneTop = pane?.scrollTop ?? 0;
+    exportFormat(format);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: scrollY });
+      if (pane) pane.scrollTop = paneTop;
     });
+  }, { signal });
 
   setupSectionToggles();
   setupKeyboardShortcuts(exportJson, openExportMenu, undo, redo, signal);

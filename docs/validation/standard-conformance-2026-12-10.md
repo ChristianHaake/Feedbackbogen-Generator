@@ -15,6 +15,10 @@
 
 ## Erfüllt
 
+- Kopfzeile, Werkzeugleiste, Dialog und Fußzeile bauen auf den gemeinsamen Creator-Bausteinen auf
+  (`CreatorHeader`, `CreatorLanguageMenu`, `CreatorInfoMenu`, `CreatorActionBar`,
+  `CreatorActionMenu`, `CreatorDialog`, `CreatorFooter`); `creator.css`, `creator-copy.ts`
+  und `creator-abnahme.md` stammen bytegetreu aus der Referenz.
 - Kopfzeile mit Identität, Speicherstatus als Live-Region, Sprachwahl (58×44 px) und
   Menäuslöser (44×44 px) mit `aria-expanded` und `aria-controls`.
 - Kopfmenü mit zwei benannten `nav`-Gruppen (Information / Rechtliches), Trenner, `Escape`
@@ -46,23 +50,37 @@
    Arbeitsbaum von Agent-Memory übernommen: „Weitere Apps” liegt jetzt in der
    Navigations-Landmarke (`aria-label="Information"`), Unterstützen und das Repository-Icon stehen
    daneben. Gemessen bei 320 px: „Weitere Apps” 97×44 px, „Unterstützen” 135×44 px, kein Überlauf.
+5. **Aktionsbindung über das Dokument.** Umfang: Projekt- und Exportaktionen der Werkzeugleiste.
+   Die gemeinsamen Menüs montieren ihre Bedienfelder erst beim Öffnen, deshalb bindet
+   `src/main.ts` die Aktionen (`#config-load`, `#config-save`, `#config-reset`,
+   `[data-export-format]`) per Ereignisdelegation am Dokument statt an einzelne Knoten.
+   Beschriftungen, Reihenfolge und 44-px-Ziele entsprechen dem Standard.
+6. **Fokus nach dem Abbrechen des Zurücksetzen-Dialogs.** Umfang: Dialog „Konfiguration
+   zurücksetzen?”. Das gemeinsame Menü schließt sich beim Klick auf die Menüzeile und entfernt
+   den Auslöser aus dem DOM; der Fokus kehrt deshalb an den Menüauslöser der Werkzeugleiste
+   zurück statt an die entfernte Menüzeile.
+7. **Kopfmenü nur im geöffneten Zustand im DOM.** Umfang: Kopfmenü der interaktiven Schale.
+   Hilfe, Kontakt, Beispiele, Über das Projekt, Unterstützung und die Rechtstexte stehen als
+   benannte Navigations-Landmarken im geöffneten Menüpanel. Die 45 statischen SEO-Seiten tragen
+   ihre eigene vollständige Navigation und bleiben ohne JavaScript crawlbar.
 
-## Offene Übernahme
+## Übernahme der erweiterten Creator-Referenz
 
-Die erweiterte Creator-Referenz (neu: `CreatorInfoMenu`, `CreatorActionBar`,
-`CreatorActionMenu`, erweiterte `creator-copy.ts` mit den Familienwortmarken) liegt in Agent-Memory
-nur im Arbeitsbaum vor und ist nicht committet. Eine Übernahme nach `synchronisation.md` setzt
-einen freigegebenen Commit voraus, deshalb bleibt die App bei `d6d65ec` und bildet das Verhalten
-lokal nach: `aria-expanded`/`aria-controls` am Kopfmenü und am Export-Knopf, Escape mit
-Fokusrückgabe, Schließen bei Außenklick und Fokusverlust, Familienbeschriftungen für
-Speichern/Laden/Drucken.
+Die erweiterte Creator-Referenz (`CreatorInfoMenu`, `CreatorActionBar`, `CreatorActionMenu`,
+`CreatorLanguageMenu` mit Flaggen, `creator-copy.ts` mit den Familienwortmarken, `creator.css`
+und `creator-abnahme.md`) wurde am 10. Dezember 2026 bytegetreu aus dem Arbeitsbaum von
+Agent-Memory übernommen und wird ohne eigene Kopien verwendet. Der Quellcommit bleibt `d6d65ec`,
+weil der Stand in Agent-Memory noch nicht committet ist; die fünf geänderten Dateien stehen mit
+neuer Prüfsumme und Notiz unter `pending` in `creator-source.lock.json` (8 von 8 Prüfsummen
+stimmen). Der nächste Sync gegen einen freigegebenen Commit meldet die Abweichung und wird manuell
+abgeglichen — der Ablauf ist in `synchronisation.md` beschrieben. Die drei übrigen verwalteten
+Dateien sind unverändert.
 
-Einzige Ausnahme: `src/creator/CreatorFooter.tsx` wurde am 10. Dezember 2026 aus dem Arbeitsbaum
-übernommen, weil die Verlegung von „Weitere Apps” in die Footer-Navigations-Landmarke
-explizit verlangt wurde. `creator-source.lock.json` enthält die neue Prüfsumme unter
-`pending`; der Quellcommit bleibt `d6d65ec`. Der nächste Sync gegen einen freigegebenen Commit
-meldet die geänderte Datei und wird manuell abgeglichen — der Ablauf ist in
-`synchronisation.md` beschrieben. Die übrigen sieben verwalteten Dateien sind unverändert.
+Eingesetzte Bausteine: `CreatorHeader` mit `CreatorLanguageMenu` und `CreatorInfoMenu` im Kopf,
+`CreatorActionBar` mit zwei `CreatorActionMenu` für Projekt- und Exportaktionen,
+`CreatorDialog` für den Zurücksetzen-Dialog, `CreatorFooter` in der Fußzeile. Verhalten,
+Beschriftungen und CSS stammen aus der Referenz; die App ergänzt nur Klassen und Beschriftungen
+für die eigenen Texte.
 
 ## Merge und Live-Verifikation
 

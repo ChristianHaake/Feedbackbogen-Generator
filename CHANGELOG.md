@@ -8,6 +8,9 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [Unreleased]
 
+- Kopf, Werkzeugleiste, Dialog und Fußzeile bauen jetzt auf den gemeinsamen Creator-Bausteinen des Familien-Standards auf (Kopfinformationen-Menü, Aktionsleiste, Aktionsmenüs, Dialog, Fußzeile); die Referenzdateien wurden bytegetreu übernommen und im Creator-Ledger mit neuer Prüfsumme vermerkt.
+- Projekt- und Exportaktionen hängen an einer Ereignisdelegation am Dokument, weil die gemeinsamen Menüs ihre Einträge erst beim Öffnen einhängen. Beschriftungen, Reihenfolge und 44-px-Ziele bleiben unverändert.
+- Nach dem Abbrechen des Zurücksetzen-Dialogs kehrt der Fokus an den Menüauslöser der Werkzeugleiste zurück, weil das gemeinsame Menü seine Zeile beim Klick schließt.
 - Footer-Navigation entspricht dem Familien-Standard: Hilfe, Kontakt, Beispiele, Über das Projekt, Hinweise zur Nutzung, Datenschutz und Impressum sind sichtbar verlinkt, der Link „Weitere Apps” steht bei der informativen Navigation, und Rechtstexte liegen nicht mehr nur im Kopfmenü.
 - Die Fußzeile bleibt kompakt (Attribution, lokale Verarbeitung, „Unterstützen”, „Weitere Apps”, GitHub); die Inhalts- und Rechtstexte liegen im Menü des Kopfbereichs, jetzt getrennt in zwei benannten Gruppen mit Trenner. Das entspricht der kompakten Creator-Schale des Familien-Standards.
 - Die Projekt-Werkzeugleiste folgt der Standardreihenfolge: Projekt-Menü mit Öffnen, Speichern, Trenner und Zurücksetzen, danach Undo/Redo als Symbolschaltfläfchen, Vorschau und der primäre „Exportieren”-Knopf. Alle Bedienelemente sind mindestens 44×44 px.

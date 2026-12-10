@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 
-import { FlagLanguageMenu } from './react-language-menu';
-
 import { CreatorFooter } from '@/creator/CreatorFooter';
-import { CreatorHeader, CreatorStatus } from '@/creator/CreatorShell';
+import {
+  CreatorActionBar,
+  CreatorActionMenu,
+  CreatorHeader,
+  CreatorInfoMenu,
+  CreatorLanguageMenu,
+  CreatorStatus,
+} from '@/creator/CreatorShell';
 import {
   currentLanguage,
   LANGUAGE_CODES,
@@ -108,58 +113,44 @@ function ExportActions({ mobile = false }: { mobile?: boolean }) {
 
 function Toolbar() {
   return (
-    <div
-      className="action-bar action-bar--floating"
-      role="toolbar"
-      aria-label={strings.a11y.toolbar}
-    >
-      <div className="action-bar-inner">
-        <div className="action-group">
-          <details className="action-menu project-menu" id="project-menu">
-            <summary
-              className="btn menu-trigger"
-              aria-label={strings.labels.projectMenu}
-              title={strings.labels.projectMenu}
-            >
-              <Icon id="folder" />
-              <span className="btn-label">{strings.labels.projectMenu}</span>
-            </summary>
-            <div className="menu-panel"><ProjectActions /></div>
-          </details>
-          <ToolbarButton iconOnly id="history-undo" icon="undo" label={strings.toolbar.undo} shortcut="Control+Z Meta+Z" />
-          <ToolbarButton iconOnly id="history-redo" icon="redo" label={strings.toolbar.redo} shortcut="Control+Shift+Z Meta+Shift+Z" />
-          <button
-            type="button"
-            id="sheet-preview-toggle"
-            className="btn sheet-preview-toggle"
-            aria-pressed="false"
-            aria-label={strings.labels.mobilePreview}
-            title={strings.labels.mobilePreview}
-          >
-            <Icon id="eye" />
-            <span className="btn-label">{strings.labels.mobilePreview}</span>
-          </button>
-        </div>
-        <div className="action-group">
-          <details className="action-menu" id="export-menu">
-            <summary
-              className="btn menu-trigger"
-              id="export-menu-trigger"
-              aria-label={strings.toolbar.exportNow}
-              aria-keyshortcuts="Alt+E"
-              aria-expanded="false"
-              aria-controls="export-menu-panel"
-            >
-              <Icon id="download" />
-              <span className="btn-label">{strings.toolbar.exportNow}</span>
-            </summary>
-            <div className="menu-panel" id="export-menu-panel">
-              <ExportActions />
-            </div>
-          </details>
-        </div>
+    <CreatorActionBar label={strings.a11y.toolbar} className="action-bar action-bar--floating">
+      <div className="action-group">
+        <CreatorActionMenu
+          label={strings.labels.projectMenu}
+          icon={<Icon id="folder" />}
+          direction="up"
+          className="action-menu project-menu"
+          panelClassName="menu-panel"
+        >
+          <ProjectActions />
+        </CreatorActionMenu>
+        <ToolbarButton iconOnly id="history-undo" icon="undo" label={strings.toolbar.undo} shortcut="Control+Z Meta+Z" />
+        <ToolbarButton iconOnly id="history-redo" icon="redo" label={strings.toolbar.redo} shortcut="Control+Shift+Z Meta+Shift+Z" />
+        <button
+          type="button"
+          id="sheet-preview-toggle"
+          className="btn sheet-preview-toggle"
+          aria-pressed="false"
+          aria-label={strings.labels.mobilePreview}
+          title={strings.labels.mobilePreview}
+        >
+          <Icon id="eye" />
+          <span className="btn-label">{strings.labels.mobilePreview}</span>
+        </button>
       </div>
-    </div>
+      <div className="action-group">
+        <CreatorActionMenu
+          label={strings.toolbar.exportNow}
+          icon={<Icon id="download" />}
+          primary
+          direction="up"
+          className="action-menu export-menu"
+          panelClassName="menu-panel"
+        >
+          <ExportActions />
+        </CreatorActionMenu>
+      </div>
+    </CreatorActionBar>
   );
 }
 
@@ -413,41 +404,37 @@ function Header({
             <button type="button" className="mode-tab active" aria-pressed="true" data-mode="full">{strings.modes.full}</button>
             <button type="button" className="mode-tab" aria-pressed="false" data-mode="checklist">{strings.modes.checklist}</button>
           </div>
-          <FlagLanguageMenu
+          <CreatorLanguageMenu
             value={currentLanguage}
             languages={LANGUAGE_CODES}
             id="language-switch"
             className="language-switcher"
+            display="flag"
             onChange={onLanguageChange}
           />
-          <details className="header-info action-menu" id="header-info-menu">
-            <summary
-              className="btn"
-              aria-label={strings.a11y.headerMenu}
-              aria-expanded="false"
-              aria-controls="header-info-panel"
-            >
-              <span className="hamburger-icon" aria-hidden="true"><i /><i /><i /></span>
-            </summary>
-            <div className="menu-panel" id="header-info-panel">
-              <nav className="header-info-group" aria-label={strings.footer.information}>
-                {(['help', 'contact', 'examples', 'about', 'support'] as ContentPageId[]).map(id => (
-                  <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
-                    {id === 'support' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" /></svg>}
-                    {strings.contentLinks[id]}
-                  </a>
-                ))}
-              </nav>
-              <div className="header-info-separator" role="separator" />
-              <nav className="header-info-group" aria-label={strings.footer.legal}>
-                {(['terms', 'privacy', 'imprint'] as ContentPageId[]).map(id => (
-                  <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
-                    {strings.contentLinks[id]}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </details>
+          <CreatorInfoMenu
+            locale={currentLanguage}
+            label={strings.a11y.headerMenu}
+            navigationLabel={strings.footer.information}
+            triggerContent={<span className="hamburger-icon" aria-hidden="true"><i /><i /><i /></span>}
+            className="header-info action-menu"
+            panelClassName="menu-panel"
+            links={(['help', 'contact', 'examples', 'about', 'support'] as ContentPageId[]).map(id => (
+              <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
+                {id === 'support' && <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3" /></svg>}
+                {strings.contentLinks[id]}
+              </a>
+            ))}
+          >
+            <div className="header-info-separator" role="separator" />
+            <nav className="header-info-legal" aria-label={strings.footer.legal}>
+              {(['terms', 'privacy', 'imprint'] as ContentPageId[]).map(id => (
+                <a key={id} href={localizedPath(id, currentLanguage)} data-app-route={id}>
+                  {strings.contentLinks[id]}
+                </a>
+              ))}
+            </nav>
+          </CreatorInfoMenu>
         </>
       }
     />

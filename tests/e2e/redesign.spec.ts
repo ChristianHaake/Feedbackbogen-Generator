@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 import { expectCreatorFooter } from '../creator/creator-footer-contract';
-import { expectCreatorDialogCancellation } from '../creator/creator-dialog-contract';
 import { creatorCopy } from '../../src/creator/creator-copy';
 
 test('Mobil bleiben Blattaktionen neben statt über dem Inhalt', async ({ page }) => {
@@ -43,7 +42,7 @@ test('Mobil bleiben Blattaktionen neben statt über dem Inhalt', async ({ page }
         scale: box('.a4-scale-table'), header: box('.a4-header-fields'),
         headerEdit: box('.a4-edit-header'), footer: box('.a4-footer-fields'),
         footerEdit: box('.a4-edit-footer'), watermark: box('.a4-watermark'),
-        language: box('.language-switcher'), menu: box('#header-info-menu'),
+        language: box('.language-switcher'), menu: box('.header-info'),
       };
     });
     expect(positions.blockEdit.x).toBeGreaterThanOrEqual(positions.heading.x);
@@ -86,8 +85,8 @@ for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768],
     await page.locator('#sheet-inspector select[id^="inspector-scale-"]').selectOption('notenpunkte_15');
     await page.locator('#sheet-inspector-close').click();
     for (const path of ['/help', '/examples', '/about', '/support', '/agb', '/privacy', '/imprint']) {
-      await page.locator('#header-info-menu summary').click();
-      await page.locator(`#header-info-menu a[href="${lang === 'de' ? '' : `/${lang}`}${path === '/agb' ? '/help' : path}"]`).click();
+      await page.locator('.header-info [data-creator-menu-trigger]').click();
+      await page.locator(`.header-info a[href="${lang === 'de' ? '' : `/${lang}`}${path === '/agb' ? '/help' : path}"]`).click();
       if (path === '/agb') await page.locator(`#content-page a[href="${lang === 'de' ? '' : `/${lang}`}/agb"]`).click();
       await expect(page.locator('#content-page h1')).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
@@ -107,7 +106,7 @@ for (const [lang, width] of [['de', 320], ['en', 360], ['fr', 390], ['es', 768],
       expect(Math.abs(lastHeading!.x - lastCell!.x)).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    await page.locator('#export-menu-trigger').click();
+    await page.locator('.export-menu [data-creator-action-trigger]').click();
     const download = page.waitForEvent('download');
     await page.locator('[data-export-format="pdf-print"]:visible').click();
     expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
@@ -165,7 +164,7 @@ test('Browserdruck enthält auf Desktop und im mobilen Editor mehrere Seiten', a
     customItems, defaultScaleId: 'notenpunkte_15' };
   await page.goto('/');
   const chooser = page.waitForEvent('filechooser');
-  await page.locator('#project-menu summary').click();
+  await page.locator('.project-menu [data-creator-action-trigger]').click();
   await page.locator('#config-load').click();
   await (await chooser).setFiles({ name: 'Druck.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
   await expect(page.locator('.a4-item')).toHaveCount(80);
@@ -209,9 +208,16 @@ test('Zurücksetzen lässt sich per Tastatur abbrechen und gibt den Fokus zurüc
   await areaPicker.getByRole('button', { name: 'Allgemein', exact: true }).click();
   await areaPicker.getByRole('checkbox').first().check();
   await areaPicker.getByRole('button', { name: 'Fertig' }).click();
-  await page.locator('#project-menu summary').click();
-  const trigger = page.locator('#config-reset');
-  await expectCreatorDialogCancellation(page, trigger, 'Konfiguration zurücksetzen?', 'Abbrechen');
+  await page.locator('.project-menu [data-creator-action-trigger]').click();
+  await page.locator('#config-reset').click();
+  const dialog = page.locator('dialog[open][data-creator-dialog]');
+  await expect(dialog).toHaveAccessibleName('Konfiguration zurücksetzen?');
+  const cancel = dialog.getByRole('button', { name: 'Abbrechen', exact: true });
+  await expect(cancel).toBeFocused();
+  await cancel.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  // The shared menu closes with its panel, so the focus returns to the menu trigger.
+  await expect(page.locator('.project-menu [data-creator-action-trigger]')).toBeFocused();
 });
 
 test('Mischbogen hält die Skalentexte auf schmalen Bildschirmen in ihrer Spalte', async ({ page }) => {

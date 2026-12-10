@@ -90,6 +90,16 @@ function control<T extends HTMLElement = HTMLButtonElement>(
   return element!;
 }
 
+// The shared creator menu mounts its panel only while it is open.
+async function openProjectMenu() {
+  const trigger = document.querySelector<HTMLButtonElement>(
+    '.project-menu [data-creator-action-trigger]'
+  );
+  expect(trigger).not.toBeNull();
+  trigger!.click();
+  await vi.advanceTimersByTimeAsync(0);
+}
+
 function type(selector: string, value: string) {
   const input = control<HTMLInputElement>(selector);
   input.value = value;
@@ -174,6 +184,7 @@ describe('application persistence and history', () => {
     control('#cb-allgemeine-abgabe').click();
     await vi.advanceTimersByTimeAsync(300);
     expect(entries.get('bbk:config')).toBe(raw);
+    await openProjectMenu();
     control('#config-reset').click();
     control('.reset-confirm-action').click();
     await vi.advanceTimersByTimeAsync(300);
@@ -203,6 +214,7 @@ describe('application persistence and history', () => {
       });
       this.dispatchEvent(new Event('change'));
     });
+    await openProjectMenu();
     control('#config-load').click();
     await vi.advanceTimersByTimeAsync(300);
     expect(control<HTMLInputElement>('#kd-value-name').value).toBe(
@@ -217,6 +229,7 @@ describe('application persistence and history', () => {
     expect(control('#config-message').hidden).toBe(false);
     expect(entries.get('bbk:config')).toBe(raw);
     expect(document.querySelector('.recovery-notice')).not.toBeNull();
+    await openProjectMenu();
     control('#config-reset').click();
     control('.reset-confirm-action').click();
     await vi.advanceTimersByTimeAsync(300);
@@ -390,6 +403,7 @@ describe('application persistence and history', () => {
           this.dispatchEvent(new Event('change'));
         }
       );
+      await openProjectMenu();
       control('#config-load').click();
       await vi.advanceTimersByTimeAsync(300);
       expect(entries.get('bbk:config')).toBe(before);
@@ -422,6 +436,8 @@ describe('application persistence and history', () => {
       });
       this.dispatchEvent(new Event('change'));
     });
+
+    await openProjectMenu();
 
     control('#config-load').click();
     await vi.advanceTimersByTimeAsync(300);

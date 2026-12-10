@@ -6,7 +6,7 @@ Use this checklist before merging changes or publishing a release.
 
 - [ ] `npm run check:content` passes (JSON structure + ID uniqueness).
 - [ ] Das Menü im Kopfbereich gruppiert die Inhalts- und Unterstützungswege in einer `nav`-Landmarke und die Rechtstexte in einer zweiten, durch einen Trenner abgesetzten Gruppe; `Escape` schließt das Menü und gibt den Fokus an den Auslöser zurück.
-- [ ] Die Fußzeile bleibt kompakt: `haak3`-Attribution, lokale Verarbeitung, der orange „Unterstützen“-Link, „Weitere Apps” und das Repository-Icon. Die Rechtstexte stehen nicht nur im Kopfmenü, sondern bleiben direkt per URL erreichbar.
+- [ ] Die Fußzeile bleibt kompakt: `haak3`-Attribution, lokale Verarbeitung, der orange „Unterstützen”-Link, „Weitere Apps” in der Navigations-Landmarke und das Repository-Icon. Die Rechtstexte stehen nicht nur im Kopfmenü, sondern bleiben direkt per URL erreichbar.
 - [ ] Die Hilfe bietet getrennte Aktionen für Fehler und Funktionen sowie `apps@haak3.de`; die Unterstützungsseite stellt die Kaffee-Aktion vor die nicht-monetären Rückwege.
 - [ ] Das Sprachmenü zeigt Flaggen mit `lang` und dem vollständigen Sprachnamen als `aria-label` je Option (zulässige kompakte Darstellung nach `ui-patterns.md`).
 - [ ] User-facing strings are in German unless explicitly requested otherwise.

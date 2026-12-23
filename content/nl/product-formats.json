@@ -414,58 +414,28 @@
           "title": "Fotostrip",
           "criteria": [
             {
-              "id": "inhaltliche-tiefe-und-fachlicher-bezug-zum-thema",
-              "label": "inhoudelijke diepgang en vakinhoudelijke band met het thema",
+              "id": "fachliche-narrative-qualitat-der-dargestellten-situation",
+              "label": "vakinhoudelijke / narratieve kwaliteit van de weergegeven situatie",
               "description": ""
             },
             {
-              "id": "klarer-und-nachvollziehbarer-handlungsaufbau",
-              "label": "heldere en navolgbare opbouw van de handeling",
+              "id": "gezielter-einsatz-von-perspektive-bildausschnitt-licht-und-mimik",
+              "label": "gericht gebruik van perspectief, beelduitsnede, licht en mimiek",
               "description": ""
             },
             {
-              "id": "strukturierter-verlauf-der-prasentation-oder-des-beitrags",
-              "label": "gestructureerd verloop van de presentatie of de bijdrage",
+              "id": "nachvollziehbare-reihenfolge-der-bilder",
+              "label": "navolgbare volgorde van de beelden",
               "description": ""
             },
             {
-              "id": "ansprechende-bildgestaltung",
-              "label": "aansprekende beeldvormgeving",
+              "id": "sinnvolle-erganzung-durch-dialoge-und-bildunterschriften",
+              "label": "zinvolle aanvulling met dialogen en bijschriften",
               "description": ""
             },
             {
-              "id": "technische-qualitat-der-bildumsetzung",
-              "label": "technische kwaliteit van de beelduitwerking",
-              "description": ""
-            },
-            {
-              "id": "praziser-und-adressatengerechter-sprachgebrauch",
-              "label": "precies en doelgroepgericht taalgebruik",
-              "description": ""
-            },
-            {
-              "id": "verstandliche-und-strukturierte-textgestaltung",
-              "label": "begrijpelijke en gestructureerde tekstvormgeving",
-              "description": ""
-            },
-            {
-              "id": "kreative-gestaltungsideen",
-              "label": "creatieve vormgevingsideeën",
-              "description": ""
-            },
-            {
-              "id": "uberzeugender-personlicher-ausdruck",
-              "label": "overtuigende persoonlijke expressie",
-              "description": ""
-            },
-            {
-              "id": "adressatengerechte-prasentation",
-              "label": "doelgroepgerichte presentatie",
-              "description": ""
-            },
-            {
-              "id": "reflektierter-umgang-mit-dem-eigenen-beitrag-oder-produkt",
-              "label": "reflectieve omgang met de eigen bijdrage of het eigen product",
+              "id": "eigenstandige-planung-und-inszenierung",
+              "label": "zelfstandige planning en enscenering",
               "description": ""
             }
           ]
@@ -553,6 +523,52 @@
             {
               "id": "gezielter-einsatz-von-stories-zur-erganzung-der-profilinhalte",
               "label": "gerichte inzet van stories ter aanvulling van de profielinhoud",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "comic",
+          "title": "Stripverhaal",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "vakinhoudelijke juistheid",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "volledigheid van de inhoud",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-fur-die-zielgruppe",
+              "label": "begrijpelijkheid voor de doelgroep",
+              "description": ""
+            },
+            {
+              "id": "lesbarkeit",
+              "label": "leesbaarheid",
+              "description": ""
+            },
+            {
+              "id": "klare-leserichtung",
+              "label": "duidelijke leesrichting",
+              "description": ""
+            },
+            {
+              "id": "sinnvolles-zusammenspiel-von-bild-und-text",
+              "label": "zinvol samenspel van beeld en tekst",
+              "description": ""
+            },
+            {
+              "id": "begrundung-gestalterischer-entscheidungen",
+              "label": "onderbouwing van vormgevingskeuzes",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-darstellung-des-arbeitsprozesses-z-b-storyboard",
+              "label": "navolgbare weergave van het werkproces (bijv. storyboard, schetsen)",
               "description": ""
             }
           ]
@@ -834,6 +850,47 @@
               "description": ""
             }
           ]
+        },
+        {
+          "id": "stop-motion-film",
+          "title": "Stop-motionfilm",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "vakinhoudelijke juistheid",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "volledigheid van de inhoud",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-der-erklarung",
+              "label": "duidelijkheid van de uitleg",
+              "description": ""
+            },
+            {
+              "id": "sinnvolle-verbindung-von-bild-und-ton",
+              "label": "zinvolle verbinding van beeld en geluid",
+              "description": ""
+            },
+            {
+              "id": "gezielter-einsatz-von-bewegung-perspektive-und-bildfolge",
+              "label": "gericht gebruik van beweging, perspectief en beeldvolgorde",
+              "description": ""
+            },
+            {
+              "id": "angemessene-technische-umsetzung",
+              "label": "passende technische uitvoering",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-storyboard",
+              "label": "navolgbare planning en procesdocumentatie (bijv. storyboard, ruw materiaal)",
+              "description": ""
+            }
+          ]
         }
       ]
     },
@@ -928,11 +985,6 @@
               "description": ""
             },
             {
-              "id": "kreative-problemlosekompetenz",
-              "label": "creatief probleemoplossend vermogen",
-              "description": ""
-            },
-            {
               "id": "wissenschaftliche-sprache-und-ausdrucksweise",
               "label": "wetenschappelijke taal en uitdrukkingswijze",
               "description": ""
@@ -966,6 +1018,88 @@
             {
               "id": "kombination-aus-produktbewertung-gestalterische-qualitat-angemessene-ums",
               "label": "combinatie van een productbeoordeling (vormgevingskwaliteit, passende uitvoering van de handleiding, doorgevoerde verbeteringen) en een reflectie (weergave van de leereffecten, zinvolle probleemoplossingsstrategieën)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "3d-druck",
+          "title": "3D-printen",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "vakinhoudelijke juistheid",
+              "description": ""
+            },
+            {
+              "id": "aussagekraft-des-modells",
+              "label": "zeggingskracht van het model",
+              "description": ""
+            },
+            {
+              "id": "massstab-und-masse",
+              "label": "schaal en afmetingen",
+              "description": ""
+            },
+            {
+              "id": "passgenauigkeit",
+              "label": "pasnauwkeurigheid",
+              "description": ""
+            },
+            {
+              "id": "druckbarkeit",
+              "label": "printbaarheid",
+              "description": ""
+            },
+            {
+              "id": "funktionalitat-eignung-fur-zweck-und-zielgruppe",
+              "label": "functionaliteit / geschiktheid voor doel en doelgroep",
+              "description": ""
+            },
+            {
+              "id": "sorgfaltige-umsetzung-und-nachbearbeitung",
+              "label": "zorgvuldige uitvoering en nabewerking",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-skizzen",
+              "label": "navolgbare planning en procesdocumentatie (bijv. schetsen, CAD-tussenstanden, printlogboeken)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "digitaler-praktikumsbericht",
+          "title": "Digitaal stageverslag",
+          "criteria": [
+            {
+              "id": "vollstandigkeit-der-dokumentation",
+              "label": "volledigheid van de documentatie",
+              "description": ""
+            },
+            {
+              "id": "sorgfalt-der-dokumentation",
+              "label": "zorgvuldigheid van de documentatie",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-der-tatigkeiten",
+              "label": "navolgbare beschrijving van de werkzaamheden",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-des-berufsfelds",
+              "label": "navolgbare beschrijving van het beroepenveld",
+              "description": ""
+            },
+            {
+              "id": "klare-struktur",
+              "label": "heldere structuur",
+              "description": ""
+            },
+            {
+              "id": "beachtung-des-datenschutzes-z-b-betriebsdaten-personenfotos",
+              "label": "naleving van gegevensbescherming (bijv. bedrijfsgegevens, foto's van personen)",
               "description": ""
             }
           ]

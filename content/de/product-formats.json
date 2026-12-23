@@ -414,58 +414,28 @@
           "title": "Fotostory",
           "criteria": [
             {
-              "id": "inhaltliche-tiefe-und-fachlicher-bezug-zum-thema",
-              "label": "inhaltliche Tiefe und fachlicher Bezug zum Thema",
+              "id": "fachliche-narrative-qualitat-der-dargestellten-situation",
+              "label": "fachliche / narrative Qualität der dargestellten Situation",
               "description": ""
             },
             {
-              "id": "klarer-und-nachvollziehbarer-handlungsaufbau",
-              "label": "klarer und nachvollziehbarer Handlungsaufbau",
+              "id": "gezielter-einsatz-von-perspektive-bildausschnitt-licht-und-mimik",
+              "label": "gezielter Einsatz von Perspektive, Bildausschnitt, Licht und Mimik",
               "description": ""
             },
             {
-              "id": "strukturierter-verlauf-der-prasentation-oder-des-beitrags",
-              "label": "strukturierter Verlauf der Präsentation oder des Beitrags",
+              "id": "nachvollziehbare-reihenfolge-der-bilder",
+              "label": "nachvollziehbare Reihenfolge der Bilder",
               "description": ""
             },
             {
-              "id": "ansprechende-bildgestaltung",
-              "label": "ansprechende Bildgestaltung",
+              "id": "sinnvolle-erganzung-durch-dialoge-und-bildunterschriften",
+              "label": "sinnvolle Ergänzung durch Dialoge und Bildunterschriften",
               "description": ""
             },
             {
-              "id": "technische-qualitat-der-bildumsetzung",
-              "label": "technische Qualität der Bildumsetzung",
-              "description": ""
-            },
-            {
-              "id": "praziser-und-adressatengerechter-sprachgebrauch",
-              "label": "präziser und adressatengerechter Sprachgebrauch",
-              "description": ""
-            },
-            {
-              "id": "verstandliche-und-strukturierte-textgestaltung",
-              "label": "verständliche und strukturierte Textgestaltung",
-              "description": ""
-            },
-            {
-              "id": "kreative-gestaltungsideen",
-              "label": "kreative Gestaltungsideen",
-              "description": ""
-            },
-            {
-              "id": "uberzeugender-personlicher-ausdruck",
-              "label": "überzeugender persönlicher Ausdruck",
-              "description": ""
-            },
-            {
-              "id": "adressatengerechte-prasentation",
-              "label": "adressatengerechte Präsentation",
-              "description": ""
-            },
-            {
-              "id": "reflektierter-umgang-mit-dem-eigenen-beitrag-oder-produkt",
-              "label": "reflektierter Umgang mit dem eigenen Beitrag oder Produkt",
+              "id": "eigenstandige-planung-und-inszenierung",
+              "label": "eigenständige Planung und Inszenierung",
               "description": ""
             }
           ]
@@ -553,6 +523,52 @@
             {
               "id": "gezielter-einsatz-von-stories-zur-erganzung-der-profilinhalte",
               "label": "gezielter Einsatz von Stories zur Ergänzung der Profilinhalte",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "comic",
+          "title": "Comic",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "fachliche Richtigkeit",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "Vollständigkeit der Inhalte",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-fur-die-zielgruppe",
+              "label": "Verständlichkeit für die Zielgruppe",
+              "description": ""
+            },
+            {
+              "id": "lesbarkeit",
+              "label": "Lesbarkeit",
+              "description": ""
+            },
+            {
+              "id": "klare-leserichtung",
+              "label": "klare Leserichtung",
+              "description": ""
+            },
+            {
+              "id": "sinnvolles-zusammenspiel-von-bild-und-text",
+              "label": "sinnvolles Zusammenspiel von Bild und Text",
+              "description": ""
+            },
+            {
+              "id": "begrundung-gestalterischer-entscheidungen",
+              "label": "Begründung gestalterischer Entscheidungen",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-darstellung-des-arbeitsprozesses-z-b-storyboard",
+              "label": "nachvollziehbare Darstellung des Arbeitsprozesses (z. B. Storyboard, Entwürfe)",
               "description": ""
             }
           ]
@@ -834,6 +850,47 @@
               "description": ""
             }
           ]
+        },
+        {
+          "id": "stop-motion-film",
+          "title": "Stop-Motion-Film",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "fachliche Richtigkeit",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "Vollständigkeit der Inhalte",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-der-erklarung",
+              "label": "Verständlichkeit der Erklärung",
+              "description": ""
+            },
+            {
+              "id": "sinnvolle-verbindung-von-bild-und-ton",
+              "label": "sinnvolle Verbindung von Bild und Ton",
+              "description": ""
+            },
+            {
+              "id": "gezielter-einsatz-von-bewegung-perspektive-und-bildfolge",
+              "label": "gezielter Einsatz von Bewegung, Perspektive und Bildfolge",
+              "description": ""
+            },
+            {
+              "id": "angemessene-technische-umsetzung",
+              "label": "angemessene technische Umsetzung",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-storyboard",
+              "label": "nachvollziehbare Planung und Prozessdokumentation (z. B. Storyboard, Rohmaterial)",
+              "description": ""
+            }
+          ]
         }
       ]
     },
@@ -928,11 +985,6 @@
               "description": ""
             },
             {
-              "id": "kreative-problemlosekompetenz",
-              "label": "kreative Problemlösekompetenz",
-              "description": ""
-            },
-            {
               "id": "wissenschaftliche-sprache-und-ausdrucksweise",
               "label": "wissenschaftliche Sprache und Ausdrucksweise",
               "description": ""
@@ -966,6 +1018,88 @@
             {
               "id": "kombination-aus-produktbewertung-gestalterische-qualitat-angemessene-ums",
               "label": "Kombination aus Produktbewertung (gestalterische Qualität, angemessene Umsetzung der Anleitung, vorgenommene Verbesserungen) und Reflexion (Darstellung der Lerneffekte, sinnvolle Problemlösungsstrategien)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "3d-druck",
+          "title": "3D-Druck",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "fachliche Richtigkeit",
+              "description": ""
+            },
+            {
+              "id": "aussagekraft-des-modells",
+              "label": "Aussagekraft des Modells",
+              "description": ""
+            },
+            {
+              "id": "massstab-und-masse",
+              "label": "Maßstab und Maße",
+              "description": ""
+            },
+            {
+              "id": "passgenauigkeit",
+              "label": "Passgenauigkeit",
+              "description": ""
+            },
+            {
+              "id": "druckbarkeit",
+              "label": "Druckbarkeit",
+              "description": ""
+            },
+            {
+              "id": "funktionalitat-eignung-fur-zweck-und-zielgruppe",
+              "label": "Funktionalität / Eignung für Zweck und Zielgruppe",
+              "description": ""
+            },
+            {
+              "id": "sorgfaltige-umsetzung-und-nachbearbeitung",
+              "label": "sorgfältige Umsetzung und Nachbearbeitung",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-skizzen",
+              "label": "nachvollziehbare Planung und Prozessdokumentation (z. B. Skizzen, CAD-Zwischenstände, Druckprotokolle)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "digitaler-praktikumsbericht",
+          "title": "Digitaler Praktikumsbericht",
+          "criteria": [
+            {
+              "id": "vollstandigkeit-der-dokumentation",
+              "label": "Vollständigkeit der Dokumentation",
+              "description": ""
+            },
+            {
+              "id": "sorgfalt-der-dokumentation",
+              "label": "Sorgfalt der Dokumentation",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-der-tatigkeiten",
+              "label": "nachvollziehbare Beschreibung der Tätigkeiten",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-des-berufsfelds",
+              "label": "nachvollziehbare Beschreibung des Berufsfelds",
+              "description": ""
+            },
+            {
+              "id": "klare-struktur",
+              "label": "klare Struktur",
+              "description": ""
+            },
+            {
+              "id": "beachtung-des-datenschutzes-z-b-betriebsdaten-personenfotos",
+              "label": "Beachtung des Datenschutzes (z. B. Betriebsdaten, Personenfotos)",
               "description": ""
             }
           ]

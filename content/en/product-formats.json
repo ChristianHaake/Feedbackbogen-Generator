@@ -414,58 +414,28 @@
           "title": "Photo Story",
           "criteria": [
             {
-              "id": "inhaltliche-tiefe-und-fachlicher-bezug-zum-thema",
-              "label": "depth of content and subject-specific relevance to the topic",
+              "id": "fachliche-narrative-qualitat-der-dargestellten-situation",
+              "label": "subject-related / narrative quality of the depicted situation",
               "description": ""
             },
             {
-              "id": "klarer-und-nachvollziehbarer-handlungsaufbau",
-              "label": "clear and comprehensible plot structure",
+              "id": "gezielter-einsatz-von-perspektive-bildausschnitt-licht-und-mimik",
+              "label": "purposeful use of perspective, framing, lighting, and facial expression",
               "description": ""
             },
             {
-              "id": "strukturierter-verlauf-der-prasentation-oder-des-beitrags",
-              "label": "structured progression of the presentation or contribution",
+              "id": "nachvollziehbare-reihenfolge-der-bilder",
+              "label": "comprehensible sequence of images",
               "description": ""
             },
             {
-              "id": "ansprechende-bildgestaltung",
-              "label": "appealing image composition",
+              "id": "sinnvolle-erganzung-durch-dialoge-und-bildunterschriften",
+              "label": "meaningful addition of dialogues and captions",
               "description": ""
             },
             {
-              "id": "technische-qualitat-der-bildumsetzung",
-              "label": "technical quality of the image execution",
-              "description": ""
-            },
-            {
-              "id": "praziser-und-adressatengerechter-sprachgebrauch",
-              "label": "precise and audience-appropriate use of language",
-              "description": ""
-            },
-            {
-              "id": "verstandliche-und-strukturierte-textgestaltung",
-              "label": "comprehensible and structured text design",
-              "description": ""
-            },
-            {
-              "id": "kreative-gestaltungsideen",
-              "label": "creative design ideas",
-              "description": ""
-            },
-            {
-              "id": "uberzeugender-personlicher-ausdruck",
-              "label": "convincing personal expression",
-              "description": ""
-            },
-            {
-              "id": "adressatengerechte-prasentation",
-              "label": "audience-appropriate presentation",
-              "description": ""
-            },
-            {
-              "id": "reflektierter-umgang-mit-dem-eigenen-beitrag-oder-produkt",
-              "label": "reflective handling of one's own contribution or product",
+              "id": "eigenstandige-planung-und-inszenierung",
+              "label": "independent planning and staging",
               "description": ""
             }
           ]
@@ -553,6 +523,52 @@
             {
               "id": "gezielter-einsatz-von-stories-zur-erganzung-der-profilinhalte",
               "label": "targeted use of stories to complement the profile content",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "comic",
+          "title": "Comic",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "factual accuracy",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "completeness of content",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-fur-die-zielgruppe",
+              "label": "clarity for the target audience",
+              "description": ""
+            },
+            {
+              "id": "lesbarkeit",
+              "label": "readability",
+              "description": ""
+            },
+            {
+              "id": "klare-leserichtung",
+              "label": "clear reading direction",
+              "description": ""
+            },
+            {
+              "id": "sinnvolles-zusammenspiel-von-bild-und-text",
+              "label": "meaningful interplay of image and text",
+              "description": ""
+            },
+            {
+              "id": "begrundung-gestalterischer-entscheidungen",
+              "label": "justification of design choices",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-darstellung-des-arbeitsprozesses-z-b-storyboard",
+              "label": "comprehensible presentation of the work process (e.g. storyboard, drafts)",
               "description": ""
             }
           ]
@@ -834,6 +850,47 @@
               "description": ""
             }
           ]
+        },
+        {
+          "id": "stop-motion-film",
+          "title": "Stop-Motion Film",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "factual accuracy",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "completeness of content",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-der-erklarung",
+              "label": "clarity of explanation",
+              "description": ""
+            },
+            {
+              "id": "sinnvolle-verbindung-von-bild-und-ton",
+              "label": "meaningful connection of image and sound",
+              "description": ""
+            },
+            {
+              "id": "gezielter-einsatz-von-bewegung-perspektive-und-bildfolge",
+              "label": "purposeful use of movement, perspective, and image sequence",
+              "description": ""
+            },
+            {
+              "id": "angemessene-technische-umsetzung",
+              "label": "appropriate technical execution",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-storyboard",
+              "label": "comprehensible planning and process documentation (e.g. storyboard, raw footage)",
+              "description": ""
+            }
+          ]
         }
       ]
     },
@@ -928,11 +985,6 @@
               "description": ""
             },
             {
-              "id": "kreative-problemlosekompetenz",
-              "label": "creative problem-solving skills",
-              "description": ""
-            },
-            {
               "id": "wissenschaftliche-sprache-und-ausdrucksweise",
               "label": "scientific language and phrasing",
               "description": ""
@@ -966,6 +1018,88 @@
             {
               "id": "kombination-aus-produktbewertung-gestalterische-qualitat-angemessene-ums",
               "label": "combination of product assessment (design quality, appropriate implementation of the instructions, improvements made) and reflection (presentation of learning outcomes, sensible problem-solving strategies)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "3d-druck",
+          "title": "3D Printing",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "factual accuracy",
+              "description": ""
+            },
+            {
+              "id": "aussagekraft-des-modells",
+              "label": "expressiveness of the model",
+              "description": ""
+            },
+            {
+              "id": "massstab-und-masse",
+              "label": "scale and dimensions",
+              "description": ""
+            },
+            {
+              "id": "passgenauigkeit",
+              "label": "precision of fit",
+              "description": ""
+            },
+            {
+              "id": "druckbarkeit",
+              "label": "printability",
+              "description": ""
+            },
+            {
+              "id": "funktionalitat-eignung-fur-zweck-und-zielgruppe",
+              "label": "functionality / suitability for purpose and target audience",
+              "description": ""
+            },
+            {
+              "id": "sorgfaltige-umsetzung-und-nachbearbeitung",
+              "label": "careful execution and post-processing",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-skizzen",
+              "label": "comprehensible planning and process documentation (e.g. sketches, CAD drafts, print logs)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "digitaler-praktikumsbericht",
+          "title": "Digital Internship Report",
+          "criteria": [
+            {
+              "id": "vollstandigkeit-der-dokumentation",
+              "label": "completeness of documentation",
+              "description": ""
+            },
+            {
+              "id": "sorgfalt-der-dokumentation",
+              "label": "thoroughness of documentation",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-der-tatigkeiten",
+              "label": "comprehensible description of activities",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-des-berufsfelds",
+              "label": "comprehensible description of the occupational field",
+              "description": ""
+            },
+            {
+              "id": "klare-struktur",
+              "label": "clear structure",
+              "description": ""
+            },
+            {
+              "id": "beachtung-des-datenschutzes-z-b-betriebsdaten-personenfotos",
+              "label": "compliance with data protection (e.g. company data, photos of people)",
               "description": ""
             }
           ]

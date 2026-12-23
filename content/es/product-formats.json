@@ -414,58 +414,28 @@
           "title": "Fotonovela",
           "criteria": [
             {
-              "id": "inhaltliche-tiefe-und-fachlicher-bezug-zum-thema",
-              "label": "profundidad del contenido y vínculo disciplinar con el tema",
+              "id": "fachliche-narrative-qualitat-der-dargestellten-situation",
+              "label": "calidad disciplinar / narrativa de la situación representada",
               "description": ""
             },
             {
-              "id": "klarer-und-nachvollziehbarer-handlungsaufbau",
-              "label": "construcción de la trama clara y comprensible",
+              "id": "gezielter-einsatz-von-perspektive-bildausschnitt-licht-und-mimik",
+              "label": "uso intencionado de la perspectiva, el encuadre, la luz y la expresión facial",
               "description": ""
             },
             {
-              "id": "strukturierter-verlauf-der-prasentation-oder-des-beitrags",
-              "label": "desarrollo estructurado de la presentación o la contribución",
+              "id": "nachvollziehbare-reihenfolge-der-bilder",
+              "label": "secuencia comprensible de las imágenes",
               "description": ""
             },
             {
-              "id": "ansprechende-bildgestaltung",
-              "label": "composición de imagen atractiva",
+              "id": "sinnvolle-erganzung-durch-dialoge-und-bildunterschriften",
+              "label": "complemento pertinente mediante diálogos y pies de foto",
               "description": ""
             },
             {
-              "id": "technische-qualitat-der-bildumsetzung",
-              "label": "calidad técnica de la realización de las imágenes",
-              "description": ""
-            },
-            {
-              "id": "praziser-und-adressatengerechter-sprachgebrauch",
-              "label": "uso del lenguaje preciso y adaptado al destinatario",
-              "description": ""
-            },
-            {
-              "id": "verstandliche-und-strukturierte-textgestaltung",
-              "label": "redacción del texto comprensible y estructurada",
-              "description": ""
-            },
-            {
-              "id": "kreative-gestaltungsideen",
-              "label": "ideas de diseño creativas",
-              "description": ""
-            },
-            {
-              "id": "uberzeugender-personlicher-ausdruck",
-              "label": "expresión personal convincente",
-              "description": ""
-            },
-            {
-              "id": "adressatengerechte-prasentation",
-              "label": "presentación adaptada al destinatario",
-              "description": ""
-            },
-            {
-              "id": "reflektierter-umgang-mit-dem-eigenen-beitrag-oder-produkt",
-              "label": "enfoque reflexivo sobre la propia contribución o producto",
+              "id": "eigenstandige-planung-und-inszenierung",
+              "label": "planificación y puesta en escena autónomas",
               "description": ""
             }
           ]
@@ -553,6 +523,52 @@
             {
               "id": "gezielter-einsatz-von-stories-zur-erganzung-der-profilinhalte",
               "label": "uso intencionado de las stories para complementar el contenido del perfil",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "comic",
+          "title": "Cómic",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "exactitud disciplinar",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "integridad del contenido",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-fur-die-zielgruppe",
+              "label": "comprensibilidad para el público objetivo",
+              "description": ""
+            },
+            {
+              "id": "lesbarkeit",
+              "label": "legibilidad",
+              "description": ""
+            },
+            {
+              "id": "klare-leserichtung",
+              "label": "dirección de lectura clara",
+              "description": ""
+            },
+            {
+              "id": "sinnvolles-zusammenspiel-von-bild-und-text",
+              "label": "interacción coherente entre imagen y texto",
+              "description": ""
+            },
+            {
+              "id": "begrundung-gestalterischer-entscheidungen",
+              "label": "justificación de las decisiones de diseño",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-darstellung-des-arbeitsprozesses-z-b-storyboard",
+              "label": "presentación comprensible del proceso de trabajo (p. ej., guion gráfico, bocetos)",
               "description": ""
             }
           ]
@@ -834,6 +850,47 @@
               "description": ""
             }
           ]
+        },
+        {
+          "id": "stop-motion-film",
+          "title": "Película stop-motion",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "exactitud disciplinar",
+              "description": ""
+            },
+            {
+              "id": "vollstandigkeit-der-inhalte",
+              "label": "integridad del contenido",
+              "description": ""
+            },
+            {
+              "id": "verstandlichkeit-der-erklarung",
+              "label": "claridad de la explicación",
+              "description": ""
+            },
+            {
+              "id": "sinnvolle-verbindung-von-bild-und-ton",
+              "label": "combinación coherente de imagen y sonido",
+              "description": ""
+            },
+            {
+              "id": "gezielter-einsatz-von-bewegung-perspektive-und-bildfolge",
+              "label": "uso intencionado del movimiento, la perspectiva y la secuencia de imágenes",
+              "description": ""
+            },
+            {
+              "id": "angemessene-technische-umsetzung",
+              "label": "ejecución técnica adecuada",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-storyboard",
+              "label": "planificación y documentación del proceso comprensibles (p. ej., guion gráfico, material en bruto)",
+              "description": ""
+            }
+          ]
         }
       ]
     },
@@ -928,11 +985,6 @@
               "description": ""
             },
             {
-              "id": "kreative-problemlosekompetenz",
-              "label": "competencia creativa en la resolución de problemas",
-              "description": ""
-            },
-            {
               "id": "wissenschaftliche-sprache-und-ausdrucksweise",
               "label": "lenguaje y expresión científicos",
               "description": ""
@@ -966,6 +1018,88 @@
             {
               "id": "kombination-aus-produktbewertung-gestalterische-qualitat-angemessene-ums",
               "label": "combinación de una evaluación del producto (calidad del diseño, aplicación apropiada de las instrucciones, mejoras realizadas) y una reflexión (presentación de los efectos de aprendizaje, estrategias coherentes de resolución de problemas)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "3d-druck",
+          "title": "Impresión 3D",
+          "criteria": [
+            {
+              "id": "fachliche-richtigkeit",
+              "label": "exactitud disciplinar",
+              "description": ""
+            },
+            {
+              "id": "aussagekraft-des-modells",
+              "label": "valor informativo del modelo",
+              "description": ""
+            },
+            {
+              "id": "massstab-und-masse",
+              "label": "escala y dimensiones",
+              "description": ""
+            },
+            {
+              "id": "passgenauigkeit",
+              "label": "precisión de ajuste",
+              "description": ""
+            },
+            {
+              "id": "druckbarkeit",
+              "label": "imprimibilidad",
+              "description": ""
+            },
+            {
+              "id": "funktionalitat-eignung-fur-zweck-und-zielgruppe",
+              "label": "funcionalidad / adecuación al propósito y al público objetivo",
+              "description": ""
+            },
+            {
+              "id": "sorgfaltige-umsetzung-und-nachbearbeitung",
+              "label": "ejecución cuidadosa y posprocesamiento",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-planung-und-prozessdokumentation-z-b-skizzen",
+              "label": "planificación y documentación del proceso comprensibles (p. ej., bocetos, versiones intermedias de CAD, registros de impresión)",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "id": "digitaler-praktikumsbericht",
+          "title": "Informe de prácticas digital",
+          "criteria": [
+            {
+              "id": "vollstandigkeit-der-dokumentation",
+              "label": "integridad de la documentación",
+              "description": ""
+            },
+            {
+              "id": "sorgfalt-der-dokumentation",
+              "label": "esmero en la documentación",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-der-tatigkeiten",
+              "label": "descripción comprensible de las actividades",
+              "description": ""
+            },
+            {
+              "id": "nachvollziehbare-beschreibung-des-berufsfelds",
+              "label": "descripción comprensible del ámbito profesional",
+              "description": ""
+            },
+            {
+              "id": "klare-struktur",
+              "label": "estructura clara",
+              "description": ""
+            },
+            {
+              "id": "beachtung-des-datenschutzes-z-b-betriebsdaten-personenfotos",
+              "label": "cumplimiento de la protección de datos (p. ej., datos de la empresa, fotos de personas)",
               "description": ""
             }
           ]
